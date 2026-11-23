@@ -80,7 +80,7 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <path d="M140,740 L140,1040 L720,1040 L720,740" class="shell0" style="stroke-width:4"/>
 <rect x="136.0" y="734.0" width="588.0" height="6.0" class="solid" />
 <text x="732.0" y="758.0" class="l" text-anchor="start" >Balance box 180×168×86 (walls are the test-section side panels, 3 mm acrylic)</text>
-<text x="732.0" y="780.0" class="n" text-anchor="start" >Open to the test section only through the wheel wells; no vent tube</text>
+<text x="732.0" y="780.0" class="n" text-anchor="start" >Open to the test section only through the post openings in the floor; no vent tube</text>
 <rect x="140.0" y="1028.0" width="580.0" height="12.0" class="solid" style="fill:#d6c3a1"/>
 <text x="732.0" y="1038.0" class="n" text-anchor="start" >Floor = removable tray; the whole balance is bolted to it</text>
 <circle cx="720.0" cy="890.0" r="6.0" class="shell" />
@@ -92,12 +92,12 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <line x1="560.0" y1="710.0" x2="560.0" y2="810.0" class="dark" style="stroke-width:5;stroke:#94a3b8"/>
 <text x="568.0" y="722.0" class="n" text-anchor="start" >Posts ×4</text>
 <rect x="250.0" y="810.0" width="380.0" height="14.0" class="solid" style="fill:#d6c3a1"/>
-<text x="732.0" y="822.0" class="n" text-anchor="start" >Common frame (2 × 3 mm plywood)</text>
+<text x="732.0" y="822.0" class="n" text-anchor="start" >Frame: lower layer + one car carrier per car (3 mm plywood each)</text>
 <rect x="300.0" y="824.0" width="40.0" height="12.0" class="shell" style="fill:#f59e0b"/>
 <rect x="300.0" y="836.0" width="300.0" height="20.0" class="shell" style="fill:#fde68a"/>
 <text x="450.0" y="851.0" class="n" text-anchor="middle" >Vertical load cell 1 kg (lies flat)</text>
 <path d="M540,856 L620,856 L620,890 L600,890 L600,868 L540,868 Z" class="shell" style="fill:#f59e0b"/>
-<text x="535.0" y="886.0" class="n" text-anchor="end" >Corner bracket (3D-printed)</text>
+<text x="535.0" y="886.0" class="n" text-anchor="end" >Corner bracket (steel angle)</text>
 <rect x="580.0" y="890.0" width="20.0" height="110.0" class="shell" style="fill:#fde68a"/>
 <text x="572.0" y="940.0" class="n" text-anchor="end" >Drag load cell 100 g (stands up)</text>
 <text x="572.0" y="958.0" class="n" text-anchor="end" >senses fore-aft</text>

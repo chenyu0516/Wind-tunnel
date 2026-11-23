@@ -116,8 +116,9 @@ def test_panels_and_shim():
     ts = G["test_section"]
     dep = ac.depression_at_ts(G["speeds_m_s"]["max_target"])
     assert ac.strip_deflection_mm(dep, ts["width"], ts["roof_t_min"]) <= 0.3
-    lo, hi = ts["roof_shim_at_exit"]
-    assert lo <= ac.roof_shim_mm(ac.PLAN_K["ts_walls"] + ac.PLAN_K["ground_plate"]) <= hi
+    need = ac.roof_shim_mm(ac.PLAN_K["ts_walls"] + ac.PLAN_K["ground_plate"])
+    if abs(ts["roof_rise_at_exit"] - need) > 1:
+        assert "buoyancy_correction" in ts, f"roof rise {ts['roof_rise_at_exit']} mm vs {need:.1f} mm needed: specify a buoyancy correction"
 
 
 # ---- fan and speed ----

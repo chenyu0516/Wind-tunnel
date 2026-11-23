@@ -163,10 +163,7 @@ def fig_test_section():
     # side view shell
     rect_mm(svg, side, 0, ts["length"], 0, -ts["floor_t"], "solid")
     svg.line(side.X(0), side.V(ts["height"]), side.X(ts["length"]), side.V(ts["height"]), "shell0", 'style="stroke-width:3"')
-    svg.line(side.X(0), side.V(ts["height"]), side.X(ts["length"]), side.V(ts["height"] + ts["roof_shim_at_exit"][1]), "tbd")
-    svg.circle(side.X(0), side.V(ts["height"]), 5, "shell")
-    svg.text(side.X(3), side.V(ts["height"]) - 10, "頂板鉸鏈", "n", "start", True)
-    svg.text(side.X(ts["length"]), side.V(ts["height"] + 6) - 6, f"出口墊高 0–{ts['roof_shim_at_exit'][1]}", "w", "end", True)
+    svg.text(side.X(3), side.V(ts["height"]) - 10, "頂板與側壁指接、溶劑焊合", "n", "start", True)
     for z in (0, ts["height"]):
         svg.line(side.X(-25), side.V(z), side.X(0), side.V(z), "shell0")
     k = (G["diffuser"]["outlet"][1] - ts["height"]) / 2 / G["diffuser"]["length"]
@@ -318,7 +315,7 @@ def fig_saddle_balance():
     svg.path(f"M{bx0},{by0} L{bx0},{by1} L{bx1},{by1} L{bx1},{by0}", "shell0", 'style="stroke-width:4"')
     svg.rect(bx0 - 4, by0 - 6, bx1 - bx0 + 8, 6, "solid")
     svg.text(bx1 + 12, by0 + 18, f"天平箱 {bb['x'][1]-bb['x'][0]}×{bb['y'][1]-bb['y'][0]}×{bb['depth']}（側壁即測試段側板，{G['test_section']['side_wall_t']} mm 壓克力）", "l")
-    svg.text(bx1 + 12, by0 + 40, "只經輪井與測試段相通，不需平衡管", "n")
+    svg.text(bx1 + 12, by0 + 40, "只經地板上的支柱開口與測試段相通，不需平衡管", "n")
     svg.rect(bx0, by1 - 12, bx1 - bx0, 12, "solid", 'style="fill:#d6c3a1"')
     svg.text(bx1 + 12, by1 - 2, "底板 = 可抽出托盤，整組天平鎖在上面", "n")
     svg.circle(bx1, by0 + 150, 6, "shell")
@@ -331,14 +328,14 @@ def fig_saddle_balance():
         svg.line(px, by0 - 30, px, by0 + 70, "dark", 'style="stroke-width:5;stroke:#94a3b8"')
     svg.text(568, by0 - 18, "支柱 ×4", "n")
     svg.rect(250, by0 + 70, 380, 14, "solid", 'style="fill:#d6c3a1"')
-    svg.text(bx1 + 12, by0 + 82, "共用框架（2 × 3 mm 合板）", "n")
+    svg.text(bx1 + 12, by0 + 82, "框架：下層 + 每台車一片承載板（各 3 mm 合板）", "n")
     # vertical cell lying flat, free end (left) carries the frame through a spacer
     svg.rect(300, by0 + 84, 40, 12, "shell", 'style="fill:#f59e0b"')
     svg.rect(300, by0 + 96, 300, 20, "shell", 'style="fill:#fde68a"')
     svg.text(450, by0 + 111, f"垂直荷重元 {bal['vertical_cell']['capacity_kg']:.0f} kg（平放）", "n", "middle")
     # corner bracket at the fixed end, drag cell standing under it
     svg.path(f"M540,{by0 + 116} L620,{by0 + 116} L620,{by0 + 150} L600,{by0 + 150} L600,{by0 + 128} L540,{by0 + 128} Z", "shell", 'style="fill:#f59e0b"')
-    svg.text(535, by0 + 146, "角架（3D 列印）", "n", "end")
+    svg.text(535, by0 + 146, "角架（鋼角碼）", "n", "end")
     svg.rect(580, by0 + 150, 20, 110, "shell", 'style="fill:#fde68a"')
     svg.text(572, by0 + 200, f"阻力荷重元 {int(bal['drag_cell']['capacity_kg']*1000)} g（直立）", "n", "end")
     svg.text(572, by0 + 218, "感測前後方向", "n", "end")
@@ -608,6 +605,65 @@ def fig_sensor_calibration():
     svg.save("M8-sensor-calibration.svg")
 
 
+def fig_screw_joints():
+    svg = Svg(1520, 760, "接合剖面", "天平托盤的凸榫與楔子，以及調整腳的六角螺母座，剖面依比例。")
+    svg.header("圖 M9　接合剖面（依比例）", "左：托盤凸榫與楔子（剖於凸榫中心 x = 135，看向 +x）　右：調整腳的六角螺母座（剖於螺桿中心，以搖籃底座為例）　單位 mm")
+    WOOD = 'style="fill:#ead9b8"'
+    STEEL = 'style="fill:#9ca3af;stroke:#374151"'
+    # ---- left: tray tab and wedge (y, z) ----
+    a = View(110, 190, 8, 62, -78)
+    rect_mm(svg, a, 84, 87, -78, -98.5, "pc")
+    rect_mm(svg, a, 84, 87, -91.5 + 0, -91.5, "pc")
+    rect_mm(svg, a, 84, 87, -98.5, -103, "pc")
+    svg.line(a.X(83), a.V(-78), a.X(88), a.V(-78), "thin")
+    rect_mm(svg, a, 62, 84, -86, -89, "solid", WOOD)
+    rect_mm(svg, a, 62, 83.9, -89, -92, "solid", WOOD)
+    rect_mm(svg, a, 87.1, 93, -89, -92, "solid", WOOD)
+    svg.poly([a.P(70, -92), a.P(104, -92), a.P(104, -100), a.P(70, -97)], "solid", True, 'style="fill:#d6b98a"')
+    rect_mm(svg, a, 84, 87, -89, -91.5, "pc")
+    svg.line(a.X(84), a.V(-89), a.X(87), a.V(-89), "dark", 'style="stroke-width:3"')
+    lab = [(85.5, -82, "側壁（壓克力 3 mm，延伸成天平箱壁）"), (78, -87.5, "托盤第 2 層（唇緣，套入箱壁內）"), (90, -90.5, "托盤第 1 層（比箱寬 6 mm，凸榫槽為封閉孔）"),
+           (100, -95, "楔子（3 mm 夾板，由外側敲入）"), (85.5, -101.5, "側壁凸榫，穿過托盤的槽")]
+    ly = 150
+    for x, z, t in lab:
+        lx = a.X(108)
+        svg.line(a.X(x), a.V(z), lx - 6, ly - 4, "ext")
+        svg.text(lx, ly, t, "n")
+        ly += 44
+    svg.line(a.X(85.5), a.V(-89), a.X(66), a.V(-108), "ext")
+    svg.text(a.X(66), a.V(-108) + 16, "1 mm 泡棉膠帶（氣密）", "n", "middle")
+    svg.hdim(a.X(70), a.X(104), a.V(-104), "34", below=True)
+    svg.vdim(a.X(106), a.V(-92), a.V(-100), "8")
+    # ---- right: foot mount (u across the stud, z above the desk) ----
+    b = View(800, 600, 8, -20, 0)
+    svg.line(b.X(-20), b.V(0), b.X(22), b.V(0), "axis", 'style="stroke-width:2"')
+    svg.add(f'<rect x="{b.X(-20):.1f}" y="{b.V(0):.1f}" width="{42 * b.s:.1f}" height="12" style="fill:url(#hatch)"/>')
+    rect_mm(svg, b, -12.5, 12.5, 4, 0, "dark")
+    svg.poly([b.P(-12.5, 4), b.P(-9, 9), b.P(9, 9), b.P(12.5, 4)], "solid", True, STEEL)
+    rect_mm(svg, b, -3, 3, 28, 9, "solid", STEEL)
+    for z0, z1 in ((8, 13), (13, 18)):
+        rect_mm(svg, b, -5, -3, z1, z0, "solid", STEEL)
+        rect_mm(svg, b, 3, 5, z1, z0, "solid", STEEL)
+    for u0, u1 in ((-20, -5.1), (5.1, 22)):
+        rect_mm(svg, b, u0, u1, 18, 15, "solid", WOOD)
+    for u0, u1 in ((-20, -3.3), (3.3, 22)):
+        rect_mm(svg, b, u0, u1, 21, 18, "solid", WOOD)
+    rect_mm(svg, b, -20, -14, 40, 21, "solid", WOOD)
+    svg.line(b.X(-20.5), b.V(40), b.X(-13.5), b.V(40), "thin")
+    lab = [(-17, 34, "搖籃腹板（螺桿在其旁邊，不在其下）"), (0, 24, "M6 螺桿可穿出底座上方"), (14, 19.5, "底座第 2 層：6.6 孔，螺母頂住這一層"),
+           (14, 16.5, "底座第 1 層：六角孔 10.15（對邊）"), (4.5, 15, "M6 螺母（環氧膠固定，下方凸出 2 mm）"),
+           (4.5, 10.5, "M6 鎖緊螺母（鎖在固定螺母上，不鎖在木板上）"), (9, 6, "調整腳（自購，M6 螺桿）"), (16, 0, "桌面")]
+    ly = 160
+    for x, z, t in lab:
+        lx = b.X(24)
+        svg.line(b.X(x), b.V(z), lx - 6, ly - 4, "ext")
+        svg.text(lx, ly, t, "n")
+        ly += 44
+    svg.vdim(b.X(-22), b.V(13), b.V(18), "5", left=True)
+    svg.vdim(b.X(-25), b.V(15), b.V(21), "6", left=True)
+    svg.save("M9-screw-joints.svg")
+
+
 def draw_all():
     fig_airpath()
     fig_contraction()
@@ -617,6 +673,7 @@ def draw_all():
     fig_fan_curve()
     fig_speed_sensors()
     fig_sensor_calibration()
+    fig_screw_joints()
 
 
 if __name__ == "__main__":

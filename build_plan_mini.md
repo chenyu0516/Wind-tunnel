@@ -118,22 +118,21 @@ The top and bottom sheets fit between the side sheets. Add 2 × the sheet thickn
 
 The step from the contraction exit into the test section must be **≤ 0.3 mm and backward-facing only**. The downstream wall may sit slightly outward, never into the flow.
 
-**A3. Test section.** The test section is four laser-cut 3 mm clear acrylic panels: the floor and the two side walls are finger-jointed and solvent-glued; the roof rests on top and is screwed down at four ears.
+**A3. Test section.** The test section is four laser-cut 3 mm clear acrylic panels: the floor, the two side walls and the roof are finger-jointed and solvent-welded into one closed box.
 - **Panels:** each side panel is one piece with the balance-box wall below the floor (C). The 1 mm static taps (entrance ring at x = 30 and the side-wall taps) are cut by the laser, square to the wall.
 - **Why acrylic:** polycarbonate cannot be laser-cut cleanly. Acrylic is stiffer, so the roof sags less (under 0.23 mm at 14 m/s), but it is more brittle. Glue it with solvent cement, not superglue, and keep screws away from the edges.
-- **Floor to walls: finger joints.** Both long edges of the floor are finger-jointed into the side walls, 17 fingers of about 20 mm per side, with the walls owning the two end fingers. Under the balance box, where a wall continues down, the floor's fingers pass through slots in the wall. The fingers square the panels while you glue, and the inside surface stays flush. Hold the three panels square on a flat board, then run capillary solvent cement (Weld-On 4 type, `壓克力膠水`) along every joint with a needle bottle; it wicks into the fingers. The two balance-box end walls are plain butt joints, solvent-welded: hold each square against the side walls and the floor with a block and run the cement along the seams. A solvent weld in acrylic is as strong as the sheet, and the end walls carry no load.
-- **Roof: rests on the wall tops and is screwed down.** The walls stop at the inside roof height (z = 126 mm), and the 174 mm wide roof sits on their top edges, flush with their outer faces. It is not glued, so it can be shimmed up 0–6 mm at the outlet end to flatten the streamwise pressure gradient. Raising it opens only a thin wedge along the top edges, which tape seals; a roof sitting between the walls would leave open slots along both sides.
-  - **Fixing:** the roof has four ears, each 20 × 14 mm, at x = 50–70 and 286–306, clear of both sleeves and of the pressure-tap ring at x = 30. Each ear sits on a printed bracket (20 × 14 × 20 mm) glued to the outside of the wall with epoxy or CA (solvent cement does not weld PETG to acrylic), flush with the wall top. Each bracket has an M3 heat-set insert from the top. An M3 × 10 pan-head screw with a washer goes down through each ear. The screws hold the roof on and centre it, so there are no separate locators. Tighten them only snug: acrylic cracks at a screw hole.
-  - **Shimming:** loosen the four screws and put M3 washers between each outlet ear and its bracket. The roof pivots on its inlet edge, so the inlet ears rise about a fifth as much: add a thin washer there too, about 1 mm for a 6 mm outlet shim. Then retighten, and tape both top edges.
+- **Floor to walls: finger joints.** Both long edges of the floor are finger-jointed into the side walls, 17 fingers of about 20 mm per side, with the walls owning the two end fingers. Under the balance box, where a wall continues down, the floor's fingers pass through slots in the wall. The fingers square the panels while you glue, and the inside surface stays flush. Hold the three panels square on a flat board, then run capillary solvent cement (Weld-On 4 type, `壓克力膠水`) along every joint with a needle bottle; it wicks into the fingers. The two balance-box end walls are finger-jointed the same way: each is as wide as the box outside, shares 5 fingers of about 17 mm with each side wall along the vertical corners (the side walls own the end ones), and has two 20 mm tabs up into slots in the floor, flush with its top. Run the cement along every joint.
+- **Roof: finger-jointed and welded, like the floor.** The roof is as wide as the walls' outside (174 mm), and the walls run up to its top (z = 129 mm). Along both top corners they share 17 fingers of about 20 mm, the walls owning the end ones, and the joint is run with capillary solvent cement like the floor. The test section is then one closed, rigid, sealed acrylic box: no brackets, screws, shims or tape. The car goes in and out through the hatch (H4).
+  - **Why not adjustable any more:** the roof's outlet end sits inside sleeve 2 (0.3 mm clearance) and meets the 126 mm diffuser inlet, so shimming it up would jam it in the sleeve and leave a forward-facing step into the diffuser. The roof is flat, so the static pressure falls slightly along the test section; the drag is corrected for this from the side-wall taps (F, pressure gradient).
   - **Hatch:** the roof carries the car hatch (H4).
-- **Sleeves:** the inlet end slides 20 mm into sleeve 1 on the contraction; the outlet end slides 20 mm into sleeve 2, which is glued to a 3 mm plywood flange around the diffuser inlet (see H1). The entrance pressure taps (D2) therefore sit at x = 30 mm, just clear of sleeve 1.
+- **Sleeves:** the inlet end slides 20 mm into sleeve 1 on the contraction; the outlet end slides 20 mm into sleeve 2, which is keyed into a two-layer plywood frame around the diffuser inlet (see H1). The entrance pressure taps (D2) therefore sit at x = 30 mm, just clear of sleeve 1.
 
 ![Test section: side and top views with ground plate, car, Pitot tube, pressure taps, survey points, balance box and car hatch.](figures/en/M3-test-section.svg)
 
 **A4. Diffuser.** The diffuser slows the air from 168 × 126 to 240 × 240, exactly the size of the 2 × 2 fan array. It is four flat trapezoid panels, so nothing needs bending. Its equivalent cone half-angle is 4.7°, below the 5° limit where flow starts to separate. A safety mesh with 5–10 mm openings (7 mm in the CAD) is clamped between the fan plate and the fans (A5).
 - **Corners:** the top and bottom panels run the full outside width and the sides the full outside height, and along each 650 mm corner they share 33 alternating fingers of about 20 mm (the sides own the end ones), like the test section. The panels are trapezoids, so the fingers follow the sloping edge; the corner is less than 4° off square, so the fingers still slide together. Butt joints along 650 mm corners would rely on glue alone.
 - **Split panels:** each panel is about 650 mm long, longer than a 600 mm bed, so each is cut in two parts joined by three dovetails. The sides split at x = 626 and the top and bottom at x = 701, so no two joints line up. Glue the dovetails flat on the bench first, then assemble the four panels.
-- **Inlet flange:** sleeve 2 is glued to a 3 mm plywood flange around the diffuser inlet (x = 336–339). Four printed L-shaped corner blocks behind the flange are glued to its face and to both panels at each corner (their inner faces follow the panels' slope), so the flange is held by real glue faces, not by its 3 mm edge in a 0.2 mm gap.
+- **Inlet frame:** a frame of two glued 3 mm plywood layers (x = 336–342, 210.6 × 168.6 mm outside, with dowel holes) is glued around the diffuser inlet. The panels pass through it; each layer's opening is 0.2 mm clear of the flaring panels, a glue gap. Its upstream face is flush with the panel ends. Sleeve 2's tabs go into the 8 slots in layer 1 (H1). Four printed L-shaped corner blocks behind the frame are glued to its face and to both panels at each corner (their inner faces follow the panels' slope). The frame is therefore held on two faces at every corner, not only by its edge in the glue gap.
 
 **A5. Fans.** The tunnel uses **four Delta QFR1212GHE fans** (120 × 120 × 38 mm, 12 V, 2-wire) in one 2 × 2 layer. The fan box is 240 × 240 inside and 59 mm long (x = 989–1048), made of four finger-jointed 3 mm plywood panels.
 
@@ -156,10 +155,12 @@ The step from the contraction exit into the test section must be **≤ 0.3 mm an
 
 The car stands on a flat ground plate, with each wheel resting in a saddle on a post that passes through the plate to the balance.
 
-- **Ground plate:** laser-cut 3 mm acrylic (flatter than plywood) with the leading edge sanded to a 4:1 ellipse. It must be flat to within 0.15 mm under the car. It stands on four M3 × 21 female-female standoffs, screwed down through the plate (countersunk, flush) and up through the floor; the M3 holes are laser-cut in both.
-- **Trailing-edge flap:** two printed brackets are glued under the plate's trailing edge and reach under the flap. The flap is screwed to them with two countersunk M2 screws through slots in the brackets, so its angle can be set and then locked.
-- **Wheel wells and shrouds:** a small closed-bottom box (3D-printed) hangs under each wheel opening. Each post passes through a thin tube fixed to the tunnel, so the air under the plate cannot blow on the posts.
+- **Ground plate: one 3D print.** Plate, 4:1 elliptic leading edge and the two flap brackets are printed as one part in PETG, top face down on the bed, so the top comes out flat and smooth. It must be flat to within 0.15 mm under the car; check it on glass and reprint if it warps. It is 166 mm wide (full width) and as long as the printer allows: `PRINT_BED` at the top of the FeatureScript (220 mm until the printer is known) gives a 210 mm plate from x = 84 to 294, with the leading edge 42 mm ahead of the car's nose. It stands on four M3 × 21 female-female standoffs (x = 100 and 280, y = ±70), screwed down through the plate (countersunk, flush) and up through the floor.
+- **Trailing-edge flap:** laser-cut acrylic, screwed to the plate's two printed brackets with countersunk M2 screws through slots, so its angle can be set and then locked.
+- **Wheel windows and inserts:** over each wheel the plate has a window big enough for every car in the fit range, with a 2 mm ledge 1.5 mm down. A printed **wheel insert** drops into each window, its flange flush with the plate. Hanging under the flange are a closed well around the tyre opening (20 × 10 mm) and a shroud tube around the post that reaches to 1 mm above the floor, so the air under the plate cannot blow through the opening or on the post. Each car gets its own set of four inserts, with the opening and well placed at its wheels.
 - **V-saddles:** the wheels sit directly in V grooves; rollers are too small at this scale. Pushing a wheel out takes a horizontal force of 0.38 × the car's weight, far more than the drag. The saddles are 3D-printed, each with a blind M3 hole underneath (tap it, or melt in an M3 heat-set insert).
+
+**Fitting a different car.** The windows allow axles within ±6 mm of x = 147 and 210 and a track of 30–46 mm (wheel centres), which covers most 1:43 saloons and hatchbacks. Each car needs a **car-fit kit**: one laser-cut car carrier (C) and four printed wheel inserts. To make one, measure the wheel centres and put them in `CAR_AXLES` and `CAR_TRACK` at the top of the FeatureScript; the carrier's post holes and the inserts move with them. Then export the carrier from the laser view and the inserts for printing. To change cars, swap the inserts from above and the carrier from below (tray out), set the saddle heights with the post nuts, and re-check the 2 × 2 calibration (F).
 
 ![V-saddle cross-section (to scale) and the balance stack below (schematic).](figures/en/M4-saddle-and-balance.svg)
 
@@ -169,21 +170,23 @@ The balance splits the force on the car into a drag reading and a vertical readi
 
 **Load path, from the car down:**
 
-1. **Car and frame.** The four saddles stand on four posts: M3 threaded rods screwed into the saddles, passing through 3.2 mm holes in a common frame plate (two glued 3 mm plywood layers), with a nut above and below the plate. The nuts set each saddle's height and lock it, so the car, saddles, posts and frame move as one rigid body.
+1. **Car and frame.** The four saddles stand on four posts: M3 threaded rods screwed into the saddles. The frame plate has two 3 mm plywood layers that are **not** glued together. The lower layer carries the cell and lug screws and has a window under each post. The upper layer is the **car carrier**, one per car, with 3.2 mm holes at that car's wheels; it sits on two dowels in the lower layer and is held by four M3 screws. Each post is clamped to the carrier by a nut above it and a nut below it (the lower nut sits in the window). The nuts set each saddle's height and lock it, so the car, saddles, posts and frame move as one rigid body.
 2. **1 kg vertical load cell.** The frame sits on a printed spacer on the free end of this cell; two M4 bolts go down through frame and spacer into the cell. It lies flat and reads weight plus downforce.
-3. **Corner bracket.** The vertical cell's other end is bolted to a printed corner bracket with two M4 bolts from below.
+3. **Corner bracket.** The vertical cell's other end is bolted with two M4 bolts from below to a bought 2 mm steel angle bracket (角碼).
 4. **100 g drag load cell.** This cell stands upright just downstream of the bracket's vertical leg; two M3 bolts go through the leg into its top end. The car's weight runs along its length, while drag bends it fore and aft, its sensing direction.
-5. **Base and tray.** Two M3 bolts go through a printed foot into the drag cell's lower end. The foot, the down-stop pillar and the stop fork each have two M3 heat-set inserts underneath and are screwed down through the base plate from below (the heads sit in counterbores in its lower layer). The base plate bolts to the removable tray (four M3 bolts, nuts under the tray).
+5. **Base and tray.** The drag cell's lower end is bolted (two M3) to a second steel angle bracket, the foot. Its other leg is screwed down to the base plate with two M3 screws from below and nuts on top. The down-stop pillar and the stop fork each have two M3 heat-set inserts underneath and are screwed down through the base plate from below (the heads sit in counterbores in its lower layer). The base plate bolts to the removable tray (four M3 bolts, nuts under the tray).
 
-**Load-cell holes.** Small bar cells have two threaded holes at each end. The CAD assumes TAL220/TAL221-style holes: two M4 holes 5 and 20 mm from each end of the 1 kg cell, two M3 holes 6 and 14 mm from each end of the 100 g cell. These are the named constants `VCELL_HOLES` and `DCELL_HOLES` at the top of the FeatureScript; measure the cells bought and change them there, and every matching hole in the frame, spacer, bracket and foot moves with them.
+**Steel brackets.** Both cell joints are ordinary 2 mm steel angle brackets (`角碼`), about 30 × 20 mm legs and 16 mm wide, instead of printed parts: stiffer, and two fewer parts to print. Drill them to the CAD (corner bracket: 2 × 4.3 mm for the 1 kg cell and 2 × 3.4 mm for the drag cell; foot: 2 × 3.4 mm into the cell and 2 × 3.4 mm for the base plate). Mark the holes from the cells themselves, so they match the cells bought.
+
+**Load-cell holes.** Small bar cells have two threaded holes at each end. The CAD assumes TAL220/TAL221-style holes: two M4 holes 5 and 20 mm from each end of the 1 kg cell, two M3 holes 6 and 14 mm from each end of the 100 g cell. These are the named constants `VCELL_HOLES` and `DCELL_HOLES` at the top of the FeatureScript; measure the cells bought and change them there, and every matching hole in the frame, spacer and both brackets moves with them.
 
 **Balance box.**
 - **Walls:** the test-section side panels continue 86 mm below the floor (x = 87–273) and form the box's side walls. Two acrylic end walls close it.
 - **Floor:** a removable tray carries the whole balance, so the balance comes out in one piece for setting the stops and for servicing.
   - **Layers:** layer 1 is the box floor, under the wall edges (the walls run down to z = −89). Layer 2 is a lip that fits inside the four walls, so the tray goes back in the same place every time.
-  - **Fastening:** four printed corner blocks are glued inside the box, each against a side wall and an end wall, with an M3 heat-set insert from below. Four M3 × 12 screws go up through the tray into them, so lifting module 2 by the box lifts the tray and balance with it. Without them the tray, which carries module 2's feet, would just drop out.
-  - **Seal:** stick 1 mm foam tape on layer 1 where the wall edges land. Glue the corner blocks in with the tray screwed in place and the tape compressed. Seal every screw head and nut with a dab of hot glue, and glue the four stud caps down airtight (H2): the box must stay airtight.
-- **Pressure:** the box is sealed except through the wheel wells, so the air inside matches the air around the car. No vent line is needed.
+  - **Fastening: tabs and wedges (figure M9, left).** Each side wall has two 20 mm tabs (x = 125–145 and 215–235) that go down through slots in tray layer 1, which is 6 mm wider than the box on each side so the slots are closed. A laser-cut plywood wedge (3 mm, 34 mm long, tapering from 8 to 5 mm) is pushed through a slot in each tab under the tray, and tapping it home pulls the tray up against the walls. Lifting module 2 by the box then lifts the tray, balance and risers with it. To take the tray out, tap the four wedges back out. No screws, inserts or corner blocks.
+  - **Seal:** stick 1 mm foam tape on layer 1 where the wall edges land, and put a strip of tape over each tab slot under the tray. Seal every screw head and nut with a dab of hot glue: the box must stay airtight. The foot risers are outside the box (H2).
+- **Pressure:** the box is sealed except through the post openings in the floor, under the ground plate, so the air inside matches the air around the car. No vent line is needed.
 - **Vibration:** fan vibration can reach the balance through the tunnel. Wrap the joint at sleeve 2 in foam tape so it never touches rigidly, stand module 2 on its rubber-padded feet, and use the 30 s averaged recording. The fan-interference acceptance test checks whether this is enough.
 
 **Crosstalk (2 × 2 calibration).** In series, each cell reacts slightly to the other force: load cells are not perfectly blind off-axis, and the bracket is not perfectly rigid. So the two channels are calibrated together (F):
@@ -203,12 +206,12 @@ Keep the moving mass (car, saddles, posts and frame) under 0.6 kg.
 
 | Connection | Why it is acceptable |
 | --- | --- |
-| Vertical cell → corner bracket → drag cell → base | Every joint is bolted, and nothing slides or rubs, so there is no friction or stick-slip. Each cell is stiff in the directions it does not measure; the 2 × 2 calibration removes the small crosstalk that remains. |
+| Vertical cell → steel corner bracket → drag cell → steel foot → base | Every joint is bolted, and nothing slides or rubs, so there is no friction or stick-slip. Each cell is stiff in the directions it does not measure; the 2 × 2 calibration removes the small crosstalk that remains. |
 | Overload stops | 0.3 mm clear; they touch only when overloaded. |
 
-**The real risk is an accidental contact.** The posts pass through the floor and wheel wells inside shroud tubes with about 0.75 mm clearance on each side. If a post rubs a tube, a cable touches the frame, or dust closes a stop gap, part of the force bypasses the load cells. The acceptance tests (load and unload weights, return to zero, drift) catch this.
+**The real risk is an accidental contact.** The posts pass through the floor and the wheel inserts inside the inserts' shroud tubes, with about 0.8 mm clearance on each side. If a post rubs a tube, a cable touches the frame, or dust closes a stop gap, part of the force bypasses the load cells. The acceptance tests (load and unload weights, return to zero, drift) catch this.
 
-The CAD draws the 100 g drag cell as a 12.7 × 12.7 × 47 mm placeholder. Resize the cell, bracket and spacer once the real cells arrive.
+The CAD draws the 100 g drag cell as a 12.7 × 12.7 × 47 mm placeholder. Resize the cell, both brackets and the spacer once the real cells arrive.
 
 ### D. Arduino control and measurement
 
@@ -301,6 +304,7 @@ Every measured quantity is calibrated against something known: weights for force
 - **Force:** weigh coins or small nuts on a 0.01 g pocket scale and use them as weights. For vertical force, place them directly at the car position. For drag, pull with a thread over a low-friction pulley, once in each direction, and average. Record both channels every time: the four slopes give the 2 × 2 crosstalk matrix (C).
 - **Speed sensor:** bench-calibrate the barometer pair with the syringe and the 1:10 manometer (D2, figure M8).
 - **Speed:** find $k$ in two steps at fixed duties, wall rings then Pitot tube (D2), once with the car and once without.
+- **Pressure gradient (buoyancy correction):** wall friction and the ground plate make the static pressure fall by about 0.08 $q$ along the flat-roofed test section. That pulls the car downstream like a small extra drag, about 0.02 in $C_D$ (5–6% of a typical car's drag). Measure it once without the car, at each test speed: move the low-side tube from the entrance-ring quick-connect to each of the four side-wall taps (x = 42, 126, 210, 294) in turn and record the pressure. Fit a straight line through the four readings to get $dp/dx$ (negative), and divide by $q$ to get $dC_p/dx$, which is nearly the same at every speed. Measure the car's volume $V$ by dunking it, sealed in a thin bag, in a measuring jug. Then $C_{D,\text{true}} = C_{D,\text{measured}} + (dC_p/dx)\,V/A_m$; the correction is negative because $dC_p/dx$ is.
 
 ### G. Safety
 
@@ -319,16 +323,16 @@ The tunnel splits into three modules that each stand on their own feet, carry by
 | Module | From → to (x, mm) | Contents | Size L × W × H (mm, incl. feet) |
 | --- | --- | --- | --- |
 | 1 Inlet | −696 → 20 | Inlet bell, settling chamber, honeycomb, screens, contraction, ribs, spines, sleeve 1 | 716 × 502 × 413 (the widest; fits through a door) |
-| 2 Test section | 0 → 336 | Test section, car hatch, ground plate, wheel wells, saddles, balance box with the balance on its tray (transport lock on) | 336 × 190 × 300 |
+| 2 Test section | 0 → 336 | Test section, car hatch, ground plate, wheel inserts, saddles, balance box with the balance on its tray (transport lock on) | 336 × 190 × 300 |
 | 3 Fan end | 316 → 1048 | Sleeve 2, diffuser, safety mesh, fan box, fans | 732 × 252 × 336 |
 
 #### H1. Sleeves (the joints)
 
-Each sleeve is a rectangular collar of four 3 mm plywood strips with finger-jointed corners (three fingers per corner), glued into one rigid frame, which the test section slides into.
+Each sleeve is a rectangular collar of four 3 mm plywood strips with finger-jointed corners (three fingers per corner), glued into one rigid frame, which the test section slides into. Each strip has two 15 × 3 mm tabs on the end that meets its module, so the sleeve is keyed into a 6 mm two-layer plywood frame on that module and glued there, not glued on its 3 mm end grain. Sleeve 1's tabs go into slots in layer 2 of the last contraction rib (closed behind by layer 1). Sleeve 2's go into slots in layer 1 of the diffuser inlet frame (closed behind by layer 2).
 
 | | Sleeve 1 | Sleeve 2 |
 | --- | --- | --- |
-| Glued to | Face of the contraction's last rib | Plywood flange around the diffuser inlet (x = 336–339); the diffuser panels pass through it |
+| Joined to | Last contraction rib: 8 tabs into slots in its layer 2, glued | Diffuser inlet frame (x = 336–342): 8 tabs into slots in its layer 1, glued; the diffuser panels pass through the frame |
 | Length | 20 mm | 20 mm |
 | Inside size | 174.6 × 132.6 mm | 174.6 × 132.6 mm |
 | Takes | Test-section inlet | Test-section outlet |
@@ -339,7 +343,7 @@ The test section is 174 × 132 mm outside, leaving 0.3 mm clearance on each side
 2. Slide it into sleeve 1 and hold the contraction against it.
 3. Feel inside the duct for a step where the contraction meets the test section. Any unavoidable step must be backward-facing (A2).
 4. Glue the sleeve to the rib **while the test section is in it**, so the alignment is fixed permanently.
-5. Do sleeve 2 the same way against the diffuser flange.
+5. Do sleeve 2 the same way against the diffuser inlet frame.
 
 **Stops.** The joint has a built-in stop at each end, so nobody has to measure how far to push: the test section's walls, floor and roof butt against the downstream face of the last contraction rib in sleeve 1, and against the end edges of the diffuser panels in sleeve 2. The two stops are exactly 336 mm apart, the test section's length. That is also why the last rib's glue groove is on its upstream side: a groove on the downstream face would leave the test section only the sheet's 1 mm edge to stop against.
 
@@ -351,17 +355,21 @@ Each module stands on four M6 levelling feet with rubber pads, so it can match d
 
 **Cradles.** Each cradle is a base and one or two upright webs, each two glued 3 mm plywood layers. Every web layer has two tabs that go through slots in base layer 2, so the web is located and keyed into the base, not just glued on its edge. The web is joined to the duct the same way: each web layer has two 20 mm tabs on top that go through slots in the duct floor (settling-chamber bottom, diffuser bottom part 1, fan-box bottom). The tabs end flush with the inside of the floor and are glued in, then the slots are sealed from inside, because the duct runs below room pressure. The diffuser cradle's web top and tabs follow the floor's slope, so the web touches along its full length.
 
-**Mounting: a nut in a hex pocket.** Every foot is mounted in a two-layer plywood plate (cradle base, prop pad or balance tray), and it needs no T-nut:
+**One height for every foot.** All 13 mounting faces (the four cradle bases, the prop pad and the four risers under the balance tray) sit at the same height above the desk, `FOOT_H` at the top of the FeatureScript (26.5 mm for now). So all 13 feet are the same part. When the feet are bought, set `FOOT_H` to the foot body's height + 7 mm (glued nut 2 mm proud + lock nut 5 mm) + a few mm left for adjusting. The cradle webs and risers follow; the prop pad stays right under the bottom spine, so the desk moves instead.
+
+**Mounting: a nut in a hex pocket.** Every foot screws into a nut seat in the bottom two plywood layers of its mount (cradle base, prop pad or riser), and it needs no T-nut:
 - **Lower layer:** a hex pocket (10 mm across flats plus the slot clearance) holds a standard M6 nut (10 mm across flats, 5 mm thick). The nut is 5 mm thick and the layer 3 mm, so it stands 2 mm proud below. Glue it in with epoxy; the glue only has to stop it dropping out when the module is lifted.
 - **Upper layer:** a 6.6 mm hole lets the stud through. The foot's load pushes the nut up against this layer, so the nut is held by plywood, not by glue.
 - **Lock nut:** a second M6 nut on the stud, tightened up against the proud glued nut, stops the foot turning. It presses the glued nut further into its pocket, never out. Don't tighten a nut against the plywood instead: that would pull the glued nut out of its pocket.
 - **Position:** the feet sit beside the cradle webs so the stud can come up through the base past the web (about 15 mm with a 20 mm stud).
-- **Balance tray:** there the stud comes up inside the sealed box, so each hole is covered by a printed cap: a closed cup, 14 mm across and 16 mm tall, glued down airtight. The stud can move freely inside it, so the feet can be adjusted without breaking the seal.
+- **Balance tray: four plywood risers.** The tray is higher than the other mounts, so module 2 stands on four risers. Each is a stack of 24 × 24 mm laser-cut 3 mm plywood squares (10 at the current `FOOT_H`), glued on two dowels. The bottom square has the hex pocket, the next ones have the 6.6 mm stud bore, and the top one is closed. A 12 mm square key on top is glued into a hole in tray layer 1. Layer 2 above stays closed, so the box stays airtight and the stud never enters it. A stack is a whole number of layers, so its mount can sit up to 3 mm above the others; the foot's adjustment takes that up.
+
+![Sections through the tray's tab-and-wedge joint and the hex-nut seat of a levelling foot.](figures/en/M9-screw-joints.svg)
 
 | Module | Feet (x, y in mm) |
 | --- | --- |
 | 1 | Two wooden cradles under the settling chamber (x −600 and −480), feet at x −573 and −477, y ±165; plus the contraction prop's single foot (x −45, y 12) |
-| 2 | Near the corners of the balance tray (x 100 / 260, y ±60, clear of the corner blocks and the end walls), in nuts glued into the tray, with printed caps over the studs inside the box |
+| 2 | Under four plywood risers glued under the balance tray (x 100 / 260, y ±60, clear of the end walls and the tray wedges) |
 | 3 | A cradle under the middle of the diffuser (feet at x 603, y ±85; its web top is cut to the floor's slope) and the fan-box cradle (webs at x 1010 and 1036, clear of the collar; feet at x 1023, y ±110) |
 
 Level in this order:
@@ -390,7 +398,7 @@ The CAD shows the screws tightened (transport position).
 The car goes in and out through a hatch in the test-section roof: a 180 × 150 mm opening at x = 120–300.
 
 - **Plug and cover:** an acrylic plug fills the opening and sits 0.5 mm up inside it, a slight recess and never a step into the flow. An acrylic cover glued on top rests on a foam-tape gasket. That is the whole hatch: two glued rectangles. The plug locates it in the opening, and because the tunnel runs below room pressure, suction holds it shut, so it needs no magnets or latch. A 30 × 12 mm lift tab on the cover overhangs the left wall by 11 mm, to lift it with a finger.
-- **Interlock:** a wired magnetic door sensor (MC-38 type, D8). The switch half is glued flat on the roof top just upstream of the cover (x = 92–106, y = −70 to −43), and the magnet half is glued on the cover beside it, 4 mm away. The contacts are closed while the magnet is beside the switch, so D8 reads LOW with the hatch shut, as the sketch expects. Lifting the hatch opens them and stops the fans at once (D). Both halves ride on the roof, so shimming the roof does not move one against the other. Buy the type whose contacts are **closed when the magnet is near** (sold as 常閉 / NC, for alarm panels) and check it with a multimeter.
+- **Interlock:** a wired magnetic door sensor (MC-38 type, D8). The switch half is glued flat on the roof top just upstream of the cover (x = 92–106, y = −70 to −43), and the magnet half is glued on the cover beside it, 4 mm away. The contacts are closed while the magnet is beside the switch, so D8 reads LOW with the hatch shut, as the sketch expects. Lifting the hatch opens them and stops the fans at once (D). Buy the type whose contacts are **closed when the magnet is near** (sold as 常閉 / NC, for alarm panels) and check it with a multimeter.
 - **Placing the car:** lift the hatch, set the car on the saddles, press it down gently and close the hatch. The overload stops (C) protect the load cells from the press.
 - **Flow survey:** the survey stations (x = 126 and 231, figure M3) now fall inside the hatch, so the survey holes go through the plug and cover. Tape them over for force runs.
 
@@ -491,6 +499,7 @@ The tunnel is ready for class data only when it passes every test below.
 | Speed stability | 30 s means over 10 minutes | Within ±1% |
 | Speed uniformity | Pitot survey at 10 m/s over the 50 points in figure M3 | Within ±2% of the mean; if not, record the actual values |
 | Support tare | Saddles only, wind at each speed | Recorded as a function of $q$ |
+| Pressure gradient | Side-wall taps, no car, each test speed (F) | $dC_p/dx$ recorded; the four taps lie close to a straight line |
 | Joint seal (after each setup) | Tuft at each taped seam at 10 m/s | Not drawn in |
 
 ## Why it works, and why it could fail
@@ -531,7 +540,7 @@ The build goes electronics first, because the balance and the speed sensor decid
 | Fan price | The budget line still uses the old 4 × PFC1212DE price; re-price 4 × QFR1212GHE. |
 | MOSFET board specs | YYNMOS-4 specs come from listings, not a datasheet. On the board bought, check the PWM limit (1 kHz or 200 Hz), the size of the common DC−/GND terminal (it carries 7.2 A rated, 10.8 A max; if small, use 2 boards with 2 fans each, inputs of both on D9), whether flyback diodes are fitted, and the total input current of the four joined inputs (add a transistor if over 20 mA). |
 | Top-speed margin | One layer gives about 14.8 m/s on paper, 6% over the 14 m/s target; measure the fan curve and top speed in the trial (A5). |
-| Load-cell sizes | The CAD draws the 100 g drag cell as a 12.7 × 12.7 × 47 mm placeholder; resize the cells, corner bracket and spacer when they arrive. |
+| Load-cell sizes | The CAD draws the 100 g drag cell as a 12.7 × 12.7 × 47 mm placeholder; resize the cells, both steel brackets and the spacer when they arrive. |
 | Laser bed size | Unknown; the CAD laser view uses 600 × 400 mm until it is set. At that size the two contraction top/bottom PET sheets (393 × 412 mm) do not fit and show red; the diffuser panels are cut in two so every plywood part fits. |
 | 3D printer bed | Unknown; check that the honeycomb tiles (if printed) fit. |
 | Survey holes | The flow-survey holes (x = 126 and 231) now fall inside the car hatch; they still have to be added to the hatch plug and cover in the CAD. |
@@ -547,7 +556,9 @@ The build goes electronics first, because the balance and the speed sensor decid
 | Fan box | One layer at x = 989.8–1027.8, bolted through the fan plate (x = 986–989); the box is x = 989–1048. |
 | Speed sensor | The barometer pair only; the home-made bell manometer was dropped. |
 | Transport lock | Kept (H3): the overload stops do not protect against sideways or upward knocks while carrying. |
-| Test-section joints | Floor finger-jointed into the walls and solvent-glued; roof rests on the wall tops, taped and shimmable (A3). |
+| Streamwise pressure gradient | Flat roof; the drag is corrected for buoyancy using the four side-wall taps (F). |
+| Foot heights | All 13 foot mounts sit `FOOT_H` above the desk; module 2 stands on four plywood risers (H2). |
+| Test-section joints | Floor, walls and roof finger-jointed and solvent-welded into one closed box; balance-box end walls finger-jointed too (A3). |
 | Stopping the fans | Safety never relies on the Uno: the boards' opto-isolated inputs keep the fans off during a reset, and the emergency stop cuts 12 V in hardware. |
 | Power | Supply ≥ 12 A, 15 A fuse, 14 AWG main wire, sized for the 10.8 A datasheet maximum; a 5 A fuse and an SS34 diode on each fan; 1000 µF on the supply side only (G). |
 | Portability | Three modules joined by two sleeves (H), so the balance travels in its own module, away from the fan vibration. |

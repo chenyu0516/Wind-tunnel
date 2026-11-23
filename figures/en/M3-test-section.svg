@@ -46,12 +46,12 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <line x1="233.0" y1="113.0" x2="233.0" y2="123.0" class="axis" />
 <text x="233.0" y="97.0" class="d" text-anchor="middle" >30</text>
 <line x1="233.0" y1="124.0" x2="233.0" y2="1186.2" class="guide" />
-<line x1="264.2" y1="113.0" x2="264.2" y2="123.0" class="axis" />
-<text x="264.2" y="109.0" class="d" text-anchor="middle" >42</text>
-<line x1="264.2" y1="124.0" x2="264.2" y2="1186.2" class="guide" />
 <line x1="298.0" y1="113.0" x2="298.0" y2="123.0" class="axis" />
-<text x="298.0" y="97.0" class="d" text-anchor="middle" >55</text>
+<text x="298.0" y="109.0" class="d" text-anchor="middle" >55</text>
 <line x1="298.0" y1="124.0" x2="298.0" y2="1186.2" class="guide" />
+<line x1="373.4" y1="113.0" x2="373.4" y2="123.0" class="axis" />
+<text x="373.4" y="97.0" class="d" text-anchor="middle" >84</text>
+<line x1="373.4" y1="124.0" x2="373.4" y2="1186.2" class="guide" />
 <line x1="394.2" y1="113.0" x2="394.2" y2="123.0" class="axis" />
 <text x="394.2" y="109.0" class="d" text-anchor="middle" >92</text>
 <line x1="394.2" y1="124.0" x2="394.2" y2="1186.2" class="guide" />
@@ -76,10 +76,7 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <text x="90.0" y="122.0" class="l" text-anchor="start" >x</text>
 <rect x="155.0" y="514.0" width="873.6" height="7.8" class="solid" />
 <line x1="155.0" y1="186.4" x2="1028.6" y2="186.4" class="shell0" style="stroke-width:3"/>
-<line x1="155.0" y1="186.4" x2="1028.6" y2="170.8" class="tbd" />
-<circle cx="155.0" cy="186.4" r="5.0" class="shell" />
-<text x="162.8" y="176.4" class="n halo" text-anchor="start" >Roof hinge</text>
-<text x="1028.6" y="164.8" class="w halo" text-anchor="end" >Outlet shim 0–6</text>
+<text x="162.8" y="176.4" class="n halo" text-anchor="start" >Roof finger-jointed to the walls, solvent-welded</text>
 <line x1="90.0" y1="514.0" x2="155.0" y2="514.0" class="shell0" />
 <line x1="90.0" y1="186.4" x2="155.0" y2="186.4" class="shell0" />
 <line x1="1028.6" y1="186.4" x2="1091.0" y2="180.9" class="shell0" />
@@ -87,12 +84,12 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <circle cx="233.0" cy="514.0" r="4.0" class="shell" style="fill:#187c91"/>
 <circle cx="233.0" cy="186.4" r="4.0" class="shell" style="fill:#187c91"/>
 <text x="239.0" y="202.4" class="n halo" text-anchor="start" >Entrance static ring ×4</text>
-<rect x="264.2" y="451.6" width="247.0" height="7.8" class="solid" />
+<rect x="373.4" y="451.6" width="137.8" height="7.8" class="solid" />
 <rect x="563.2" y="451.6" width="111.8" height="7.8" class="solid" />
 <rect x="727.0" y="451.6" width="192.4" height="7.8" class="solid" />
 <line x1="919.4" y1="455.5" x2="961.0" y2="462.0" class="shell0" style="stroke-width:3"/>
 <text x="963.6" y="468.6" class="n halo" text-anchor="start" >Adjustable flap</text>
-<text x="260.2" y="443.6" class="n halo" text-anchor="end" >4:1 elliptic leading edge</text>
+<text x="369.4" y="443.6" class="n halo" text-anchor="end" >4:1 elliptic leading edge</text>
 <rect x="503.4" y="459.4" width="67.6" height="31.2" class="shell" />
 <rect x="530.7" y="490.6" width="13.0" height="23.4" class="shell" />
 <line x1="537.2" y1="482.8" x2="537.2" y2="618.0" class="dark" style="stroke-width:3;stroke:#4b5563"/>
@@ -131,7 +128,7 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <line x1="90.0" y1="1165.4" x2="1028.6" y2="1165.4" class="shell0" style="stroke-width:3"/>
 <line x1="1028.6" y1="1165.4" x2="1091.0" y2="1168.9" class="shell0" />
 <circle cx="233.0" cy="1165.4" r="4.0" class="shell" style="fill:#187c91"/>
-<rect x="264.2" y="728.6" width="655.2" height="436.8" class="pc" style="fill:#eef2f6;stroke-width:1"/>
+<rect x="373.4" y="728.6" width="546.0" height="436.8" class="pc" style="fill:#eef2f6;stroke-width:1"/>
 <rect x="482.6" y="889.8" width="273.0" height="114.4" class="car" rx="14"/>
 <rect x="511.2" y="884.6" width="52.0" height="26.0" class="shell" style="fill:#ffffff"/>
 <rect x="511.2" y="983.4" width="52.0" height="26.0" class="shell" style="fill:#ffffff"/>

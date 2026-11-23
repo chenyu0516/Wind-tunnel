@@ -53,12 +53,15 @@ Every CAD part name starts with how the part is made, then this plan's section c
 | REF | Not part of the tunnel (the desks) |
 
 **Making the parts.** The laser cutter cuts 3 mm at most.
-- **Every laser part is 3 mm plywood or 3 mm clear acrylic.** Anything thicker is two 3 mm layers glued together: the contraction ribs and spines, the balance frame, base plate and tray, and the cradles. Each layer is its own part.
+- **Every laser part is 3 mm plywood or 3 mm clear acrylic.** Anything thicker is two or three 3 mm layers glued together: the contraction ribs and spines, the bell lip, the screen rails, the balance frame, base plate and tray, the cradles and the prop pad. Each layer is its own part.
+- **Dowel holes:** every glued stack has two 3 mm holes at the same place in each layer. Push toothpicks or 3 mm dowels through while the glue sets, so the layers line up without measuring.
+- **Slot clearance:** the feature's "Slot clearance" (default 0.15 mm) is added to every slot, notch, groove and finger joint, so parts go together after cutting. Cut a test joint first: if it is loose, lower it; if it is too tight to push home by hand, raise it. Type lengths with "mm" (the Part Studio's default unit is inches).
+- **Joints are interlocking, not just glued edges:** frames of strips have finger-jointed corners, webs and cheeks have tabs through slots, and loads go through bolts wherever a part must come apart or carry the fans' thrust.
 - **Laser parts:** in Onshape, set the MiniWindTunnel feature's **View** to "Laser sheets".
   - Every laser part and every PET flat pattern is laid flat and packed onto bed-sized outlines, one row of beds per material (acrylic, plywood, PET).
   - Select the top faces of one bed and export them as DXF. Leave kerf compensation to the laser software.
   - Enter the real bed size in the feature. Parts bigger than the bed turn red and are set to the right of their row.
-  - Smaller parts are nested inside the openings of the ribs, screen frames and hatch. At the default 600 × 400 mm bed this gives 3 acrylic beds, 16 plywood beds (plus the 4 diffuser panels, which are too long) and 3 PET beds (plus the 2 contraction top/bottom sheets).
+  - Smaller parts are nested inside the openings of the ribs, screen frames and hatch. At the default 600 × 400 mm bed this gives 3 acrylic beds, 20 plywood beds and 3 PET beds (plus the 2 contraction top/bottom sheets, which are too big). Every plywood part fits: the diffuser panels are cut in two.
 - **Printed parts:** export each 3DP part as STL from the Assembled view.
 
 ## Components
@@ -69,9 +72,13 @@ The air path straightens the incoming air, speeds it up 6×, passes it over the 
 
 **A1. Inlet and flow conditioning.** A honeycomb and two screens remove swirl and even out the air before the contraction.
 - **Honeycomb:** 6 mm drinking straws cut to 40 mm and glued side by side into one panel (about 4,000 straws), or hexagonal cells printed in tiles on the school 3D printer. Glue it into the chamber.
-- **Screens:** polyester voile or stainless mesh with 60–70% open area. Each is glued between two laser-cut 3 mm plywood frames. A narrower tab on top of each frame passes up through a slot in the chamber roof (the slot stops 10 mm short of the side walls, so the roof stays one piece), so the screen can be pulled out for cleaning. Seal the slot with tape.
+- **Screens:** polyester voile or stainless mesh with 60–70% open area. Each is glued between two laser-cut 3 mm plywood frames (the pair is 7 mm thick and 399.4 mm wide). The whole frame pair pulls up through a 400 mm slot in the chamber roof (the slot stops 6 mm short of the side walls, so the roof stays one piece) for cleaning; a narrower grip sticks up above the roof. Seal the slot with tape.
+- **Screen rails:** at each screen station, rails of three glued 3 mm plywood layers are glued to the floor and both side walls. They fill the 6 mm gap between the frame edges and the walls, so no air bypasses the screen, and the 7.3 mm groove in their inner layer holds the frame pair square to the flow (without them the frames could lean and nothing located them along the duct). The frame stands on the floor rail's middle layer; the side grooves are closed at the bottom by a 3 mm bridge, which the notched bottom corners of the frames clear. Glue the rails in with a frame pair in the groove as a spacer, then pull it out.
 - **Settling chamber:** four 3 mm plywood panels with finger-jointed corners. The four high-side static taps at x = −420 are 1 mm holes cut by the laser.
-- **Inlet bell:** four 1 mm PET sheets on eight laser-cut plywood gussets, with four plywood lip strips across the front. The gussets' inner edges follow the lip curve. Each sheet bends one way only, so it is cut flat from its pattern in the laser view. The gussets' tails are glued onto the chamber.
+- **Inlet bell:** four 1 mm PET sheets on eight laser-cut plywood gussets, with a two-layer plywood lip across the front. The gussets' inner edges follow the lip curve. Each sheet bends one way only, so it is cut flat from its pattern in the laser view.
+  - **Lip:** a one-piece lip ring (514 × 411 mm) does not fit the bed, so each layer is four strips. In layer 1 the top and bottom run full width; in layer 2 the sides run full height. The corner seams of the two layers are staggered, so every corner is lapped instead of butted.
+  - **Gussets:** each gusset's front edge has a tab that goes through a closed slot in lip layer 1 (layer 2 covers it), so the lip is located by the gussets, not by glue on a 3 mm edge.
+  - **Inlet collar:** four strips with finger-jointed corners glued round the chamber's inlet end (x −633 to −593). Each gusset tail sits in a notch in the collar that is closed at its downstream end, so each tail is glued on three sides instead of along one 3 × 30 mm edge.
 
 **A2. Contraction.** The contraction uses the full version's curve, scaled down. The widths and heights in figure M2 are the **inside** (air passage) dimensions at each station.
 
@@ -79,16 +86,21 @@ The air path straightens the incoming air, speeds it up 6×, passes it over the 
 
 Build it from four 1 mm PET sheets bent over 7 plywood ribs, held in place by four plywood spines. Ribs and spines are 6 mm thick, made as two laser-cut 3 mm layers glued together.
 
-- **Ribs:** 6 mm frames (2 × 3 mm plywood) at s = 0, 76, 151, 189, 227, 302 and 378 mm, where s is measured from the contraction inlet. Make each **rib hole the figure-M2 size plus 2 × the sheet thickness plus 0.4 mm clearance**, with a 25 mm border. The contraction narrows by up to 1.4 mm across a 6 mm rib, so the CAD gives each 3 mm layer its own hole, sized at its upstream face; the sheet then rests on the layer edges. In the middle of each side, cut a half-lap slot 6 mm wide and 12.5 mm deep from the outer edge.
+- **Ribs:** 6 mm frames (2 × 3 mm plywood) at s = 0, 76, 151, 189, 227, 302 and 378 mm, where s is measured from the contraction inlet. Make each **rib hole the figure-M2 size plus 2 × the sheet thickness plus 0.4 mm clearance**, with a 25 mm border. The contraction narrows by up to 1.4 mm across a 6 mm rib. Layer 1 (upstream) locates the sheet: its hole is sized at its upstream face, so the sheet rests on its edge. Layer 2's hole is 2 mm bigger all round, which leaves a **glue groove** 3 mm deep and 2 mm wide around the sheet, open on the downstream side (see Assembly). The last rib (s = 378) is the other way round: its layer 2 stays tight because its downstream face is the test section's stop (H1), so its groove is in layer 1 and opens upstream. In the middle of each side, cut a half-lap slot 6 mm wide and 12.5 mm deep from the outer edge.
 - **Spines (4, each 2 × 3 mm plywood):** one on top and one underneath standing on the centreline, and one on each side lying flat at axis height. The inner edge follows the outside of the sheet; the outer edge is straight. At every rib, cut a 12.5 mm half-lap slot from the inner edge so spine and rib interlock like an egg crate.
 - **Spine ends:** run the spines 30 mm past the first rib and 8 mm past the last, so the end ribs also sit in closed slots. The upstream extension lies on the settling-chamber wall inside a notch in the joint collar; the downstream one steps out over sleeve 1.
 - **Joint to the settling chamber (joint collar):** rib 0's opening is only slightly smaller than the chamber, so it covers just 1.8 mm of the panels' end grain, which is not a joint. Build a collar of four 3 mm plywood strips (36 mm wide, x −414 to −378) with finger-jointed corners (three fingers each, like the chamber), so the collar is one rigid frame rather than four loose strips. Glue it around the outside of the chamber's outlet end, butting rib 0's upstream face. Each strip has a closed 6 mm notch the spine tab sits in, so each spine is glued on three sides. The strips stop 6 mm short of the static-tap ring at x = −420.
 - **Contraction prop:** both module 1 cradles are under the settling chamber, so without support the contraction and sleeve 1 (about 400 mm) would hang off that joint. The prop is held on mechanically, not by glue alone:
   - **Pad:** two 3 mm plywood layers, 48 × 30 mm, under the bottom spine at x −60 to −30.
-  - **Cheeks:** two 30 × 20 mm plywood pieces, glued to the pad and to both sides of the bottom spine, and clamped through the spine by one M3 × 20 bolt and nut. The 3.2 mm holes in the cheeks and the spine are laser-cut.
-  - **Foot:** a bought M6 levelling foot, the same as the other twelve, screwed into a T-nut pressed into the pad from below (H2). It sits 12 mm to the side of the spine so the T-nut barrel clears it. A printed foot is not worth it: the bought one is adjustable and has a rubber pad.
+  - **Cheeks:** two 30 × 20 mm plywood pieces, each with a tab that goes through a slot in pad layer 2, glued to the pad and to both sides of the bottom spine, and clamped through the spine by one M3 × 20 bolt and nut. The 3.2 mm holes in the cheeks and the spine are laser-cut.
+  - **Foot:** a bought M6 levelling foot, the same as the other twelve, screwed into an M6 nut glued in a hex pocket in the pad (H2). It sits 12 mm to the side of the spine so the stud clears it. A printed foot is not worth it: the bought one is adjustable and has a rubber pad.
 - **Why spines:** the ribs drop into slots that are already evenly spaced and square, so nothing has to be aligned by hand.
-- **Assembly:** lay the bottom spine's straight edge on a flat board as the datum and push the ribs into its slots. Fit the side spines, then the top spine. Glue on the four sheets in the order bottom, sides, top, with hot glue along the rib-hole edges and spine edges. Seal the four corners from outside with tape or hot glue.
+- **Assembly:** lay the bottom spine's straight edge on a flat board as the datum and push the ribs into its slots. Fit the side spines, then the top spine. Then fit the sheets in the order bottom, sides, top:
+  - **How a sheet is held:** it is bonded to every rib in that rib's glue groove, over a 3 mm band all round, and to its spine along the spine's whole inner edge. A sheet bent to the contraction curve springs back toward flat, so in the inlet half it pulls inward, away from the ribs, and suction adds to that. A bead along a bare rib edge is only a line of glue in peel, which is why the ribs have grooves.
+  - **Glue:** sand the sheet's outside lightly where it meets the ribs and spines (PET bonds poorly when glossy). Fill each groove from the downstream side with 5-minute epoxy (`AB膠`) or a low-temperature hot-glue gun. A high-temperature gun can soften 1 mm PET (it softens at about 75 °C). All seven grooves take about 45 ml.
+  - **While it sets:** hold the sheet out against the layer-1 edges, for example with foam blocks wedged between opposite sheets, especially in the inlet half.
+  - **Corners:** the side sheets cover the edges of the top and bottom sheets. Seal the four corners from outside between the ribs with aluminium foil tape.
+  - **Glue lines on the sheets:** the PET flat patterns carry score lines: two across the sheet at each rib, marking the band that sits in that rib's groove, and one along the middle where the spine touches. Glue and sand only inside those bands. Score them, don't cut them. The score lines come out of the DXF as open lines, while every cut line is a closed outline, so in LightBurn *Edit → Select Open Shapes* picks them all at once; put them on a score layer (low power, fast). Check the setting on a scrap of PET first.
 - **Saving wood:** the spines are about 116 mm deep near the exit. You can cut large lightening holes in the middle, as long as both edges and all slots stay intact.
 
 Cut each wall from a flat sheet, because each wall bends in only one direction. The laser view of the CAD draws the exact flat patterns: laser-cut them, or print them 1:1 as templates and cut with a knife. The table below gives the same shapes for checking. Along the bend the sheet is longer than 378 mm.
@@ -106,18 +118,28 @@ The top and bottom sheets fit between the side sheets. Add 2 × the sheet thickn
 
 The step from the contraction exit into the test section must be **≤ 0.3 mm and backward-facing only**. The downstream wall may sit slightly outward, never into the flow.
 
-**A3. Test section.** The test section is four laser-cut 3 mm clear acrylic panels: the floor and the two side walls are finger-jointed and solvent-glued; the roof rests on top and is taped.
+**A3. Test section.** The test section is four laser-cut 3 mm clear acrylic panels: the floor and the two side walls are finger-jointed and solvent-glued; the roof rests on top and is screwed down at four ears.
 - **Panels:** each side panel is one piece with the balance-box wall below the floor (C). The 1 mm static taps (entrance ring at x = 30 and the side-wall taps) are cut by the laser, square to the wall.
 - **Why acrylic:** polycarbonate cannot be laser-cut cleanly. Acrylic is stiffer, so the roof sags less (under 0.23 mm at 14 m/s), but it is more brittle. Glue it with solvent cement, not superglue, and keep screws away from the edges.
-- **Floor to walls: finger joints.** Both long edges of the floor are finger-jointed into the side walls, 17 fingers of about 20 mm per side, with the walls owning the two end fingers. Under the balance box, where a wall continues down, the floor's fingers pass through slots in the wall. The fingers square the panels while you glue, and the inside surface stays flush. Hold the three panels square on a flat board, then run capillary solvent cement (Weld-On 4 type, `壓克力膠水`) along every joint with a needle bottle; it wicks into the fingers. Glue the two balance-box end walls the same way.
-- **Roof: rests on the wall tops.** The walls stop at the inside roof height (z = 126 mm), and the 174 mm wide roof sits on their top edges, flush with their outer faces. It is not glued: it is hinged at the inlet end with tape and can be shimmed up 0–6 mm at the outlet end to flatten the streamwise pressure gradient. Raising it opens only a thin wedge along the top edges, which tape seals; a roof sitting between the walls would leave open slots along both sides. Four 30 mm acrylic locators glued to the outside of the walls (x = 40–70 and 280–310) keep it centred; the outlet pair stands 6 mm higher so it still locates a shimmed roof. The roof carries the car hatch (H4).
+- **Floor to walls: finger joints.** Both long edges of the floor are finger-jointed into the side walls, 17 fingers of about 20 mm per side, with the walls owning the two end fingers. Under the balance box, where a wall continues down, the floor's fingers pass through slots in the wall. The fingers square the panels while you glue, and the inside surface stays flush. Hold the three panels square on a flat board, then run capillary solvent cement (Weld-On 4 type, `壓克力膠水`) along every joint with a needle bottle; it wicks into the fingers. The two balance-box end walls are plain butt joints, solvent-welded: hold each square against the side walls and the floor with a block and run the cement along the seams. A solvent weld in acrylic is as strong as the sheet, and the end walls carry no load.
+- **Roof: rests on the wall tops and is screwed down.** The walls stop at the inside roof height (z = 126 mm), and the 174 mm wide roof sits on their top edges, flush with their outer faces. It is not glued, so it can be shimmed up 0–6 mm at the outlet end to flatten the streamwise pressure gradient. Raising it opens only a thin wedge along the top edges, which tape seals; a roof sitting between the walls would leave open slots along both sides.
+  - **Fixing:** the roof has four ears, each 20 × 14 mm, at x = 50–70 and 286–306, clear of both sleeves and of the pressure-tap ring at x = 30. Each ear sits on a printed bracket (20 × 14 × 20 mm) glued to the outside of the wall with epoxy or CA (solvent cement does not weld PETG to acrylic), flush with the wall top. Each bracket has an M3 heat-set insert from the top. An M3 × 10 pan-head screw with a washer goes down through each ear. The screws hold the roof on and centre it, so there are no separate locators. Tighten them only snug: acrylic cracks at a screw hole.
+  - **Shimming:** loosen the four screws and put M3 washers between each outlet ear and its bracket. The roof pivots on its inlet edge, so the inlet ears rise about a fifth as much: add a thin washer there too, about 1 mm for a 6 mm outlet shim. Then retighten, and tape both top edges.
+  - **Hatch:** the roof carries the car hatch (H4).
 - **Sleeves:** the inlet end slides 20 mm into sleeve 1 on the contraction; the outlet end slides 20 mm into sleeve 2, which is glued to a 3 mm plywood flange around the diffuser inlet (see H1). The entrance pressure taps (D2) therefore sit at x = 30 mm, just clear of sleeve 1.
 
 ![Test section: side and top views with ground plate, car, Pitot tube, pressure taps, survey points, balance box and car hatch.](figures/en/M3-test-section.svg)
 
-**A4. Diffuser.** The diffuser slows the air from 168 × 126 to 240 × 240, exactly the size of the 2 × 2 fan array. It is four flat trapezoid panels, so nothing needs bending. Its equivalent cone half-angle is 4.7°, below the 5° limit where flow starts to separate. A safety mesh with 5–10 mm openings (7 mm in the CAD) is glued to a 3 mm plywood frame between the diffuser and the fan box (x = 986–989). The panels are about 652 mm long, which is longer than a 600 mm laser bed. Either cut them on a bigger bed or cut each in two and join the halves with a glued splice plate on the outside.
+**A4. Diffuser.** The diffuser slows the air from 168 × 126 to 240 × 240, exactly the size of the 2 × 2 fan array. It is four flat trapezoid panels, so nothing needs bending. Its equivalent cone half-angle is 4.7°, below the 5° limit where flow starts to separate. A safety mesh with 5–10 mm openings (7 mm in the CAD) is clamped between the fan plate and the fans (A5).
+- **Corners:** the top and bottom panels run the full outside width and the sides the full outside height, and along each 650 mm corner they share 33 alternating fingers of about 20 mm (the sides own the end ones), like the test section. The panels are trapezoids, so the fingers follow the sloping edge; the corner is less than 4° off square, so the fingers still slide together. Butt joints along 650 mm corners would rely on glue alone.
+- **Split panels:** each panel is about 650 mm long, longer than a 600 mm bed, so each is cut in two parts joined by three dovetails. The sides split at x = 626 and the top and bottom at x = 701, so no two joints line up. Glue the dovetails flat on the bench first, then assemble the four panels.
+- **Inlet flange:** sleeve 2 is glued to a 3 mm plywood flange around the diffuser inlet (x = 336–339). Four printed L-shaped corner blocks behind the flange are glued to its face and to both panels at each corner (their inner faces follow the panels' slope), so the flange is held by real glue faces, not by its 3 mm edge in a 0.2 mm gap.
 
-**A5. Fans.** The tunnel uses **four Delta QFR1212GHE fans** (120 × 120 × 38 mm, 12 V, 2-wire) in one 2 × 2 layer. The fan box is 240 × 240 inside and 59 mm long (x = 989–1048), made of four finger-jointed 3 mm plywood panels; the fans sit at x = 998–1036.
+**A5. Fans.** The tunnel uses **four Delta QFR1212GHE fans** (120 × 120 × 38 mm, 12 V, 2-wire) in one 2 × 2 layer. The fan box is 240 × 240 inside and 59 mm long (x = 989–1048), made of four finger-jointed 3 mm plywood panels.
+
+- **Fan plate:** a 246 × 246 mm plywood plate (x = 986–989) closes the box's upstream end. It has four 116 mm holes and four M4 holes per fan at 105 mm spacing. Each fan is bolted through it with four M4 × 45 bolts, clamping the safety mesh between plate and fan. The fans push air downstream, so their thrust pushes them upstream: the plate takes it, not glue. The fans sit at x = 989.8–1027.8.
+- **Joint to the diffuser:** a collar of four strips with finger-jointed corners (x = 966–1009, 246 × 246 inside) wraps the diffuser outlet, the plate and the fan box, and the plate's eight edge tabs sit in slots in the collar. The collar fits the fan box exactly; the diffuser's outside is about 2 mm smaller at the collar's upstream end, so fill that tapering gap (2 mm to 0) with glue or a strip of veneer.
+- **Guards:** fit a 120 mm wire fan guard on the exhaust side of each fan.
 
 - **Datasheet ([Delta QFR1212GHE](https://www.delta-fan.com/Download/Spec/QFR1212GHE.pdf)), per fan:** 357 m³/h at zero pressure, 286 Pa at zero flow, 1.80 A rated (2.70 A max), 6,000 rpm, 64 dBA, 330 g. It starts slowly and reaches full speed after 10 s.
 - **Top speed:** from the datasheet P–Q curve, about **14.8 m/s** at full power. 12 m/s, the lowest speed for coefficient-grade data, needs about 81% duty, so it has a comfortable margin. 14 m/s needs about 94%.
@@ -134,9 +156,10 @@ The step from the contraction exit into the test section must be **≤ 0.3 mm an
 
 The car stands on a flat ground plate, with each wheel resting in a saddle on a post that passes through the plate to the balance.
 
-- **Ground plate:** laser-cut 3 mm acrylic (flatter than plywood) with the leading edge sanded to a 4:1 ellipse and an adjustable flap at the trailing edge. It must be flat to within 0.15 mm under the car.
+- **Ground plate:** laser-cut 3 mm acrylic (flatter than plywood) with the leading edge sanded to a 4:1 ellipse. It must be flat to within 0.15 mm under the car. It stands on four M3 × 21 female-female standoffs, screwed down through the plate (countersunk, flush) and up through the floor; the M3 holes are laser-cut in both.
+- **Trailing-edge flap:** two printed brackets are glued under the plate's trailing edge and reach under the flap. The flap is screwed to them with two countersunk M2 screws through slots in the brackets, so its angle can be set and then locked.
 - **Wheel wells and shrouds:** a small closed-bottom box (3D-printed) hangs under each wheel opening. Each post passes through a thin tube fixed to the tunnel, so the air under the plate cannot blow on the posts.
-- **V-saddles:** the wheels sit directly in V grooves; rollers are too small at this scale. Pushing a wheel out takes a horizontal force of 0.38 × the car's weight, far more than the drag. The saddles can be 3D-printed.
+- **V-saddles:** the wheels sit directly in V grooves; rollers are too small at this scale. Pushing a wheel out takes a horizontal force of 0.38 × the car's weight, far more than the drag. The saddles are 3D-printed, each with a blind M3 hole underneath (tap it, or melt in an M3 heat-set insert).
 
 ![V-saddle cross-section (to scale) and the balance stack below (schematic).](figures/en/M4-saddle-and-balance.svg)
 
@@ -146,15 +169,20 @@ The balance splits the force on the car into a drag reading and a vertical readi
 
 **Load path, from the car down:**
 
-1. **Car and frame.** The four saddles stand on four posts screwed into a common frame plate (two glued 3 mm plywood layers), so the car, saddles, posts and frame move as one rigid body.
-2. **1 kg vertical load cell.** The frame rests on a printed spacer on the free end of this cell. It lies flat and reads weight plus downforce.
-3. **Corner bracket.** The vertical cell's other end is bolted into a printed corner bracket.
-4. **100 g drag load cell.** The bracket sits on the top end of this cell, which stands upright. The car's weight runs along its length, while drag bends it fore and aft, its sensing direction.
-5. **Base and tray.** The drag cell's lower end is bolted through a printed foot to the balance base plate. The base plate bolts to the removable tray, which is the box floor.
+1. **Car and frame.** The four saddles stand on four posts: M3 threaded rods screwed into the saddles, passing through 3.2 mm holes in a common frame plate (two glued 3 mm plywood layers), with a nut above and below the plate. The nuts set each saddle's height and lock it, so the car, saddles, posts and frame move as one rigid body.
+2. **1 kg vertical load cell.** The frame sits on a printed spacer on the free end of this cell; two M4 bolts go down through frame and spacer into the cell. It lies flat and reads weight plus downforce.
+3. **Corner bracket.** The vertical cell's other end is bolted to a printed corner bracket with two M4 bolts from below.
+4. **100 g drag load cell.** This cell stands upright just downstream of the bracket's vertical leg; two M3 bolts go through the leg into its top end. The car's weight runs along its length, while drag bends it fore and aft, its sensing direction.
+5. **Base and tray.** Two M3 bolts go through a printed foot into the drag cell's lower end. The foot, the down-stop pillar and the stop fork each have two M3 heat-set inserts underneath and are screwed down through the base plate from below (the heads sit in counterbores in its lower layer). The base plate bolts to the removable tray (four M3 bolts, nuts under the tray).
+
+**Load-cell holes.** Small bar cells have two threaded holes at each end. The CAD assumes TAL220/TAL221-style holes: two M4 holes 5 and 20 mm from each end of the 1 kg cell, two M3 holes 6 and 14 mm from each end of the 100 g cell. These are the named constants `VCELL_HOLES` and `DCELL_HOLES` at the top of the FeatureScript; measure the cells bought and change them there, and every matching hole in the frame, spacer, bracket and foot moves with them.
 
 **Balance box.**
 - **Walls:** the test-section side panels continue 86 mm below the floor (x = 87–273) and form the box's side walls. Two acrylic end walls close it.
-- **Floor:** a removable tray (two 3 mm plywood layers) carries the whole balance, so the balance comes out in one piece for setting the stops and for servicing. Seal the tray with foam tape.
+- **Floor:** a removable tray carries the whole balance, so the balance comes out in one piece for setting the stops and for servicing.
+  - **Layers:** layer 1 is the box floor, under the wall edges (the walls run down to z = −89). Layer 2 is a lip that fits inside the four walls, so the tray goes back in the same place every time.
+  - **Fastening:** four printed corner blocks are glued inside the box, each against a side wall and an end wall, with an M3 heat-set insert from below. Four M3 × 12 screws go up through the tray into them, so lifting module 2 by the box lifts the tray and balance with it. Without them the tray, which carries module 2's feet, would just drop out.
+  - **Seal:** stick 1 mm foam tape on layer 1 where the wall edges land. Glue the corner blocks in with the tray screwed in place and the tape compressed. Seal every screw head and nut with a dab of hot glue, and glue the four stud caps down airtight (H2): the box must stay airtight.
 - **Pressure:** the box is sealed except through the wheel wells, so the air inside matches the air around the car. No vent line is needed.
 - **Vibration:** fan vibration can reach the balance through the tunnel. Wrap the joint at sleeve 2 in foam tape so it never touches rigidly, stand module 2 on its rubber-padded feet, and use the 30 s averaged recording. The fan-interference acceptance test checks whether this is enough.
 
@@ -280,7 +308,7 @@ The main hazards are high current, spinning fans, noise and loose parts blown in
 
 - **Electrical:** 12 V is low voltage, but the four fans draw 7.2 A rated and up to 10.8 A (datasheet maximum). Use a supply of at least 12 A, a 15 A fuse at its output, 14 AWG for the main run, and an emergency stop rated ≥ 15 A DC (or have it switch a 30 A automotive relay). Put a 1000 µF / 25 V capacitor across 12 V+ and GND on the supply side, after the emergency stop and near the boards; Delta asks for more than 4.7 µF when fans run in parallel. It supplies the quick current pulses so the long supply wires do not have to. Never put it across a fan's own leads: there it would refill through the MOSFET on every pulse, with large current spikes. Mind its polarity (stripe = −).
 - **Per-fan fuses and diodes:** each fan's red lead goes through its own 5 A blade fuse (one 6-way fuse box with negative bus, or inline holders). The 15 A main fuse protects only the main wire; a short in one fan's thin 22 AWG lead might not blow it quickly. 5 A sits above the fan's 2.7 A maximum and below what 22 AWG carries. A jammed fan does not blow it (the fan cuts its own current when the rotor locks); it is there for wiring faults. Clamp an SS34 Schottky diode across each fan in the board's output terminal, stripe to the red lead.
-- **Fans:** fit a metal guard at the outlet. Press the emergency stop before reaching into the duct.
+- **Fans:** fit a 120 mm wire guard on the exhaust side of each fan (the safety mesh covers the inlet side). Press the emergency stop before reaching into the duct.
 - **Noise:** four fans at full power give about 70 dBA (64 dBA each). Class demos run at 10 m/s (about 67% duty) for short periods.
 - **Loose parts:** before every start, check the test section for tools or bits of the car.
 
@@ -313,19 +341,28 @@ The test section is 174 × 132 mm outside, leaving 0.3 mm clearance on each side
 4. Glue the sleeve to the rib **while the test section is in it**, so the alignment is fixed permanently.
 5. Do sleeve 2 the same way against the diffuser flange.
 
-In use, push the test section 20 mm into each sleeve, then wrap the seam with masking or aluminium tape. The tunnel runs below room pressure, so any gap sucks air in. If the fit is loose, put one layer of masking tape around each end of the test section.
+**Stops.** The joint has a built-in stop at each end, so nobody has to measure how far to push: the test section's walls, floor and roof butt against the downstream face of the last contraction rib in sleeve 1, and against the end edges of the diffuser panels in sleeve 2. The two stops are exactly 336 mm apart, the test section's length. That is also why the last rib's glue groove is on its upstream side: a groove on the downstream face would leave the test section only the sheet's 1 mm edge to stop against.
+
+In use, push the test section into each sleeve until it stops (20 mm), then wrap the seam with masking or aluminium tape. The tunnel runs below room pressure, so any gap sucks air in. If the fit is loose, put one layer of masking tape around each end of the test section.
 
 #### H2. Levelling feet (4 per module plus the contraction prop, 13 in total)
 
 Each module stands on four M6 levelling feet with rubber pads, so it can match desks of slightly different height.
 
-**Mounting.** Every foot screws into an M6 T-nut pressed into the plywood from below, through an 8 mm laser-cut hole. The T-nut's flange bears on the underside, so the foot's load presses it in rather than out. The feet sit beside the cradle webs, never under them, so the T-nut barrel (about 2 mm proud of the top) clears the web. Under the balance tray, cover each barrel inside the box with a dab of hot glue, because the box must stay airtight.
+**Cradles.** Each cradle is a base and one or two upright webs, each two glued 3 mm plywood layers. Every web layer has two tabs that go through slots in base layer 2, so the web is located and keyed into the base, not just glued on its edge. The web is joined to the duct the same way: each web layer has two 20 mm tabs on top that go through slots in the duct floor (settling-chamber bottom, diffuser bottom part 1, fan-box bottom). The tabs end flush with the inside of the floor and are glued in, then the slots are sealed from inside, because the duct runs below room pressure. The diffuser cradle's web top and tabs follow the floor's slope, so the web touches along its full length.
+
+**Mounting: a nut in a hex pocket.** Every foot is mounted in a two-layer plywood plate (cradle base, prop pad or balance tray), and it needs no T-nut:
+- **Lower layer:** a hex pocket (10 mm across flats plus the slot clearance) holds a standard M6 nut (10 mm across flats, 5 mm thick). The nut is 5 mm thick and the layer 3 mm, so it stands 2 mm proud below. Glue it in with epoxy; the glue only has to stop it dropping out when the module is lifted.
+- **Upper layer:** a 6.6 mm hole lets the stud through. The foot's load pushes the nut up against this layer, so the nut is held by plywood, not by glue.
+- **Lock nut:** a second M6 nut on the stud, tightened up against the proud glued nut, stops the foot turning. It presses the glued nut further into its pocket, never out. Don't tighten a nut against the plywood instead: that would pull the glued nut out of its pocket.
+- **Position:** the feet sit beside the cradle webs so the stud can come up through the base past the web (about 15 mm with a 20 mm stud).
+- **Balance tray:** there the stud comes up inside the sealed box, so each hole is covered by a printed cap: a closed cup, 14 mm across and 16 mm tall, glued down airtight. The stud can move freely inside it, so the feet can be adjusted without breaking the seal.
 
 | Module | Feet (x, y in mm) |
 | --- | --- |
 | 1 | Two wooden cradles under the settling chamber (x −600 and −480), feet at x −573 and −477, y ±165; plus the contraction prop's single foot (x −45, y 12) |
-| 2 | The four corners of the balance tray (x 95 / 265, y ±79), in T-nuts pressed into the plywood tray |
-| 3 | A wedge cradle under the middle of the diffuser (feet at x 603, y ±85) and the fan-box cradle (feet at x 1018, y ±110) |
+| 2 | Near the corners of the balance tray (x 100 / 260, y ±60, clear of the corner blocks and the end walls), in nuts glued into the tray, with printed caps over the studs inside the box |
+| 3 | A cradle under the middle of the diffuser (feet at x 603, y ±85; its web top is cut to the floor's slope) and the fan-box cradle (webs at x 1010 and 1036, clear of the collar; feet at x 1023, y ±110) |
 
 Level in this order:
 
@@ -352,8 +389,8 @@ The CAD shows the screws tightened (transport position).
 
 The car goes in and out through a hatch in the test-section roof: a 180 × 150 mm opening at x = 120–300.
 
-- **Plug and cover:** an acrylic plug fills the opening and sits 0.5 mm up inside it, a slight recess and never a step into the flow. An acrylic cover glued on top rests on a foam-tape gasket. The tunnel runs below room pressure, so suction holds the hatch shut; four 6 × 3 mm magnets in the roof only locate it.
-- **Interlock:** a tab on the cover presses a microswitch (D8). Lifting the hatch stops the fans at once (D).
+- **Plug and cover:** an acrylic plug fills the opening and sits 0.5 mm up inside it, a slight recess and never a step into the flow. An acrylic cover glued on top rests on a foam-tape gasket. That is the whole hatch: two glued rectangles. The plug locates it in the opening, and because the tunnel runs below room pressure, suction holds it shut, so it needs no magnets or latch. A 30 × 12 mm lift tab on the cover overhangs the left wall by 11 mm, to lift it with a finger.
+- **Interlock:** a wired magnetic door sensor (MC-38 type, D8). The switch half is glued flat on the roof top just upstream of the cover (x = 92–106, y = −70 to −43), and the magnet half is glued on the cover beside it, 4 mm away. The contacts are closed while the magnet is beside the switch, so D8 reads LOW with the hatch shut, as the sketch expects. Lifting the hatch opens them and stops the fans at once (D). Both halves ride on the roof, so shimming the roof does not move one against the other. Buy the type whose contacts are **closed when the magnet is near** (sold as 常閉 / NC, for alarm panels) and check it with a multimeter.
 - **Placing the car:** lift the hatch, set the car on the saddles, press it down gently and close the hatch. The overload stops (C) protect the load cells from the press.
 - **Flow survey:** the survey stations (x = 126 and 231, figure M3) now fall inside the hatch, so the survey holes go through the plug and cover. Tape them over for force runs.
 
@@ -425,11 +462,11 @@ The low estimate fits NT$5,000 and the high one does not, so the low-cost route 
 | Straws or printed honeycomb, screens | 100–200 | Estimate |
 | 1:43 diecast car | 80–450 | Checked: SHEIN Taiwan NT$77–445 |
 | 14 AWG wire, main fuse holder, emergency stop, 1000 µF capacitor, connectors, screws, hot glue | 200–400 | Estimate |
-| Hatch magnets, foam tape, microswitch; stop screws, prop bolt, lock nuts, heat-set inserts | 100–200 | Estimate |
-| Portability: 13 × M6 levelling feet + 13 T-nuts, 2 transport-lock thumb screws, 2 pressure quick-connects | 180–350 | Estimate |
-| **Total** | **3,280–7,200** | |
+| Hatch foam tape, MC-38 door sensor; stop screws, prop bolt, lock nuts, heat-set inserts; fan bolts, balance and tray screws, M3 rod, dowels | 200–350 | Estimate |
+| Portability: 13 × M6 levelling feet + 26 M6 nuts, 2 transport-lock thumb screws, 2 pressure quick-connects | 180–350 | Estimate |
+| **Total** | **3,380–7,350** | |
 
-To stay at NT$5,000, use an old PC power supply, a cheap car, and school tools and scrap wherever possible. With one fan layer and one speed sensor the low estimate leaves about NT$1,700 for price surprises, but the high estimate is still over the cap. The speed sensor and the calibration manometer cannot be cut.
+To stay at NT$5,000, use an old PC power supply, a cheap car, and school tools and scrap wherever possible. With one fan layer and one speed sensor the low estimate leaves about NT$1,600 for price surprises, but the high estimate is still over the cap. The speed sensor and the calibration manometer cannot be cut.
 
 ## Operating procedure
 
@@ -495,7 +532,7 @@ The build goes electronics first, because the balance and the speed sensor decid
 | MOSFET board specs | YYNMOS-4 specs come from listings, not a datasheet. On the board bought, check the PWM limit (1 kHz or 200 Hz), the size of the common DC−/GND terminal (it carries 7.2 A rated, 10.8 A max; if small, use 2 boards with 2 fans each, inputs of both on D9), whether flyback diodes are fitted, and the total input current of the four joined inputs (add a transistor if over 20 mA). |
 | Top-speed margin | One layer gives about 14.8 m/s on paper, 6% over the 14 m/s target; measure the fan curve and top speed in the trial (A5). |
 | Load-cell sizes | The CAD draws the 100 g drag cell as a 12.7 × 12.7 × 47 mm placeholder; resize the cells, corner bracket and spacer when they arrive. |
-| Laser bed size | Unknown; the CAD laser view uses 600 × 400 mm until it is set. At that size the four diffuser panels (about 652 mm long) and the two contraction top/bottom PET sheets (393 × 412 mm) do not fit and show red. |
+| Laser bed size | Unknown; the CAD laser view uses 600 × 400 mm until it is set. At that size the two contraction top/bottom PET sheets (393 × 412 mm) do not fit and show red; the diffuser panels are cut in two so every plywood part fits. |
 | 3D printer bed | Unknown; check that the honeycomb tiles (if printed) fit. |
 | Survey holes | The flow-survey holes (x = 126 and 231) now fall inside the car hatch; they still have to be added to the hatch plug and cover in the CAD. |
 | Desk size and joint | The model assumes two 900 × 600 mm desks with the joint at x = 185 mm, right under module 2. Taiwanese classroom desks are often only about 60 × 45 cm, so three may be needed. Measure the desks and place module 2 on one desk. |
@@ -507,7 +544,7 @@ The build goes electronics first, because the balance and the speed sensor decid
 | Item | Decision |
 | --- | --- |
 | Fan model | 4 × QFR1212GHE in one 2 × 2 layer, one 4-channel MOSFET board and one channel per fan (2.7 A max on a 10 A channel); about 14.8 m/s from the datasheet curve. The second layer was dropped: it added only 1.2–1.6 m/s for twice the fans. The 4 × PFC1212DE option (about 17.1 m/s, 4-wire PWM) is the fallback if the fan test fails or 14 m/s is not reached; it needs a supply of about 20 A. |
-| Fan box | One layer at x = 998–1036; the box is x = 989–1048. |
+| Fan box | One layer at x = 989.8–1027.8, bolted through the fan plate (x = 986–989); the box is x = 989–1048. |
 | Speed sensor | The barometer pair only; the home-made bell manometer was dropped. |
 | Transport lock | Kept (H3): the overload stops do not protect against sideways or upward knocks while carrying. |
 | Test-section joints | Floor finger-jointed into the walls and solvent-glued; roof rests on the wall tops, taped and shimmable (A3). |
@@ -516,6 +553,6 @@ The build goes electronics first, because the balance and the speed sensor decid
 | Portability | Three modules joined by two sleeves (H), so the balance travels in its own module, away from the fan vibration. |
 | Balance | Two load cells bolted in series with no slide, laid out like the UPenn build guide (C). Feeler-gauge blades were dropped (fragile, and they carried part of the drag); drawer slides, MGN rails, crossed-roller guides and a 3-ball slide were rejected because their friction (about 1–50 mN) is as large as the drag. |
 | Balance location | Inside module 2, in a sealed box under the test-section floor. The pedestal, ballast, rubber skirt, height adjuster and vent tube are gone. |
-| Car access | Roof hatch with a gasket, magnets and a fan interlock (H4). |
+| Car access | Roof hatch: a glued plug and cover on a gasket, held shut by suction, with a magnetic door-sensor interlock (H4). |
 | Fabrication | Laser cutter takes 3 mm at most: test section in laser-cut acrylic (not seller-cut polycarbonate); thicker parts are glued 3 mm pairs; the CAD has a laser view for DXF export. |
 | Ride height | Each V-saddle holds its tyre at two side points, so the bottom of the tyre sits about 0.53 mm below those contacts. That costs about 18% of a typical 3 mm ride height; record the actual ride height in every report. |

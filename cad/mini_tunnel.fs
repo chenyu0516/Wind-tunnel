@@ -13,6 +13,10 @@ import(path : "onshape/std/common.fs", version : "3112.0");
 // The laser cutter takes 3 mm at most, so thicker parts are two 3 mm layers glued together ("layer 1/2").
 // View "Laser sheets" lays every LC3 and PET part flat at z = 0, packed onto beds of the given size.
 // Export each bed's top faces as DXF. Parts bigger than the bed are set aside to the right and turned red.
+// "Slot clearance" is the total play added to every slot, notch, groove and finger cut (each side gets half),
+// so parts fit after cutting; the sheets themselves stay at the nominal 3 mm.
+// Laminated parts (two or three glued 3 mm layers) have two 3 mm dowel holes at the same place in every layer:
+// push toothpicks or 3 mm dowels through while the glue sets, so the layers line up.
 
 export enum TunnelView
 {
@@ -24,11 +28,18 @@ export enum TunnelView
 
 const BED_X_BOUNDS = { (millimeter) : [100, 600, 3000] } as LengthBoundSpec;
 const BED_Y_BOUNDS = { (millimeter) : [100, 400, 3000] } as LengthBoundSpec;
+const CLR_BOUNDS = { (millimeter) : [0, 0.15, 1] } as LengthBoundSpec;
 
 const ZC = 63;      // duct axis height
 const T = 3;        // laser-cut sheet thickness
 const SH = 1;       // PET sheet thickness (bell and contraction)
 const DESK = -150;  // desk top (assumed)
+const DOWEL = 3;    // alignment holes through laminated layers (toothpick or 3 mm dowel)
+
+// Bar load-cell mounting holes: hole centres from each end of the cell, two per end (TAL220 / TAL221 style).
+// Check against the cells bought and change here: everything that bolts to a cell follows these numbers.
+const VCELL_HOLES = [5, 20];   // 1 kg cell (80 x 12.7 x 12.7): two M4 threaded holes per end, 15 mm apart
+const DCELL_HOLES = [6, 14];   // 100 g cell (placeholder 47 x 12.7 x 12.7): two M3 threaded holes per end, 8 mm apart
 
 function mmv(x is number, y is number, z is number) returns Vector
 {
@@ -70,6 +81,83 @@ function cut(context is Context, id is Id, targets is Query, tools is Query, kee
 function fuse(context is Context, id is Id, q is Query)
 {
     opBoolean(context, id, { "tools" : q, "operationType" : BooleanOperationType.UNION });
+}
+
+// Cylinders from a list of [a, b, d] (end points and diameter); returns all of them (hole or bolt tools).
+function cyls(context is Context, id is Id, list is array) returns Query
+{
+    var q = [];
+    for (var i = 0; i < size(list); i += 1)
+    {
+        cyl(context, id + ("c" ~ i), list[i][0], list[i][1], list[i][2]);
+        q = append(q, bodies(id + ("c" ~ i)));
+    }
+    return qUnion(q);
+}
+
+// Cut holes [a, b, d] into targets.
+function drill(context is Context, id is Id, targets is Query, list is array)
+{
+    cut(context, id + "x", targets, cyls(context, id + "t", list), false);
+}
+
+// Bolt or screw from a (under the head) to b (tip), shank diameter d, head hd x hh outside a; one body.
+function bolt(context is Context, id is Id, a is array, b is array, d is number, hd is number, hh is number)
+{
+    const va = vector(a[0], a[1], a[2]);
+    const u = normalize(vector(b[0], b[1], b[2]) - va);
+    const h0 = va - u * hh;
+    cyl(context, id + "s", a, b, d);
+    cyl(context, id + "h", [h0[0], h0[1], h0[2]], a, hd);
+    fuse(context, id + "u", bodies(id));
+}
+
+// Polygons (points [u, v] in the sketch plane pl) extruded along the plane normal by depth; one body per polygon.
+function polysExtrude(context is Context, id is Id, pl is Plane, polys is array, depth is number)
+{
+    const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : pl });
+    for (var i = 0; i < size(polys); i += 1)
+    {
+        var p = [];
+        for (var q in polys[i])
+        {
+            p = append(p, vector(q[0], q[1]) * millimeter);
+        }
+        p = append(p, p[0]);
+        skPolyline(sk, "p" ~ i, { "points" : p });
+    }
+    skSolve(sk);
+    opExtrude(context, id + "ex", { "entities" : qSketchRegion(id + "sk"), "direction" : pl.normal,
+                "endBound" : BoundingType.BLIND, "endDepth" : depth * millimeter });
+    opDeleteBodies(context, id + "del", { "entities" : bodies(id + "sk") });
+}
+
+// Sketch planes for polysExtrude: x-z polygons pushed through y = y1 .. y1 - depth, x-y polygons from z = z0 up.
+function xzPlane(y1 is number) returns Plane
+{
+    return plane(mmv(0, y1, 0), vector(0, -1, 0), vector(1, 0, 0));
+}
+
+function xyPlane(z0 is number) returns Plane
+{
+    return plane(mmv(0, 0, z0), vector(0, 0, 1), vector(1, 0, 0));
+}
+
+// Diffuser passage half-width and half-height at station x (168 x 126 at x = 336 to 240 x 240 at x = 986).
+function difW(x is number) returns number
+{
+    return (168 + 72 * (x - 336) / 650) / 2;
+}
+
+function difH(x is number) returns number
+{
+    return (126 + 114 * (x - 336) / 650) / 2;
+}
+
+// Top of a cradle web at station x: the given z, or (undefined) the outer face of the diffuser floor.
+function cradleTop(top, x is number) returns number
+{
+    return top == undefined ? ZC - difH(x) - T : top;
 }
 
 function tagQ(context is Context, q is Query, name is string, c is Color)
@@ -126,7 +214,8 @@ function ribHole(x is number) returns array
 // Rectangular duct along x from four 3 mm panels with finger-jointed corners; inner w x h centred on (y 0, z zc).
 // Bodies id + "t", "b", "l", "r". Top and bottom own the end fingers. Fingers are about 20 mm long, and short
 // frames (collar, sleeves) still get at least 3 per corner so every corner interlocks.
-function boxPanels(context is Context, id is Id, x0 is number, x1 is number, w is number, h is number, zc is number)
+// clr: slot clearance; every finger is clr/2 shorter than the gap it fits in.
+function boxPanels(context is Context, id is Id, x0 is number, x1 is number, w is number, h is number, zc is number, clr is number)
 {
     const W = w / 2;
     const H = h / 2;
@@ -152,8 +241,8 @@ function boxPanels(context is Context, id is Id, x0 is number, x1 is number, w i
         for (var k = 0; k < n; k += 1)
         {
             const gid = id + ("g" ~ c) + ("k" ~ k);
-            const xa = k == 0 ? x0 - 0.5 : x0 + k * L;
-            const xb = k == n - 1 ? x1 + 0.5 : x0 + (k + 1) * L;
+            const xa = k == 0 ? x0 - 0.5 : x0 + k * L - clr / 4;
+            const xb = k == n - 1 ? x1 + 0.5 : x0 + (k + 1) * L + clr / 4;
             blk(context, gid, [xa, ya, za], [xb, ya + T + 0.5, za + T + 0.5]);
             if (k % 2 == 0)
             {
@@ -279,6 +368,47 @@ function curveBoard(context is Context, id is Id, pl is Plane, pts is array, vOu
     skSolve(sk);
     opExtrude(context, id + "ex", { "entities" : qSketchRegion(id + "sk"), "direction" : pl.normal,
                 "endBound" : BoundingType.BLIND, "endDepth" : depth * millimeter });
+    opDeleteBodies(context, id + "del", { "entities" : bodies(id + "sk") });
+}
+
+// Contraction bend curve at station x: half-height (tb, top/bottom sheets) or half-width (side sheets) of the passage.
+function contrR(x is number, tb is boolean) returns number
+{
+    const t = min(max((x + 378) / 378, 0), 1);
+    const f = 6 * t ^ 5 - 15 * t ^ 4 + 10 * t ^ 3;
+    return tb ? (309 - 183 * f) / 2 : (412 - 244 * f) / 2;
+}
+
+// Distance along a contraction sheet from its inlet edge (x = -378) to station x (its flat-pattern coordinate).
+function sheetLen(x is number, tb is boolean) returns number
+{
+    var s = 0;
+    var x0 = -378;
+    var r0 = contrR(-378, tb);
+    const n = 200;
+    for (var k = 1; k <= n; k += 1)
+    {
+        const xx = -378 + (x + 378) * k / n;
+        const rr = contrR(xx, tb);
+        s += sqrt((xx - x0) ^ 2 + (rr - r0) ^ 2);
+        x0 = xx;
+        r0 = rr;
+    }
+    return s;
+}
+
+// Score lines on the top face (z = t) of a flat pattern: segments [[x0, y0], [x1, y1]] split the face, so they come out
+// in the DXF as open lines (laser them at score power, not cut).
+function scoreLines(context is Context, id is Id, body is Query, segs is array, t is number)
+{
+    const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : plane(mmv(0, 0, t), vector(0, 0, 1), vector(1, 0, 0)) });
+    for (var i = 0; i < size(segs); i += 1)
+    {
+        skLineSegment(sk, "l" ~ i, { "start" : vector(segs[i][0][0], segs[i][0][1]) * millimeter, "end" : vector(segs[i][1][0], segs[i][1][1]) * millimeter });
+    }
+    skSolve(sk);
+    const top = qCoincidesWithPlane(qOwnedByBody(body, EntityType.FACE), plane(mmv(0, 0, t), vector(0, 0, 1)));
+    opSplitFace(context, id + "sp", { "faceTargets" : top, "edgeTools" : qCreatedBy(id + "sk", EntityType.EDGE), "direction" : vector(0, 0, 1) });
     opDeleteBodies(context, id + "del", { "entities" : bodies(id + "sk") });
 }
 
@@ -534,15 +664,32 @@ function layFlat(context is Context, id is Id, items is array, bedX is number, b
     return report;
 }
 
-// M6 T-nut pressed in from below: its 8 mm barrel cuts the hole through the plywood layers above it
-// (laser-cut hole), the 19 mm flange sits under the bottom face. Returns the T-nut body.
-function tNut(context is Context, id is Id, x is number, y is number, zBot is number, ply is Query) returns Query
+// Hexagon (across flats af) centred on (x, y) as polygon points [x, y].
+function hexPts(x is number, y is number, af is number) returns array
 {
-    cyl(context, id + "b", [x, y, zBot - 1.5], [x, y, zBot + 8], 8);
-    cut(context, id + "c", ply, bodies(id + "b"), true);
-    cyl(context, id + "f", [x, y, zBot - 1.5], [x, y, zBot], 19);
-    const q = qUnion([bodies(id + "b"), bodies(id + "f")]);
-    fuse(context, id + "u", q);
+    const R = af / sqrt(3);
+    var p = [];
+    for (var k = 0; k < 6; k += 1)
+    {
+        p = append(p, [x + R * cos(k * 60 * degree), y + R * sin(k * 60 * degree)]);
+    }
+    return p;
+}
+
+// M6 foot mount in a two-layer plywood plate whose lower layer is zBot..zBot+3: a hex pocket through the lower layer
+// holds a standard M6 nut (10 AF x 5, glued in, 2 mm proud below), the upper layer has a 6.6 mm hole for the stud,
+// and the foot's load pushes the nut up against the upper layer. A second M6 nut on the stud, tightened up against
+// the glued nut, locks the foot (it presses the glued nut further in, never out). Returns both nuts.
+function hexNutMount(context is Context, id is Id, x is number, y is number, zBot is number, ply is Query, clr is number) returns Query
+{
+    polysExtrude(context, id + "pk", xyPlane(zBot - 0.5), [hexPts(x, y, 10 + clr)], 3.5);
+    cyl(context, id + "ho", [x, y, zBot + 2.9], [x, y, zBot + 6.5], 6.6);
+    cut(context, id + "c", ply, qUnion([bodies(id + "pk"), bodies(id + "ho")]), false);
+    polysExtrude(context, id + "n", xyPlane(zBot - 2), [hexPts(x, y, 10)], 5);
+    polysExtrude(context, id + "l", xyPlane(zBot - 7), [hexPts(x, y, 10)], 5);
+    const q = qUnion([bodies(id + "n"), bodies(id + "l")]);
+    cyl(context, id + "bo", [x, y, zBot - 8], [x, y, zBot + 4], 6);
+    cut(context, id + "bc", q, bodies(id + "bo"), false);
     return q;
 }
 
@@ -567,6 +714,16 @@ function fan(context is Context, id is Id, x0 is number, yc is number, zc is num
     blk(context, id + "s3", [x1 - 4, yc - 2, zc - 59], [x1, yc + 2, zc - 18]);
     const frame = qUnion([bodies(id + "fr"), bodies(id + "s0"), bodies(id + "s1"), bodies(id + "s2"), bodies(id + "s3")]);
     fuse(context, id + "fu", frame);
+    // 4.3 mm mounting holes through the frame corners, 105 mm apart
+    var mh = [];
+    for (var cy in [-52.5, 52.5])
+    {
+        for (var cz in [-52.5, 52.5])
+        {
+            mh = append(mh, [[x0 - 1, yc + cy, zc + cz], [x1 + 1, yc + cy, zc + cz], 4.3]);
+        }
+    }
+    drill(context, id + "mh", frame, mh);
     tagQ(context, frame, "BUY | A5 Fan QFR1212GHE frame " ~ n, frameColor);
 
     cyl(context, id + "hub", [x0 + 2, yc, zc], [x1 - 4, yc, zc], 40);
@@ -595,6 +752,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         isLength(definition.bedX, BED_X_BOUNDS);
         annotation { "Name" : "Laser bed width" }
         isLength(definition.bedY, BED_Y_BOUNDS);
+        annotation { "Name" : "Slot clearance" }
+        isLength(definition.clr, CLR_BOUNDS);
     }
     {
         const WOOD = color(0.80, 0.68, 0.50);
@@ -617,6 +776,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         const wallNames = ["t", "b", "l", "r"];
         const wallLabels = ["top", "bottom", "left", "right"];
         var L = [];   // laser-cut and PET parts, one body per entry (for the laser view)
+        const clr = definition.clr / millimeter;   // slot clearance (total play per slot)
+        const SCREW = color(0.55, 0.57, 0.60);
 
         // ---------- A1 inlet bell: 4 PET sheets bent over 8 plywood gussets, 4 plywood lip strips in front ----------
         // Elliptic lip, 63 long x 42 radial. Each sheet bends one way only, so it is cut flat (pattern in the laser view).
@@ -638,15 +799,19 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         const HO = 205.5;   // lip strips and gussets: outer half-height
         const WO = 257;     // outer half-width
-        blk(context, id + "lipt", [-699, -WO, ZC + 196.5], [-696, WO, ZC + HO]);
-        blk(context, id + "lipb", [-699, -WO, ZC - HO], [-696, WO, ZC - 196.5]);
-        blk(context, id + "lipl", [-699, 248, ZC - 196.5], [-696, WO, ZC + 196.5]);
-        blk(context, id + "lipr", [-699, -WO, ZC - 196.5], [-696, -248, ZC + 196.5]);
-        for (var j = 0; j < 4; j += 1)
-        {
-            L = append(L, lc(context, bodies(id + ("lip" ~ wallNames[j])), "PLY", "A1 Bell lip strip " ~ wallLabels[j], WOOD));
-        }
-        // gussets: inner edge follows the outside of the sheet, outer edge straight; tail glued onto the settling chamber
+        // Lip: two glued 3 mm layers of four strips each (the one-piece ring, 514 x 411, does not fit the bed).
+        // Layer 1 (x -699..-696): top and bottom run full width. Layer 2 (x -702..-699): the sides run full height.
+        // So the corner seams of the two layers are staggered and every corner is lapped.
+        blk(context, id + "lip1t", [-699, -WO, ZC + 196.5], [-696, WO, ZC + HO]);
+        blk(context, id + "lip1b", [-699, -WO, ZC - HO], [-696, WO, ZC - 196.5]);
+        blk(context, id + "lip1l", [-699, 248, ZC - 196.5], [-696, WO, ZC + 196.5]);
+        blk(context, id + "lip1r", [-699, -WO, ZC - 196.5], [-696, -248, ZC + 196.5]);
+        blk(context, id + "lip2t", [-702, -248, ZC + 196.5], [-699, 248, ZC + HO]);
+        blk(context, id + "lip2b", [-702, -248, ZC - HO], [-699, 248, ZC - 196.5]);
+        blk(context, id + "lip2l", [-702, 248, ZC - HO], [-699, WO, ZC + HO]);
+        blk(context, id + "lip2r", [-702, -WO, ZC - HO], [-699, -248, ZC + HO]);
+        // gussets: inner edge follows the outside of the sheet, outer edge straight; a tab on the front edge goes
+        // through a closed slot in lip layer 1, the tail is glued onto the settling chamber inside a notch in the inlet collar
         var gTop = [];
         var gBot = [];
         var gL = [];
@@ -658,6 +823,9 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             gL = append(gL, [bx[k], bw[k] / 2 + SH + 0.3]);
             gR = append(gR, [bx[k], -bw[k] / 2 - SH - 0.3]);
         }
+        var lipSlots = [];
+        var icolNotch = [];
+        const e2 = clr / 2;
         for (var i = 0; i < 8; i += 1)
         {
             const gid = id + ("bg" ~ i);
@@ -669,6 +837,9 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
                 const up = i < 2;
                 curveBoard(context, gid + "c", plane(mmv(0, c + 1.5, 0), vector(0, -1, 0), vector(1, 0, 0)), up ? gTop : gBot, up ? ZC + HO : ZC - HO, 3);
                 blk(context, gid + "e", [-633, c - 1.5, up ? ZC + 157.5 : ZC - HO], [-603, c + 1.5, up ? ZC + HO : ZC - 157.5]);
+                blk(context, gid + "t", [-699, c - 1.5, up ? ZC + 199.5 : ZC - 204], [-696, c + 1.5, up ? ZC + 204 : ZC - 199.5]);
+                lipSlots = append(lipSlots, [[-699.5, c - 1.5 - e2, up ? ZC + 199.5 - e2 : ZC - 204 - e2], [-695.5, c + 1.5 + e2, up ? ZC + 204 + e2 : ZC - 199.5 + e2]]);
+                icolNotch = append(icolNotch, [[-634, c - 1.5 - e2, up ? ZC + 157 : ZC - 161], [-603 + e2, c + 1.5 + e2, up ? ZC + 161 : ZC - 157]]);
             }
             else
             {
@@ -677,18 +848,59 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
                 const lft = i < 6;
                 curveBoard(context, gid + "c", plane(mmv(0, 0, c - 1.5), vector(0, 0, 1), vector(1, 0, 0)), lft ? gL : gR, lft ? WO : -WO, 3);
                 blk(context, gid + "e", [-633, lft ? 209 : -WO, c - 1.5], [-603, lft ? WO : -209, c + 1.5]);
+                blk(context, gid + "t", [-699, lft ? 250.5 : -255.5, c - 1.5], [-696, lft ? 255.5 : -250.5, c + 1.5]);
+                lipSlots = append(lipSlots, [[-699.5, lft ? 250.5 - e2 : -255.5 - e2, c - 1.5 - e2], [-695.5, lft ? 255.5 + e2 : -250.5 + e2, c + 1.5 + e2]]);
+                icolNotch = append(icolNotch, [[-634, lft ? 208.5 : -212.5, c - 1.5 - e2], [-603 + e2, lft ? 212.5 : -208.5, c + 1.5 + e2]]);
             }
             fuse(context, gid + "u", bodies(gid));
-            L = append(L, lc(context, bodies(gid), "PLY", "A1 Bell gusset " ~ (i + 1), SPINE));
+            L = append(L, lc(context, bodies(gid), "PLY", "A1 Bell gusset " ~ (i + 1) ~ " (tab through lip layer 1)", SPINE));
+        }
+        var lip1 = [];
+        var lip2 = [];
+        for (var j = 0; j < 4; j += 1)
+        {
+            lip1 = append(lip1, bodies(id + ("lip1" ~ wallNames[j])));
+            lip2 = append(lip2, bodies(id + ("lip2" ~ wallNames[j])));
+        }
+        var slotT = [];
+        for (var i = 0; i < size(lipSlots); i += 1)
+        {
+            blk(context, id + ("lipS" ~ i), lipSlots[i][0], lipSlots[i][1]);
+            slotT = append(slotT, bodies(id + ("lipS" ~ i)));
+        }
+        cut(context, id + "lipSc", qUnion(lip1), qUnion(slotT), false);
+        drill(context, id + "lipDw", qUnion(concatenateArrays([lip1, lip2])), [[[-703, 0, ZC + 201], [-695, 0, ZC + 201], DOWEL], [[-703, 0, ZC - 201], [-695, 0, ZC - 201], DOWEL]]);
+        for (var j = 0; j < 4; j += 1)
+        {
+            L = append(L, lc(context, bodies(id + ("lip1" ~ wallNames[j])), "PLY", "A1 Bell lip layer 1 of 2, strip " ~ wallLabels[j] ~ (j < 2 ? " (full width, gusset slots)" : " (gusset slots)"), WOOD));
+            L = append(L, lc(context, bodies(id + ("lip2" ~ wallNames[j])), "PLY", "A1 Bell lip layer 2 of 2, strip " ~ wallLabels[j] ~ (j < 2 ? "" : " (full height)"), WOOD));
+        }
+        // Inlet collar: four strips with finger-jointed corners glued round the chamber's inlet end (x -633..-593).
+        // Each gusset tail sits in a notch that is closed at its downstream end, so the tail is glued on three sides.
+        boxPanels(context, id + "icol", -633, -593, 418, 315, ZC, clr);
+        var nT = [];
+        for (var i = 0; i < size(icolNotch); i += 1)
+        {
+            blk(context, id + ("icN" ~ i), icolNotch[i][0], icolNotch[i][1]);
+            nT = append(nT, bodies(id + ("icN" ~ i)));
+        }
+        cut(context, id + "icNc", bodies(id + "icol"), qUnion(nT), false);
+        for (var j = 0; j < 4; j += 1)
+        {
+            L = append(L, lc(context, bodies(id + "icol" + wallNames[j]), "PLY", "A1 Inlet collar strip " ~ wallLabels[j] ~ " (notched for 2 gusset tails)", WOOD));
         }
 
         // ---------- A1 settling chamber (finger-jointed plywood), honeycomb, screens in pull-out frames ----------
-        boxPanels(context, id + "set", -633, -378, 412, 309, ZC);
+        boxPanels(context, id + "set", -633, -378, 412, 309, ZC, clr);
         const scrX = [-513, -450];
+        const FW = 199.7;          // screen frame half-width: 0.3 mm inside the roof-slot ends and the side-rail grooves
+        const SLW = 200;           // roof slot half-length (6 mm short of the walls, so the roof stays one piece)
+        const F0 = ZC - 154.5;     // chamber floor (inside)
+        const G2 = 3.5 + clr;      // half-width of the roof slot and rail grooves the 7 mm frame pair slides in
         var slotQ = [];
         for (var i = 0; i < 2; i += 1)
         {
-            blk(context, id + ("slot" ~ i), [scrX[i] - 3.6, -196.3, ZC + 153], [scrX[i] + 3.6, 196.3, ZC + 159]);
+            blk(context, id + ("slot" ~ i), [scrX[i] - G2, -SLW, ZC + 153], [scrX[i] + G2, SLW, ZC + 159]);
             slotQ = append(slotQ, bodies(id + ("slot" ~ i)));
         }
         // 1 mm static-tap holes at x = -420 (fittings glued on outside)
@@ -699,26 +911,69 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         cut(context, id + "setc", bodies(id + "set"), qUnion(append(slotQ, qUnion([bodies(id + "sth0"), bodies(id + "sth1"), bodies(id + "sth2"), bodies(id + "sth3")]))), false);
         for (var j = 0; j < 4; j += 1)
         {
-            L = append(L, lc(context, bodies(id + "set" + wallNames[j]), "PLY", "A1 Settling chamber panel " ~ wallLabels[j] ~ (j == 0 ? " (2 screen slots)" : ""), WOOD));
+            L = append(L, lc(context, bodies(id + "set" + wallNames[j]), "PLY", "A1 Settling chamber panel " ~ wallLabels[j] ~ (j == 0 ? " (2 screen slots)" : (j == 1 ? " (4 cradle-tab slots)" : "")), WOOD));
         }
         blk(context, id + "hc", [-616, -206, ZC - 154.5], [-576, 206, ZC + 154.5]);
         tag(context, id + "hc", "3DP | A1 Honeycomb (printed hex tiles, or 6 mm straws; 40 deep)", color(0.95, 0.93, 0.75, 0.55));
+        // Screen rails at each station, glued to the floor and both side walls; they fill the gap between the frame
+        // edges and the walls (no bypass) and their grooves hold the frame pair square in x.
+        // Floor rail: three layers stacked up from the floor, wall to wall; layer 3 has a closed slot the frame stands in.
+        // Side rails: three layers stacked in from each wall, standing on the floor rail; layer 3 has the groove
+        // (open at the roof, closed at the bottom by a 3 mm bridge; the frame's bottom corners are notched to clear it).
+        const railY = [[203, 206], [200, 203], [197, 200]];
+        for (var i = 0; i < 2; i += 1)
+        {
+            const xs = scrX[i];
+            const rid = id + ("rail" ~ i);
+            for (var m = 0; m < 3; m += 1)
+            {
+                blk(context, rid + ("f" ~ m), [xs - 12, -206, F0 + 3 * m], [xs + 12, 206, F0 + 3 * m + 3]);
+                blk(context, rid + ("l" ~ m), [xs - 12, railY[m][0], F0 + 9], [xs + 12, railY[m][1], ZC + 154.5]);
+                blk(context, rid + ("r" ~ m), [xs - 12, -railY[m][1], F0 + 9], [xs + 12, -railY[m][0], ZC + 154.5]);
+            }
+            blk(context, rid + "gf", [xs - G2, -196.7, F0 + 5], [xs + G2, 196.7, F0 + 10]);
+            blk(context, rid + "gl", [xs - G2, 196, F0 + 12], [xs + G2, 201, ZC + 155]);
+            blk(context, rid + "gr", [xs - G2, -201, F0 + 12], [xs + G2, -196, ZC + 155]);
+            cut(context, rid + "gc", qUnion([bodies(rid + "f2"), bodies(rid + "l2"), bodies(rid + "r2")]),
+                    qUnion([bodies(rid + "gf"), bodies(rid + "gl"), bodies(rid + "gr")]), false);
+            drill(context, rid + "dwf", qUnion([bodies(rid + "f0"), bodies(rid + "f1"), bodies(rid + "f2")]),
+                    [[[xs + 8, 150, F0 - 1], [xs + 8, 150, F0 + 10], DOWEL], [[xs - 8, -150, F0 - 1], [xs - 8, -150, F0 + 10], DOWEL]]);
+            drill(context, rid + "dwl", qUnion([bodies(rid + "l0"), bodies(rid + "l1"), bodies(rid + "l2")]),
+                    [[[xs + 8, 196, ZC + 140], [xs + 8, 207, ZC + 140], DOWEL], [[xs - 8, 196, ZC - 125], [xs - 8, 207, ZC - 125], DOWEL]]);
+            drill(context, rid + "dwr", qUnion([bodies(rid + "r0"), bodies(rid + "r1"), bodies(rid + "r2")]),
+                    [[[xs + 8, -207, ZC + 140], [xs + 8, -196, ZC + 140], DOWEL], [[xs - 8, -207, ZC - 125], [xs - 8, -196, ZC - 125], DOWEL]]);
+            for (var m = 0; m < 3; m += 1)
+            {
+                const ly = " layer " ~ (m + 1) ~ " of 3" ~ (m == 2 ? " (groove)" : "");
+                L = append(L, lc(context, bodies(rid + ("f" ~ m)), "PLY", "A1 Screen " ~ (i + 1) ~ " floor rail" ~ ly, WOOD));
+                L = append(L, lc(context, bodies(rid + ("l" ~ m)), "PLY", "A1 Screen " ~ (i + 1) ~ " left rail" ~ ly, WOOD));
+                L = append(L, lc(context, bodies(rid + ("r" ~ m)), "PLY", "A1 Screen " ~ (i + 1) ~ " right rail" ~ ly, WOOD));
+            }
+        }
         for (var i = 0; i < 2; i += 1)
         {
             const xs = scrX[i];
             const sid = id + ("scr" ~ i);
-            // frame fills the chamber; a narrower tab (y +-196) passes through the roof slot as a grip
+            // frame pair: stands on floor-rail layer 2, rides in the rail grooves, fills the roof slot; the grip above the roof is narrower
             const fx = [[xs - 3.5, xs - 0.5], [xs + 0.5, xs + 3.5]];
             for (var m = 0; m < 2; m += 1)
             {
                 const fid = sid + ("f" ~ (m + 1));
-                shellBox(context, fid + "s", [fx[m][0], -206, ZC - 154.5], [fx[m][1], 206, ZC + 154.5], [fx[m][0] - 1, -191, ZC - 139.5], [fx[m][1] + 1, 191, ZC + 139.5]);
-                blk(context, fid + "t", [fx[m][0], -196, ZC + 154.5], [fx[m][1], 196, ZC + 165.5]);
+                shellBox(context, fid + "s", [fx[m][0], -FW, F0 + 6], [fx[m][1], FW, ZC + 157.5], [fx[m][0] - 1, -185, ZC - 130], [fx[m][1] + 1, 185, ZC + 139.5]);
+                blk(context, fid + "t", [fx[m][0], -150, ZC + 157.5], [fx[m][1], 150, ZC + 165.5]);
                 fuse(context, fid + "u", bodies(fid));
-                L = append(L, lch(context, bodies(fid), "PLY", "A1 Screen " ~ (i + 1) ~ " frame " ~ (m == 0 ? "front (pulls out through roof slot)" : "back"), WOOD,
-                            [[[fx[m][0], -191, ZC - 139.5], [fx[m][0], 191, ZC + 139.5]]]));
             }
-            blk(context, sid + "m", [xs - 0.5, -198, ZC - 148], [xs + 0.5, 198, ZC + 148]);
+            const frames = qUnion([bodies(sid + "f1"), bodies(sid + "f2")]);
+            blk(context, sid + "n1", [xs - 4, 196.4, F0 + 5], [xs + 4, 201, F0 + 12.3]);
+            blk(context, sid + "n2", [xs - 4, -201, F0 + 5], [xs + 4, -196.4, F0 + 12.3]);
+            cut(context, sid + "nc", frames, qUnion([bodies(sid + "n1"), bodies(sid + "n2")]), false);
+            drill(context, sid + "dw", frames, [[[xs - 4, 192, ZC - 138], [xs + 4, 192, ZC - 138], DOWEL], [[xs - 4, -192, ZC + 147], [xs + 4, -192, ZC + 147], DOWEL]]);
+            for (var m = 0; m < 2; m += 1)
+            {
+                L = append(L, lch(context, bodies(sid + ("f" ~ (m + 1))), "PLY", "A1 Screen " ~ (i + 1) ~ " frame " ~ (m == 0 ? "front (pulls out through roof slot)" : "back"), WOOD,
+                            [[[fx[m][0], -185, ZC - 130], [fx[m][0], 185, ZC + 139.5]]]));
+            }
+            blk(context, sid + "m", [xs - 0.5, -188, ZC - 140], [xs + 0.5, 188, ZC + 147]);
             tag(context, sid + "m", "BUY | A1 Screen " ~ (i + 1) ~ " mesh (voile or stainless, 60-70 % open), glued between frames", color(0.3, 0.3, 0.32, 0.35));
         }
 
@@ -740,6 +995,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             tag(context, id + "con" + wallNames[j], "PET | A2 Contraction sheet " ~ wallLabels[j] ~ " (cut from its flat pattern)", PET);
         }
         // ribs: each is two 3 mm plywood layers glued (6 mm), half-lapped with the spines
+        const GR = 2;   // glue groove: layer 2's opening is this much bigger than the sheet all round
         const ribS = [0, 76, 151, 189, 227, 302, 378];
         var ribs = [];
         var ribSlots = [];
@@ -753,10 +1009,16 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             const h = 309 - 183 * f + 2 * SH + 0.4;
             const xa = min(max(-378 + s - 3, -378), -6);
             const rid = id + ("rib" ~ k);
-            // each 3 mm layer gets its own opening, sized at its upstream face, so the narrowing sheet
-            // rests on the layer edges and never cuts into the rib
-            const ho = ribHole(xa);
-            const hi = ribHole(xa + 3);
+            // Layer 1 (upstream) locates the sheet: its opening is sized at its upstream face, so the narrowing
+            // sheet rests on its edge and never cuts into the rib. Layer 2's opening is GR larger all round, which
+            // leaves a 3 mm deep glue groove between layer 1's downstream face and the sheet: it is filled from the
+            // downstream side, so each sheet is bonded to every rib over a 3 mm band instead of along a line.
+            // The last rib is the test section's stop face, so it keeps layer 2 tight and has its groove in layer 1
+            // (open upstream) instead.
+            const gA = k == size(ribS) - 1 ? GR : 0;
+            const gB = GR - gA;
+            const ho = [ribHole(xa)[0] + gA, ribHole(xa)[1] + gA];
+            const hi = [ribHole(xa + 3)[0] + gB, ribHole(xa + 3)[1] + gB];
             shellBox(context, rid + "a", [xa, -w / 2 - 25, ZC - h / 2 - 25], [xa + 3, w / 2 + 25, ZC + h / 2 + 25],
                     [xa - 1, -ho[0], ZC - ho[1]], [xa + 4, ho[0], ZC + ho[1]]);
             shellBox(context, rid + "b", [xa + 3, -w / 2 - 25, ZC - h / 2 - 25], [xa + 6, w / 2 + 25, ZC + h / 2 + 25],
@@ -765,16 +1027,19 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             // half-lap slots: rib is notched from its outer edge (12.5 deep) at the middle of each side,
             // spine is notched from its curved inner edge (12.5 deep) at each rib station
             const sid = id + ("rs" ~ k);
-            blk(context, sid + "t", [xa - 1, -3, ZC + h / 2 + 12.5], [xa + 7, 3, ZC + h / 2 + 26]);
-            blk(context, sid + "b", [xa - 1, -3, ZC - h / 2 - 26], [xa + 7, 3, ZC - h / 2 - 12.5]);
-            blk(context, sid + "l", [xa - 1, w / 2 + 12.5, ZC - 3], [xa + 7, w / 2 + 26, ZC + 3]);
-            blk(context, sid + "r", [xa - 1, -w / 2 - 26, ZC - 3], [xa + 7, -w / 2 - 12.5, ZC + 3]);
+            const hs = 3 + clr / 2;   // half-width of the 6 mm slots
+            blk(context, sid + "t", [xa - 1, -hs, ZC + h / 2 + 12.5], [xa + 7, hs, ZC + h / 2 + 26]);
+            blk(context, sid + "b", [xa - 1, -hs, ZC - h / 2 - 26], [xa + 7, hs, ZC - h / 2 - 12.5]);
+            blk(context, sid + "l", [xa - 1, w / 2 + 12.5, ZC - hs], [xa + 7, w / 2 + 26, ZC + hs]);
+            blk(context, sid + "r", [xa - 1, -w / 2 - 26, ZC - hs], [xa + 7, -w / 2 - 12.5, ZC + hs]);
             ribSlots = append(ribSlots, bodies(sid));
             const pid = id + ("ps" ~ k);
-            blk(context, pid + "t", [xa, -4, ZC + h / 2 - 4], [xa + 6, 4, ZC + h / 2 + 12.5]);
-            blk(context, pid + "b", [xa, -4, ZC - h / 2 - 12.5], [xa + 6, 4, ZC - h / 2 + 4]);
-            blk(context, pid + "l", [xa, w / 2 - 4, ZC - 4], [xa + 6, w / 2 + 12.5, ZC + 4]);
-            blk(context, pid + "r", [xa, -w / 2 - 12.5, ZC - 4], [xa + 6, -w / 2 + 4, ZC + 4]);
+            const pa = xa - clr / 2;
+            const pb = xa + 6 + clr / 2;
+            blk(context, pid + "t", [pa, -4, ZC + h / 2 - 4], [pb, 4, ZC + h / 2 + 12.5]);
+            blk(context, pid + "b", [pa, -4, ZC - h / 2 - 12.5], [pb, 4, ZC - h / 2 + 4]);
+            blk(context, pid + "l", [pa, w / 2 - 4, ZC - 4], [pb, w / 2 + 12.5, ZC + 4]);
+            blk(context, pid + "r", [pa, -w / 2 - 12.5, ZC - 4], [pb, -w / 2 + 4, ZC + 4]);
             spineSlots = append(spineSlots, bodies(pid));
         }
 
@@ -843,14 +1108,38 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         cut(context, id + "ribcut", qUnion(ribs), qUnion(ribSlots), false);
         cut(context, id + "spcut", qUnion(spineQ), qUnion(spineSlots), false);
+        // dowel holes: ribs at two opposite corners of the border, spines between ribs 0-1 and 4-5, 6 mm in from the straight edge
+        var ribDw = [];
+        for (var k = 0; k < size(ribS); k += 1)
+        {
+            const t = ribS[k] / 378;
+            const f = 6 * t ^ 5 - 15 * t ^ 4 + 10 * t ^ 3;
+            const w = 412 - 244 * f + 2 * SH + 0.4;
+            const h = 309 - 183 * f + 2 * SH + 0.4;
+            const xa = min(max(-378 + ribS[k] - 3, -378), -6);
+            ribDw = append(ribDw, [[xa - 1, w / 2 + 12.5, ZC + h / 2 + 12.5], [xa + 7, w / 2 + 12.5, ZC + h / 2 + 12.5], DOWEL]);
+            ribDw = append(ribDw, [[xa - 1, -w / 2 - 12.5, ZC - h / 2 - 12.5], [xa + 7, -w / 2 - 12.5, ZC - h / 2 - 12.5], DOWEL]);
+        }
+        drill(context, id + "ribDw", qUnion(ribs), ribDw);
+        var spDw = [];
+        for (var xd in [-340, -100])
+        {
+            spDw = append(spDw, [[xd, -4, ZC + 174.5], [xd, 4, ZC + 174.5], DOWEL]);
+            spDw = append(spDw, [[xd, -4, ZC - 174.5], [xd, 4, ZC - 174.5], DOWEL]);
+            spDw = append(spDw, [[xd, 226, ZC - 4], [xd, 226, ZC + 4], DOWEL]);
+            spDw = append(spDw, [[xd, -226, ZC - 4], [xd, -226, ZC + 4], DOWEL]);
+        }
+        drill(context, id + "spDw", qUnion(spineQ), spDw);
         for (var k = 0; k < size(ribS); k += 1)
         {
             const xa = min(max(-378 + ribS[k] - 3, -378), -6);
-            const ho = ribHole(xa);
-            const hi = ribHole(xa + 3);
-            L = append(L, lch(context, bodies(id + ("rib" ~ k) + "a"), "PLY", "A2 Contraction rib s=" ~ ribS[k] ~ " layer 1 of 2", WOOD,
+            const gA = k == size(ribS) - 1 ? GR : 0;
+            const gB = GR - gA;
+            const ho = [ribHole(xa)[0] + gA, ribHole(xa)[1] + gA];
+            const hi = [ribHole(xa + 3)[0] + gB, ribHole(xa + 3)[1] + gB];
+            L = append(L, lch(context, bodies(id + ("rib" ~ k) + "a"), "PLY", "A2 Contraction rib s=" ~ ribS[k] ~ " layer 1 of 2" ~ (gA > 0 ? " (glue groove)" : ""), WOOD,
                         [[[xa, -ho[0], ZC - ho[1]], [xa, ho[0], ZC + ho[1]]]]));
-            L = append(L, lch(context, bodies(id + ("rib" ~ k) + "b"), "PLY", "A2 Contraction rib s=" ~ ribS[k] ~ " layer 2 of 2", WOOD,
+            L = append(L, lch(context, bodies(id + ("rib" ~ k) + "b"), "PLY", "A2 Contraction rib s=" ~ ribS[k] ~ " layer 2 of 2" ~ (gB > 0 ? " (glue groove)" : " (test-section stop face)"), WOOD,
                         [[[xa + 3, -hi[0], ZC - hi[1]], [xa + 3, hi[0], ZC + hi[1]]]]));
         }
         for (var e in spineEntries)
@@ -861,8 +1150,13 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // with finger-jointed corners (3 fingers each) is glued around the outside of the chamber's outlet end, butting
         // rib 0's upstream face. Each strip has a closed notch the spine tab sits in (glued on three sides).
         // The collar stops at x = -414, clear of the static-tap ring at x = -420.
-        boxPanels(context, id + "col", -414, -378, 418, 315, ZC);
-        cut(context, id + "colc", bodies(id + "col"), qUnion(spineQ), true);
+        boxPanels(context, id + "col", -414, -378, 418, 315, ZC, clr);
+        const hn = 3 + clr / 2;
+        blk(context, id + "colN0", [-408 - clr / 2, -hn, ZC + 157], [-377, hn, ZC + 161]);
+        blk(context, id + "colN1", [-408 - clr / 2, -hn, ZC - 161], [-377, hn, ZC - 157]);
+        blk(context, id + "colN2", [-408 - clr / 2, 208.5, ZC - hn], [-377, 212.5, ZC + hn]);
+        blk(context, id + "colN3", [-408 - clr / 2, -212.5, ZC - hn], [-377, -208.5, ZC + hn]);
+        cut(context, id + "colc", bodies(id + "col"), qUnion([bodies(id + "colN0"), bodies(id + "colN1"), bodies(id + "colN2"), bodies(id + "colN3")]), false);
         for (var j = 0; j < 4; j += 1)
         {
             L = append(L, lc(context, bodies(id + "col" + wallNames[j]), "PLY", "A2 Joint collar strip " ~ wallLabels[j] ~ " (chamber to rib 0, notched for spine)", WOOD));
@@ -875,7 +1169,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // so the panels square themselves while the capillary solvent cement is run in. Where a wall continues down into
         // the balance box, the floor's fingers pass through slots in the wall.
         blk(context, id + "tsF", [0, -87, -3], [336, 87, 0]);
-        const sideProfile = [[0, -3], [87, -3], [87, -86], [273, -86], [273, -3], [336, -3], [336, 126], [0, 126]];
+        const sideProfile = [[0, -3], [87, -3], [87, -89], [273, -89], [273, -3], [336, -3], [336, 126], [0, 126]];
         sideExtrude(context, id + "tsL", sideProfile, 84, 87);
         sideExtrude(context, id + "tsR", sideProfile, -87, -84);
         const nTs = 17;
@@ -886,8 +1180,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             var toWall = [];
             for (var k = 0; k < nTs; k += 1)
             {
-                const xa = k == 0 ? -0.5 : 336 * k / nTs;
-                const xb = k == nTs - 1 ? 336.5 : 336 * (k + 1) / nTs;
+                const xa = k == 0 ? -0.5 : 336 * k / nTs - clr / 4;
+                const xb = k == nTs - 1 ? 336.5 : 336 * (k + 1) / nTs + clr / 4;
                 const jid = id + ("tsJ" ~ sd) + ("k" ~ k);
                 if (k % 2 == 0)
                 {
@@ -905,54 +1199,63 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             cut(context, id + ("tsJf" ~ sd), bodies(id + "tsF"), qUnion(toWall), false);
             cut(context, id + ("tsJw" ~ sd), bodies(id + (sd == 0 ? "tsL" : "tsR")), qUnion(toFloor), false);
         }
-        // Roof: rests ON the wall tops (wider than the passage) so it can be hinged at the inlet with tape and shimmed
-        // up 0-6 mm at the outlet without opening side slots; tape seals the top edges. Four acrylic locators glued to the
-        // outside of the walls keep it central (the outlet pair stands 6 mm higher to keep locating it when shimmed).
-        // Car hatch opening (x 120..300, y -75..75) and four magnet holes.
-        blk(context, id + "tsT", [0, -87, 126], [336, 87, 129]);
-        const locs = [[40, 70, 129], [280, 310, 135]];
+        // Roof: rests ON the wall tops (as wide as the walls' outside) and is screwed down: four 20 x 14 mm ears stick out
+        // over printed brackets glued to the outside of the walls, each with an M3 heat-set insert, and an M3 x 10 screw
+        // goes down through each ear. The screws locate the roof (no locators) and hold it on. To shim the outlet end up
+        // 0-6 mm, put M3 washers between the outlet ears and their brackets; tape along both top edges seals the joint.
+        // The ears stay clear of the sleeves (x 0-20 and 316-336).
+        blk(context, id + "tsT" + "p", [0, -87, 126], [336, 87, 129]);
+        const earX = [50, 286];
         for (var i = 0; i < 2; i += 1)
         {
             for (var sd = 0; sd < 2; sd += 1)
             {
-                const lid = id + ("tsLoc" ~ i ~ sd);
-                blk(context, lid, [locs[i][0], sd == 0 ? 87 : -90, 106], [locs[i][1], sd == 0 ? 90 : -87, locs[i][2]]);
-                L = append(L, lc(context, bodies(lid), "ACR", "A3 Roof locator " ~ (i == 0 ? "inlet " : "outlet ") ~ (sd == 0 ? "left" : "right") ~ " (glued to the wall outside)", PC));
+                blk(context, id + "tsT" + ("e" ~ i ~ sd), [earX[i], sd == 0 ? 87 : -101, 126], [earX[i] + 20, sd == 0 ? 101 : -87, 129]);
             }
         }
-        blk(context, id + "tsTo", [120, -75, 125], [300, 75, 130]);
-        const magPos = [[112, 80], [112, -80], [308, 80], [308, -80]];
-        var magHoles = [bodies(id + "tsTo")];
-        for (var i = 0; i < 4; i += 1)
+        fuse(context, id + "tsT" + "u", bodies(id + "tsT"));
+        var rbQ = [];
+        var rsQ = [];
+        var rHoles = [];
+        for (var i = 0; i < 2; i += 1)
         {
-            cyl(context, id + ("tsTm" ~ i), [magPos[i][0], magPos[i][1], 125], [magPos[i][0], magPos[i][1], 130], 6);
-            magHoles = append(magHoles, bodies(id + ("tsTm" ~ i)));
+            for (var sd = 0; sd < 2; sd += 1)
+            {
+                const bx = earX[i] + 10;
+                const by = sd == 0 ? 94 : -94;
+                const bid = id + ("tsB" ~ i ~ sd);
+                blk(context, bid + "b", [earX[i], sd == 0 ? 87 : -101, 106], [earX[i] + 20, sd == 0 ? 101 : -87, 126]);
+                drill(context, bid + "h", bodies(bid + "b"), [[[bx, by, 116], [bx, by, 127], 4]]);
+                rbQ = append(rbQ, bodies(bid + "b"));
+                bolt(context, id + ("tsS" ~ i ~ sd), [bx, by, 129], [bx, by, 119], 3, 5.5, 2);
+                rsQ = append(rsQ, bodies(id + ("tsS" ~ i ~ sd)));
+                rHoles = append(rHoles, [[bx, by, 125], [bx, by, 130], 3.4]);
+            }
         }
-        cut(context, id + "tsTc", bodies(id + "tsT"), qUnion(magHoles), false);
+        drill(context, id + "tsTh", bodies(id + "tsT"), rHoles);
+        tagQ(context, qUnion(rbQ), "3DP | A3 Roof bracket (glued to the wall outside; M3 heat-set insert from the top)", PRINT);
+        tagQ(context, qUnion(rsQ), "BUY | A3 Roof screws M3 x 10 pan head + washer (4; washers under the outlet ears to shim)", SCREW);
+        blk(context, id + "tsTo", [120, -75, 125], [300, 75, 130]);
+        cut(context, id + "tsTc", bodies(id + "tsT"), bodies(id + "tsTo"), false);
 
         // ---------- A3 car hatch: plug fills the opening (0.5 mm recess), cover rests on a foam gasket ----------
-        // Suction pulls the hatch inwards, so the magnets only locate it. Plug and cover are glued together.
+        // Two glued acrylic rectangles and nothing else: the plug locates the hatch in the opening and suction holds
+        // it shut (no magnets). A lift tab on the cover overhangs the left wall by 11 mm, so it can be lifted with a finger.
         blk(context, id + "hPlug", [120.3, -74.7, 126.5], [299.7, 74.7, 129.5]);
         L = append(L, lc(context, bodies(id + "hPlug"), "ACR", "A3 Car hatch plug (glued under the cover)", PC));
         blk(context, id + "hCov", [108, -86, 129.5], [312, 86, 132.5]);
-        blk(context, id + "hTab", [200, 86, 129.5], [214, 93, 132.5]);
+        blk(context, id + "hTab", [195, 86, 129.5], [225, 98, 132.5]);
         fuse(context, id + "hFu", qUnion([bodies(id + "hCov"), bodies(id + "hTab")]));
-        L = append(L, lc(context, qUnion([bodies(id + "hCov"), bodies(id + "hTab")]), "ACR", "A3 Car hatch cover with switch tab", PC));
+        L = append(L, lc(context, qUnion([bodies(id + "hCov"), bodies(id + "hTab")]), "ACR", "A3 Car hatch cover with lift tab", PC));
         shellBox(context, id + "hGsk", [116, -79, 129], [304, 79, 129.5], [120, -75, 128.9], [300, 75, 129.6]);
         tag(context, id + "hGsk", "BUY | A3 Hatch gasket (2 mm foam tape, compressed)", DARK);
-        cyl(context, id + "hKnob", [210, 0, 132.5], [210, 0, 145], 20);
-        tag(context, id + "hKnob", "3DP | A3 Hatch knob", PRINT);
-        var mags = [];
-        for (var i = 0; i < 4; i += 1)
-        {
-            cyl(context, id + ("hMag" ~ i), [magPos[i][0], magPos[i][1], 126], [magPos[i][0], magPos[i][1], 129], 6);
-            mags = append(mags, bodies(id + ("hMag" ~ i)));
-        }
-        tagQ(context, qUnion(mags), "BUY | A3 Hatch magnets 6x3 in roof (steel washers under cover)", STEEL);
-        blk(context, id + "hSw", [200, 87, 112], [214, 93, 128]);
-        blk(context, id + "hSwL", [205, 89, 128], [209, 91, 129.5]);
-        fuse(context, id + "hSwF", qUnion([bodies(id + "hSw"), bodies(id + "hSwL")]));
-        tagQ(context, qUnion([bodies(id + "hSw"), bodies(id + "hSwL")]), "BUY | D Hatch microswitch (cover tab presses lever; fans off when lifted)", BLACK);
+        // Interlock: a wired magnetic door sensor (MC-38 type, 27 x 14 x 8). The switch half is glued on the roof top just
+        // upstream of the cover, so it moves with the roof when the roof is shimmed; the magnet half is glued on the cover
+        // beside it, 4 mm away. Contacts closed = magnet beside it = hatch shut (D8 reads LOW); lifting the hatch opens them.
+        blk(context, id + "hSw", [92, -70, 129], [106, -43, 137]);
+        tag(context, id + "hSw", "BUY | D Hatch sensor MC-38, switch half (glued on the roof top; closed when the magnet is beside it; fans off when lifted)", BLACK);
+        blk(context, id + "hSm", [110, -70, 132.5], [124, -43, 140.5]);
+        tag(context, id + "hSm", "BUY | D Hatch sensor MC-38, magnet half (glued on the cover)", DARK);
 
         // ---------- H1 slip-joint sleeves: four 3 mm plywood strips each, finger-jointed corners (0.3 mm clearance; tape the seam) ----------
         const sleeves = [[0, 20, "H1 Sleeve 1 (glued to last contraction rib)"], [316, 336, "H1 Sleeve 2 (glued to the diffuser flange)"]];
@@ -961,7 +1264,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             const x0 = sleeves[i][0];
             const x1 = sleeves[i][1];
             const sid = id + ("sl" ~ (i + 1));
-            boxPanels(context, sid, x0, x1, 174.6, 132.6, ZC);
+            boxPanels(context, sid, x0, x1, 174.6, 132.6, ZC, clr);
             for (var j = 0; j < 4; j += 1)
             {
                 L = append(L, lc(context, bodies(sid + wallNames[j]), "PLY", sleeves[i][2] ~ " strip " ~ wallLabels[j], WOOD));
@@ -971,7 +1274,32 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // ---------- B ground plate, wheel wells, saddles ----------
         sideExtrude(context, id + "gp", [[42, 22.5], [48, 21], [294, 21], [294, 24], [48, 24]], -83, 83);
         sideExtrude(context, id + "flap", [[294.5, 21], [310, 19.5], [310, 21], [294.5, 24]], -83, 83);
-        L = append(L, lc(context, bodies(id + "flap"), "ACR", "B Ground plate trailing-edge flap (sand the taper)", WHITE));
+        // Flap mount: two printed brackets glued under the plate's trailing edge; the flap is screwed to them with
+        // countersunk M2 screws through slots, so its angle can be set and locked.
+        var fbQ = [];
+        for (var i = 0; i < 2; i += 1)
+        {
+            const yb = i == 0 ? 40 : -40;
+            blk(context, id + ("fb" ~ i), [282, yb - 4, 15], [306, yb + 4, 21]);
+            fbQ = append(fbQ, bodies(id + ("fb" ~ i)));
+        }
+        cut(context, id + "fbc", qUnion(fbQ), bodies(id + "flap"), true);
+        blk(context, id + "fbs0", [297, 38.9, 14], [305, 41.1, 22]);
+        blk(context, id + "fbs1", [297, -41.1, 14], [305, -38.9, 22]);
+        cut(context, id + "fbsc", qUnion(fbQ), qUnion([bodies(id + "fbs0"), bodies(id + "fbs1")]), false);
+        drill(context, id + "flapH", bodies(id + "flap"), [[[301, 40, 18], [301, 40, 25], 2.2], [[301, -40, 18], [301, -40, 25], 2.2]]);
+        tagQ(context, qUnion(fbQ), "3DP | B Flap bracket (glued under the ground plate; slotted for M2)", PRINT);
+        var fsq = [];
+        for (var i = 0; i < 2; i += 1)
+        {
+            const yb = i == 0 ? 40 : -40;
+            cyl(context, id + ("fsS" ~ i), [301, yb, 13.4], [301, yb, 22.5], 2);
+            pipe(context, id + ("fsN" ~ i), [301, yb, 13.4], [301, yb, 15], 4, 2);
+            fsq = append(fsq, bodies(id + ("fsS" ~ i)));
+            fsq = append(fsq, bodies(id + ("fsN" ~ i)));
+        }
+        tagQ(context, qUnion(fsq), "BUY | B Flap screws M2 x 10 countersunk + nuts", SCREW);
+        L = append(L, lc(context, bodies(id + "flap"), "ACR", "B Ground plate trailing-edge flap (sand the taper; countersink the 2 M2 holes)", WHITE));
         const WH = [[147, -19], [147, 19], [210, -19], [210, 19]];
         const TR = 8;
         const ANG = 20.9 * degree;
@@ -996,19 +1324,32 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
 
             sideExtrude(context, id + ("sad" ~ i), [[x - HW, 13], [x + HW, 13], [x + HW, czo + (HW - cxo) * sl],
                         [x, czo - cxo * sl], [x - HW, czo + (HW - cxo) * sl]], y - 4, y + 4);
-            tag(context, id + ("sad" ~ i), "3DP | B V-saddle " ~ n, PRINT);
+            // blind 3 mm hole: the M3 rod is screwed into it (tap it, or melt in an M3 heat-set insert instead)
+            cyl(context, id + ("sadH" ~ i), [x, y, 12.5], [x, y, 19], 3);
+            cut(context, id + ("sadC" ~ i), bodies(id + ("sad" ~ i)), bodies(id + ("sadH" ~ i)), false);
+            tag(context, id + ("sad" ~ i), "3DP | B V-saddle " ~ n ~ " (blind M3 hole underneath)", PRINT);
 
             cyl(context, id + ("tyre" ~ i), [x, y - 3, TZ], [x, y + 3, TZ], 16);
             tag(context, id + ("tyre" ~ i), "BUY | Car tyre " ~ n, BLACK);
 
-            blk(context, id + ("post" ~ i), [x - 1.5, y - 1.5, -8], [x + 1.5, y + 1.5, 13]);
-            tag(context, id + ("post" ~ i), "BUY | C Saddle post " ~ n ~ " (3 mm steel rod, screws into the frame)", STEEL);
+            // post: M3 threaded rod through a 3.2 mm hole in the frame plate, a nut above and below the plate
+            cyl(context, id + ("post" ~ i), [x, y, -17], [x, y, 19], 3);
+            tag(context, id + ("post" ~ i), "BUY | C Saddle post " ~ n ~ " (M3 threaded rod, nuts above and below the frame plate)", STEEL);
+            pipe(context, id + ("pnA" ~ i), [x, y, -8], [x, y, -5.6], 6.2, 3);
+            pipe(context, id + ("pnB" ~ i), [x, y, -16.4], [x, y, -14], 6.2, 3);
+            tagQ(context, qUnion([bodies(id + ("pnA" ~ i)), bodies(id + ("pnB" ~ i))]), "BUY | C Saddle post " ~ n ~ " M3 nuts (lock the height)", SCREW);
 
             pipe(context, id + ("shr" ~ i), [x, y, 0], [x, y, 9], 5.5, 4.5);
             tag(context, id + ("shr" ~ i), "BUY | B Post shroud " ~ n ~ " (aluminium tube)", ALU);
 
             cyl(context, id + ("hole" ~ i), [x, y, -4], [x, y, 12.5], 4.6);
             holes = append(holes, bodies(id + ("hole" ~ i)));
+        }
+        const legs = [[60, -70], [60, 70], [280, -70], [280, 70]];
+        for (var i = 0; i < 4; i += 1)
+        {
+            cyl(context, id + ("gpH" ~ i), [legs[i][0], legs[i][1], 20], [legs[i][0], legs[i][1], 25], 3.2);
+            openings = append(openings, bodies(id + ("gpH" ~ i)));
         }
         cut(context, id + "gpc", bodies(id + "gp"), qUnion(openings), false);
         L = append(L, lc(context, bodies(id + "gp"), "ACR", "B Ground plate (sand the 4:1 elliptic leading edge)", WHITE));
@@ -1017,12 +1358,18 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         {
             tag(context, id + ("well" ~ i), "3DP | B Wheel well (closed) " ~ (i + 1), DARK);
         }
-        const legs = [[60, -70], [60, 70], [280, -70], [280, 70]];
+        // standoffs (M3 female-female): countersunk M3 screw down through the plate, M3 screw up through the floor
+        var gsq = [];
         for (var i = 0; i < 4; i += 1)
         {
-            cyl(context, id + ("gpl" ~ i), [legs[i][0], legs[i][1], 0], [legs[i][0], legs[i][1], 21], 6);
-            tag(context, id + ("gpl" ~ i), "BUY | B Ground plate standoff M3 x 21 " ~ (i + 1), ALU);
+            pipe(context, id + ("gpl" ~ i), [legs[i][0], legs[i][1], 0], [legs[i][0], legs[i][1], 21], 6, 3);
+            tag(context, id + ("gpl" ~ i), "BUY | B Ground plate standoff M3 x 21 female-female " ~ (i + 1), ALU);
+            cyl(context, id + ("gsT" ~ i), [legs[i][0], legs[i][1], 17], [legs[i][0], legs[i][1], 24], 3);
+            bolt(context, id + ("gsB" ~ i), [legs[i][0], legs[i][1], -3], [legs[i][0], legs[i][1], 4], 3, 5.5, 2);
+            gsq = append(gsq, bodies(id + ("gsT" ~ i)));
+            gsq = append(gsq, bodies(id + ("gsB" ~ i)));
         }
+        tagQ(context, qUnion(gsq), "BUY | B Ground plate screws M3 x 8 (countersunk on top, pan head under the floor)", SCREW);
 
         // ---------- 1:43 car (planning shape) ----------
         sideExtrude(context, id + "car", [[126, 27], [126, 37], [129, 41], [152, 44], [170, 57], [218, 58], [229, 52], [231, 44], [231, 27]], -19, 19);
@@ -1053,12 +1400,13 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         tagQ(context, qUnion(tapQ), "BUY | D Wall static tap fittings", BRASS);
         // 1 mm tap holes in the test-section panels (laser-cut, square to the wall)
-        const tapHoles = [[[30, 83, ZC], [30, 88, ZC]], [[30, -88, ZC], [30, -83, ZC]], [[30, 0, 125], [30, 0, 130]], [[30, 0, -4], [30, 0, 1]],
+        const tapHoles = [[[60, 70, -4], [60, 70, 1]], [[60, -70, -4], [60, -70, 1]], [[280, 70, -4], [280, 70, 1]], [[280, -70, -4], [280, -70, 1]],
+                [[30, 83, ZC], [30, 88, ZC]], [[30, -88, ZC], [30, -83, ZC]], [[30, 0, 125], [30, 0, 130]], [[30, 0, -4], [30, 0, 1]],
                 [[42, -88, 75], [42, -83, 75]], [[126, -88, 75], [126, -83, 75]], [[210, -88, 75], [210, -83, 75]], [[294, -88, 75], [294, -83, 75]]];
         var thQ = [];
         for (var i = 0; i < size(tapHoles); i += 1)
         {
-            cyl(context, id + ("tth" ~ i), tapHoles[i][0], tapHoles[i][1], 1);
+            cyl(context, id + ("tth" ~ i), tapHoles[i][0], tapHoles[i][1], i < 4 ? 3.2 : 1);   // first 4: M3 holes for the ground-plate standoffs
             thQ = append(thQ, bodies(id + ("tth" ~ i)));
         }
         cut(context, id + "tthc", qUnion([bodies(id + "tsF"), bodies(id + "tsL"), bodies(id + "tsR"), bodies(id + "tsT")]), qUnion(thQ), false);
@@ -1066,40 +1414,70 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // ---------- C balance box: part of module 2, directly under the test-section floor ----------
         // Walls: the two side panels (tsL/tsR) plus two end walls; floor = removable tray that carries the balance.
         // The box is sealed except through the wheel wells, so its pressure matches the air at the car.
-        lam(context, id + "bxF", [87, -87, -92], [273, 87, -86], 2);
-        blk(context, id + "bxE1", [87, -84, -86], [90, 84, -3]);
-        blk(context, id + "bxE2", [270, -84, -86], [273, 84, -3]);
+        // Tray layer 1 (z -92..-89) is the box floor under the wall edges (1 mm foam tape between them seals the box);
+        // layer 2 (z -89..-86) is a lip that fits inside the four walls, so the tray goes back in the same place.
+        // Four printed corner blocks glued inside the box hold M3 heat-set inserts; M3 screws from below pull the tray up.
+        blk(context, id + "bxF" + "a", [87, -87, -92], [273, 87, -89]);
+        blk(context, id + "bxF" + "b", [90 + clr, -84 + clr, -89], [270 - clr, 84 - clr, -86]);
+        blk(context, id + "bxE1", [87, -84, -89], [90, 84, -3]);
+        blk(context, id + "bxE2", [270, -84, -89], [273, 84, -3]);
+        const cbPos = [[96, 78], [96, -78], [264, 78], [264, -78]];
+        var cbQ = [];
+        for (var i = 0; i < 4; i += 1)
+        {
+            const xb0 = cbPos[i][0] < 180 ? 90 : 258;
+            const yb0 = cbPos[i][1] > 0 ? 72 : -84;
+            blk(context, id + ("cb" ~ i), [xb0, yb0, -86], [xb0 + 12, yb0 + 12, -66]);
+            cbQ = append(cbQ, bodies(id + ("cb" ~ i)));
+        }
+        drill(context, id + "cbH", qUnion(cbQ), [[[96, 78, -87], [96, 78, -80], 4], [[96, -78, -87], [96, -78, -80], 4], [[264, 78, -87], [264, 78, -80], 4], [[264, -78, -87], [264, -78, -80], 4]]);
+        tagQ(context, qUnion(cbQ), "3DP | C Balance box corner block (glued to side and end wall; M3 heat-set insert from below)", PRINT);
 
         // Balance with NO slide, laid out like the UPenn build guide (Weakly et al., ASEE 2024):
         // the drag cell STANDS UP from the base, a corner bracket on its top end joins it to the
         // vertical (lift) cell, which lies flat and carries the frame on its free end.
         // Load path: car -> saddles -> posts -> frame -> 1 kg vertical cell -> corner bracket -> 100 g drag cell -> foot -> base.
         // The weight runs along the drag cell's length, so it does not bend the drag cell sideways.
+        // Every joint on the load path is bolted: the cells' threaded holes are VCELL_HOLES / DCELL_HOLES from their ends.
+        const vF = 154.7;   // vertical cell free end (upstream)
+        const vX = 234.7;   // vertical cell fixed end (downstream)
+        const vH = [vF + VCELL_HOLES[0], vF + VCELL_HOLES[1], vX - VCELL_HOLES[1], vX - VCELL_HOLES[0]];
+        const dT = -32;     // drag cell top
+        const dB = -79;     // drag cell bottom
+        const dH = [dT - DCELL_HOLES[0], dT - DCELL_HOLES[1], dB + DCELL_HOLES[1], dB + DCELL_HOLES[0]];
         lam(context, id + "frm", [140, -37, -14], [217, 37, -8], 2);
-        blk(context, id + "flug", [160, 22, -26], [165, 30, -14]);
-        tag(context, id + "flug", "3DP | C Frame stop lug", PRINT);
-        blk(context, id + "vsp1", [154.7, -6.35, -16.3], [172.7, 6.35, -14]);
-        tag(context, id + "vsp1", "3DP | C Spacer: vertical cell free end to frame", PRINT);
-        blk(context, id + "vcell", [154.7, -6.35, -29], [234.7, 6.35, -16.3]);
+        blk(context, id + "flug" + "v", [160, 22, -26], [165, 30, -18]);
+        blk(context, id + "flug" + "p", [153, 22, -18], [172, 30, -14]);
+        fuse(context, id + "flug" + "u", bodies(id + "flug"));
+        drill(context, id + "flugH", bodies(id + "flug"), [[[156.5, 26, -13], [156.5, 26, -17.5], 4], [[168.5, 26, -13], [168.5, 26, -17.5], 4]]);
+        tag(context, id + "flug", "3DP | C Frame stop lug (2 M3 heat-set inserts, screwed up to the frame)", PRINT);
+        blk(context, id + "vsp1", [vF, -6.35, -16.3], [vF + 25, 6.35, -14]);
+        tag(context, id + "vsp1", "3DP | C Spacer: vertical cell free end to frame (2 M4 through frame and spacer)", PRINT);
+        blk(context, id + "vcell", [vF, -6.35, -29], [vX, 6.35, -16.3]);
         tag(context, id + "vcell", "BUY | C 1 kg vertical load cell (lies flat; free end carries the frame)", CELLC);
-        blk(context, id + "brkH", [214, -10, -32], [240, 10, -29]);
-        blk(context, id + "brkV", [234.7, -10, -46], [240, 10, -32]);
+        blk(context, id + "brkH", [210, -10, -32], [240, 10, -29]);
+        blk(context, id + "brkV", [vX, -10, -50], [240, 10, -32]);
         fuse(context, id + "brkF", qUnion([bodies(id + "brkH"), bodies(id + "brkV")]));
-        tagQ(context, qUnion([bodies(id + "brkH"), bodies(id + "brkV")]), "3DP | C Corner bracket joining the two load cells", PRINT);
-        blk(context, id + "dcell", [222, -6.35, -79], [234.7, 6.35, -32]);
-        tag(context, id + "dcell", "BUY | C 100 g drag load cell (stands up; senses fore-aft; top end in corner bracket)", CELLC);
-        blk(context, id + "dfoot", [209.3, -10, -80], [222, 10, -66]);
-        tag(context, id + "dfoot", "3DP | C Drag cell foot (bolted to base plate)", PRINT);
-        lam(context, id + "bbase", [120, -45, -86], [245, 45, -80], 2);
+        tagQ(context, qUnion([bodies(id + "brkH"), bodies(id + "brkV")]), "3DP | C Corner bracket joining the two load cells (2 M4 up into the vertical cell, 2 M3 into the drag cell)", PRINT);
+        // the drag cell stands just downstream of the bracket's vertical leg, so both cells' bolts can be reached
+        blk(context, id + "dcell", [240, -6.35, dB], [252.7, 6.35, dT]);
+        tag(context, id + "dcell", "BUY | C 100 g drag load cell (stands up; senses fore-aft; top end bolted to the corner bracket)", CELLC);
+        blk(context, id + "dfoot", [252.7, -10, -80], [265.4, 10, -60]);
+        tag(context, id + "dfoot", "3DP | C Drag cell foot (2 M3 into the cell, 2 M3 heat-set inserts underneath for the base plate)", PRINT);
+        lam(context, id + "bbase", [120, -45, -86], [266, 45, -80], 2);
 
         // Overload stops, adjustable so the 0.3 mm gaps can be set on the bench (tray out):
         // down-stop = M4 pan-head screw, head up, in a printed pillar under the frame;
         // fore-aft = printed fork around the frame lug with an M3 screw from each side.
-        blk(context, id + "zpil", [139, -6, -80], [151, 6, -20.5]);
+        blk(context, id + "zpil" + "p", [139, -6, -74], [151, 6, -20.5]);
+        blk(context, id + "zpil" + "f", [133, -6, -80], [157, 6, -74]);
+        fuse(context, id + "zpil" + "u", bodies(id + "zpil"));
         cyl(context, id + "zpH1", [145, 0, -30.5], [145, 0, -20], 5.6);
         cyl(context, id + "zpH2", [145, 0, -45], [145, 0, -30], 4.2);
-        cut(context, id + "zpc", bodies(id + "zpil"), qUnion([bodies(id + "zpH1"), bodies(id + "zpH2")]), false);
-        tag(context, id + "zpil", "3DP | C Down-stop pillar (M4 heat-set insert on top)", PRINT);
+        cyl(context, id + "zpH3", [136, 0, -81], [136, 0, -74.5], 4);
+        cyl(context, id + "zpH4", [154, 0, -81], [154, 0, -74.5], 4);
+        cut(context, id + "zpc", bodies(id + "zpil"), qUnion([bodies(id + "zpH1"), bodies(id + "zpH2"), bodies(id + "zpH3"), bodies(id + "zpH4")]), false);
+        tag(context, id + "zpil", "3DP | C Down-stop pillar (M4 heat-set insert on top; foot with 2 M3 inserts underneath)", PRINT);
         cyl(context, id + "zscH", [145, 0, -17.3], [145, 0, -14.3], 8);
         cyl(context, id + "zscN", [145, 0, -20.5], [145, 0, -17.3], 7.5);
         cyl(context, id + "zscS", [145, 0, -40], [145, 0, -17.3], 4);
@@ -1112,8 +1490,11 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         fuse(context, id + "fkU", qUnion([bodies(id + "fkA"), bodies(id + "fkB"), bodies(id + "fkC")]));
         cyl(context, id + "fkH1", [150, 26, -22], [158, 26, -22], 2.5);
         cyl(context, id + "fkH2", [167, 26, -22], [175, 26, -22], 2.5);
-        cut(context, id + "fkc", qUnion([bodies(id + "fkA"), bodies(id + "fkB"), bodies(id + "fkC")]), qUnion([bodies(id + "fkH1"), bodies(id + "fkH2")]), false);
-        tagQ(context, qUnion([bodies(id + "fkA"), bodies(id + "fkB"), bodies(id + "fkC")]), "3DP | C Stop fork around the frame lug (M3 tapped holes)", PRINT);
+        cyl(context, id + "fkH3", [155, 26, -81], [155, 26, -74.5], 4);
+        cyl(context, id + "fkH4", [170, 26, -81], [170, 26, -74.5], 4);
+        cut(context, id + "fkc", qUnion([bodies(id + "fkA"), bodies(id + "fkB"), bodies(id + "fkC")]),
+                qUnion([bodies(id + "fkH1"), bodies(id + "fkH2"), bodies(id + "fkH3"), bodies(id + "fkH4")]), false);
+        tagQ(context, qUnion([bodies(id + "fkA"), bodies(id + "fkB"), bodies(id + "fkC")]), "3DP | C Stop fork around the frame lug (M3 tapped holes; 2 M3 inserts underneath)", PRINT);
         const fs = [[145.6, 148.6, 151, 159.7], [179.4, 176.4, 174, 165.3]];   // head end, head/nut, nut/arm, tip
         for (var i = 0; i < 2; i += 1)
         {
@@ -1124,6 +1505,112 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             fuse(context, sid + "u", bodies(sid));
             tag(context, sid, "BUY | C Fore-aft stop M3 x 16 screw + lock nut (tip 0.3 mm from the lug)", STEEL);
         }
+
+        // holes: posts and bolts through the frame, cell bolts through spacer and bracket, screws through base and tray
+        const postXY = [[147, -19], [147, 19], [210, -19], [210, 19]];
+        var frmH = [[[143, 33, -15], [143, 33, -7], DOWEL], [[214, -33, -15], [214, -33, -7], DOWEL]];
+        for (var p in postXY)
+        {
+            frmH = append(frmH, [[p[0], p[1], -15], [p[0], p[1], -7], 3.2]);
+        }
+        for (var k = 0; k < 2; k += 1)
+        {
+            frmH = append(frmH, [[vH[k], 0, -15], [vH[k], 0, -7], 4.3]);
+        }
+        frmH = append(frmH, [[156.5, 26, -15], [156.5, 26, -7], 3.4]);
+        frmH = append(frmH, [[168.5, 26, -15], [168.5, 26, -7], 3.4]);
+        drill(context, id + "frmH", bodies(id + "frm"), frmH);
+        drill(context, id + "vspH", bodies(id + "vsp1"), [[[vH[0], 0, -17], [vH[0], 0, -13], 4.3], [[vH[1], 0, -17], [vH[1], 0, -13], 4.3]]);
+        var vcH = [];
+        for (var k = 0; k < 4; k += 1)
+        {
+            vcH = append(vcH, [[vH[k], 0, -30], [vH[k], 0, -15], 4]);
+        }
+        drill(context, id + "vcellH", bodies(id + "vcell"), vcH);
+        drill(context, id + "brkHH", bodies(id + "brkH"), [[[vH[2], 0, -33], [vH[2], 0, -28], 4.3], [[vH[3], 0, -33], [vH[3], 0, -28], 4.3],
+                    [[vX - 1, 0, dH[0]], [241, 0, dH[0]], 3.4], [[vX - 1, 0, dH[1]], [241, 0, dH[1]], 3.4]]);
+        var dcH = [];
+        for (var k = 0; k < 4; k += 1)
+        {
+            dcH = append(dcH, [[239, 0, dH[k]], [253.7, 0, dH[k]], 3]);
+        }
+        drill(context, id + "dcellH", bodies(id + "dcell"), dcH);
+        drill(context, id + "dfootH", bodies(id + "dfoot"), [[[252, 0, dH[2]], [266, 0, dH[2]], 3.4], [[252, 0, dH[3]], [266, 0, dH[3]], 3.4],
+                    [[259, 6, -81], [259, 6, -74.5], 4], [[259, -6, -81], [259, -6, -74.5], 4]]);
+        // printed parts screw down to the base plate: M3 from below, heads sunk in a 6 mm counterbore in base layer 1
+        const baseUp = [[136, 0], [154, 0], [155, 26], [170, 26], [259, 6], [259, -6]];
+        const baseTray = [[124, 41], [124, -41], [262, 41], [262, -41]];
+        var bbH = [[[128, 30, -87], [128, 30, -79], DOWEL], [[258, -30, -87], [258, -30, -79], DOWEL]];
+        var cbr = [];
+        for (var p in baseUp)
+        {
+            bbH = append(bbH, [[p[0], p[1], -87], [p[0], p[1], -79], 3.4]);
+            cbr = append(cbr, [[p[0], p[1], -87], [p[0], p[1], -83], 6]);
+        }
+        for (var p in baseTray)
+        {
+            bbH = append(bbH, [[p[0], p[1], -87], [p[0], p[1], -79], 3.4]);
+        }
+        drill(context, id + "bbH", bodies(id + "bbase"), bbH);
+        drill(context, id + "bbC", bodies(id + "bbase" + "a"), cbr);
+        var trH = [[[108, 30, -93], [108, 30, -85], DOWEL], [[252, -30, -93], [252, -30, -85], DOWEL]];
+        for (var p in baseTray)
+        {
+            trH = append(trH, [[p[0], p[1], -93], [p[0], p[1], -85], 3.4]);
+        }
+        for (var p in cbPos)
+        {
+            trH = append(trH, [[p[0], p[1], -93], [p[0], p[1], -85], 3.4]);
+        }
+        drill(context, id + "trH", bodies(id + "bxF"), trH);
+
+        // fasteners
+        var m4 = [];
+        var m3 = [];
+        var ins = [];
+        for (var k = 0; k < 2; k += 1)
+        {
+            bolt(context, id + ("bvF" ~ k), [vH[k], 0, -8], [vH[k], 0, -24], 4, 7, 2.8);
+            bolt(context, id + ("bvX" ~ k), [vH[k + 2], 0, -32], [vH[k + 2], 0, -22], 4, 7, 2.8);
+            bolt(context, id + ("bdT" ~ k), [vX, 0, dH[k]], [246.7, 0, dH[k]], 3, 5.5, 2);
+            bolt(context, id + ("bdB" ~ k), [265.4, 0, dH[k + 2]], [245.4, 0, dH[k + 2]], 3, 5.5, 2);
+            bolt(context, id + ("bLg" ~ k), [k == 0 ? 156.5 : 168.5, 26, -8], [k == 0 ? 156.5 : 168.5, 26, -17], 3, 5.5, 2);
+            pipe(context, id + ("iLg" ~ k), [k == 0 ? 156.5 : 168.5, 26, -17.5], [k == 0 ? 156.5 : 168.5, 26, -14], 4, 3);
+            m4 = append(m4, bodies(id + ("bvF" ~ k)));
+            m4 = append(m4, bodies(id + ("bvX" ~ k)));
+            m3 = append(m3, bodies(id + ("bdT" ~ k)));
+            m3 = append(m3, bodies(id + ("bdB" ~ k)));
+            m3 = append(m3, bodies(id + ("bLg" ~ k)));
+            ins = append(ins, bodies(id + ("iLg" ~ k)));
+        }
+        tagQ(context, qUnion(m4), "BUY | C Load-cell bolts M4 (2 x 16 frame + spacer, 2 x 10 bracket)", SCREW);
+        var m3b = [];
+        for (var i = 0; i < size(baseUp); i += 1)
+        {
+            bolt(context, id + ("bBu" ~ i), [baseUp[i][0], baseUp[i][1], -84], [baseUp[i][0], baseUp[i][1], -75], 3, 5.5, 2);
+            pipe(context, id + ("iBu" ~ i), [baseUp[i][0], baseUp[i][1], -80], [baseUp[i][0], baseUp[i][1], -74.5], 4, 3);
+            m3b = append(m3b, bodies(id + ("bBu" ~ i)));
+            ins = append(ins, bodies(id + ("iBu" ~ i)));
+        }
+        var nuts = [];
+        for (var i = 0; i < size(baseTray); i += 1)
+        {
+            bolt(context, id + ("bBt" ~ i), [baseTray[i][0], baseTray[i][1], -80], [baseTray[i][0], baseTray[i][1], -96], 3, 5.5, 2);
+            pipe(context, id + ("nBt" ~ i), [baseTray[i][0], baseTray[i][1], -94.4], [baseTray[i][0], baseTray[i][1], -92], 6.2, 3);
+            m3b = append(m3b, bodies(id + ("bBt" ~ i)));
+            nuts = append(nuts, bodies(id + ("nBt" ~ i)));
+        }
+        for (var i = 0; i < 4; i += 1)
+        {
+            bolt(context, id + ("bCb" ~ i), [cbPos[i][0], cbPos[i][1], -92], [cbPos[i][0], cbPos[i][1], -81], 3, 5.5, 2);
+            pipe(context, id + ("iCb" ~ i), [cbPos[i][0], cbPos[i][1], -86], [cbPos[i][0], cbPos[i][1], -80], 4, 3);
+            m3b = append(m3b, bodies(id + ("bCb" ~ i)));
+            ins = append(ins, bodies(id + ("iCb" ~ i)));
+        }
+        tagQ(context, qUnion(m3), "BUY | C Load-cell and lug screws M3 (2 x 12 bracket, 2 x 20 foot, 2 x 10 lug)", SCREW);
+        tagQ(context, qUnion(m3b), "BUY | C Base and tray screws M3 (6 x 10 printed parts to base, 4 x 16 base to tray, 4 x 12 tray to corner blocks)", SCREW);
+        tagQ(context, qUnion(nuts), "BUY | C Base-to-tray M3 nuts under the tray (hot-glue over them: airtight box)", SCREW);
+        tagQ(context, qUnion(ins), "BUY | C M3 heat-set inserts (in printed parts)", BRASS);
 
         // transport lock: one thumb screw per side through the box wall, clamping the frame plate
         const sides = [1, -1];
@@ -1145,100 +1632,353 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         tagQ(context, qUnion(lockQ), "BUY | H3 Transport lock M4 thumb screws (shown locked; back out before measuring)", BRASS);
 
-        // module 2 feet under the tray corners (no pedestal, no ballast); T-nuts pressed in from below,
-        // barrel tops sealed inside the box with a dab of hot glue (the box must stay airtight)
+        // module 2 feet under the tray corners (no pedestal, no ballast); M6 nuts glued in hex pockets in tray layer 1.
+        // The stud comes up through layer 2 into the box, so each hole is covered inside by a printed cap (closed cup,
+        // glued down airtight) with room for 14 mm of stud: the box stays sealed while the feet are adjusted.
         var tnQ = [];
         var feet2 = [];
-        const pf = [[95, -79], [95, 79], [265, -79], [265, 79]];
+        const pf = [[100, -60], [100, 60], [260, -60], [260, 60]];   // clear of the corner blocks and end walls (stud caps)
         for (var i = 0; i < 4; i += 1)
         {
             levelFoot(context, id + ("pft" ~ i), pf[i][0], pf[i][1], -86);
             feet2 = append(feet2, bodies(id + ("pft" ~ i)));
-            tnQ = append(tnQ, tNut(context, id + ("tn2" ~ i), pf[i][0], pf[i][1], -92, bodies(id + "bxF")));
+            tnQ = append(tnQ, hexNutMount(context, id + ("tn2" ~ i), pf[i][0], pf[i][1], -92, bodies(id + "bxF"), clr));
         }
-        tagQ(context, qUnion(feet2), "BUY | H2 Module 2 levelling feet M6 x4 (T-nuts in the tray)", DARK);
+        tagQ(context, qUnion(feet2), "BUY | H2 Module 2 levelling feet M6 x4 (nuts in the tray)", DARK);
+        var capQ = [];
+        for (var i = 0; i < 4; i += 1)
+        {
+            pipe(context, id + ("tcap" ~ i) + "w", [pf[i][0], pf[i][1], -86], [pf[i][0], pf[i][1], -72], 14, 8);
+            cyl(context, id + ("tcap" ~ i) + "t", [pf[i][0], pf[i][1], -72], [pf[i][0], pf[i][1], -70], 14);
+            fuse(context, id + ("tcap" ~ i) + "u", bodies(id + ("tcap" ~ i)));
+            capQ = append(capQ, bodies(id + ("tcap" ~ i)));
+        }
+        tagQ(context, qUnion(capQ), "3DP | H2 Tray stud cap (closed cup glued over each foot hole inside the box; keeps it airtight)", PRINT);
 
         // module 2 laser parts
         L = append(L, lc(context, bodies(id + "tsF"), "ACR", "A3 Test-section floor (post and tap holes)", PC));
         L = append(L, lch(context, bodies(id + "tsL"), "ACR", "A3 Test-section side left + balance box wall (one piece)", PC,
-                    [[[0, 87, -86], [87, 87, -3]], [[273, 87, -86], [336, 87, -3]]]));
+                    [[[0, 87, -89], [87, 87, -3]], [[273, 87, -89], [336, 87, -3]]]));
         L = append(L, lch(context, bodies(id + "tsR"), "ACR", "A3 Test-section side right + balance box wall (one piece, side taps)", PC,
-                    [[[0, -87, -86], [87, -87, -3]], [[273, -87, -86], [336, -87, -3]]]));
-        L = append(L, lch(context, bodies(id + "tsT"), "ACR", "A3 Test-section roof with hatch opening", PC, [[[120, -75, 126], [300, 75, 126]]]));
-        L = append(L, lc(context, bodies(id + "bxE1"), "ACR", "C Balance box end wall upstream", PC));
-        L = append(L, lc(context, bodies(id + "bxE2"), "ACR", "C Balance box end wall downstream", PC));
-        L = append(L, lc(context, bodies(id + "bxF" + "a"), "PLY", "C Balance tray / box floor layer 1 of 2 (T-nuts for feet)", WOOD));
-        L = append(L, lc(context, bodies(id + "bxF" + "b"), "PLY", "C Balance tray / box floor layer 2 of 2", WOOD));
-        L = append(L, lc(context, bodies(id + "frm" + "a"), "PLY", "C Common frame plate layer 1 of 2 (posts screw in)", WOOD));
+                    [[[0, -87, -89], [87, -87, -3]], [[273, -87, -89], [336, -87, -3]]]));
+        L = append(L, lch(context, bodies(id + "tsT"), "ACR", "A3 Test-section roof with hatch opening and 4 screw ears", PC, [[[120, -75, 126], [300, 75, 126]]]));
+        L = append(L, lc(context, bodies(id + "bxE1"), "ACR", "C Balance box end wall upstream (solvent-welded butt joints)", PC));
+        L = append(L, lc(context, bodies(id + "bxE2"), "ACR", "C Balance box end wall downstream (solvent-welded butt joints)", PC));
+        L = append(L, lc(context, bodies(id + "bxF" + "a"), "PLY", "C Balance tray layer 1 of 2 (box floor; hex nut pockets for feet, screws to corner blocks)", WOOD));
+        L = append(L, lc(context, bodies(id + "bxF" + "b"), "PLY", "C Balance tray layer 2 of 2 (lip that fits inside the box walls)", WOOD));
+        L = append(L, lc(context, bodies(id + "frm" + "a"), "PLY", "C Common frame plate layer 1 of 2 (post rods, cell and lug screws)", WOOD));
         L = append(L, lc(context, bodies(id + "frm" + "b"), "PLY", "C Common frame plate layer 2 of 2", WOOD));
-        L = append(L, lc(context, bodies(id + "bbase" + "a"), "PLY", "C Balance base plate layer 1 of 2 (bolted to tray)", WOOD));
-        L = append(L, lc(context, bodies(id + "bbase" + "b"), "PLY", "C Balance base plate layer 2 of 2", WOOD));
+        L = append(L, lc(context, bodies(id + "bbase" + "a"), "PLY", "C Balance base plate layer 1 of 2 (counterbores for the screw heads)", WOOD));
+        L = append(L, lc(context, bodies(id + "bbase" + "b"), "PLY", "C Balance base plate layer 2 of 2 (bolted to tray)", WOOD));
 
-        // ---------- A4 diffuser: four flat plywood panels; safety mesh on a plywood frame ----------
-        ductWalls(context, id + "dif", [336, 986], [168, 240], [126, 240], T);
-        for (var j = 0; j < 4; j += 1)
+        // ---------- A4 diffuser: four flat plywood panels, finger-jointed along the long corners ----------
+        // Top and bottom run the full outside width and the sides the full outside height; along each long corner
+        // they share alternating fingers (33 of about 20 mm, the sides own the end ones), cut exactly along the
+        // sloping edge. Each panel is longer than a 600 mm bed, so each is cut in two parts joined by three
+        // dovetails; the sides split at x = 626 and the top and bottom at x = 701, so the joints are staggered.
+        const DX0 = 336;
+        const DX1 = 986;
+        const XSs = 626;    // side panels split here
+        const XSc = 701;    // top and bottom panels split here
+        for (var pc = 0; pc < 2; pc += 1)
         {
-            L = append(L, lc(context, bodies(id + "dif" + wallNames[j]), "PLY", "A4 Diffuser panel " ~ wallLabels[j] ~ " (168x126 to 240x240)", WOOD));
+            for (var j = 0; j < 4; j += 1)
+            {
+                var secs = [];
+                for (var x in [DX0, DX1])
+                {
+                    const W = difW(x);
+                    const H = difH(x);
+                    var r = [W, W + T, ZC - H - T, ZC + H + T];
+                    if (j == 0)
+                    {
+                        r = [-W - T, W + T, ZC + H, ZC + H + T];
+                    }
+                    else if (j == 1)
+                    {
+                        r = [-W - T, W + T, ZC - H - T, ZC - H];
+                    }
+                    else if (j == 3)
+                    {
+                        r = [-W - T, -W, ZC - H - T, ZC + H + T];
+                    }
+                    secs = append(secs, r);
+                }
+                loftWall(context, id + ("dif" ~ pc) + wallNames[j], [DX0, DX1], secs);
+            }
+        }
+        var difSides = [];
+        var difCaps = [];
+        for (var pc = 0; pc < 2; pc += 1)
+        {
+            difSides = append(difSides, bodies(id + ("dif" ~ pc) + "l"));
+            difSides = append(difSides, bodies(id + ("dif" ~ pc) + "r"));
+            difCaps = append(difCaps, bodies(id + ("dif" ~ pc) + "t"));
+            difCaps = append(difCaps, bodies(id + ("dif" ~ pc) + "b"));
+        }
+        const nDf = 33;
+        const LDf = (DX1 - DX0) / nDf;
+        var sideCut = [];   // odd fingers belong to the top/bottom: notch the sides above/below the cap's inner face
+        var capCut = [];    // even fingers belong to the sides: notch the caps outside the side's inner face
+        for (var k = 0; k < nDf; k += 1)
+        {
+            const xa = k == 0 ? DX0 - 0.5 : DX0 + k * LDf - clr / 4;
+            const xb = k == nDf - 1 ? DX1 + 0.5 : DX0 + (k + 1) * LDf + clr / 4;
+            if (k % 2 == 1)
+            {
+                sideCut = append(sideCut, [[xa, ZC + difH(xa)], [xb, ZC + difH(xb)], [xb, ZC + difH(xb) + 10], [xa, ZC + difH(xa) + 10]]);
+                sideCut = append(sideCut, [[xa, ZC - difH(xa) - 10], [xb, ZC - difH(xb) - 10], [xb, ZC - difH(xb)], [xa, ZC - difH(xa)]]);
+            }
+            else
+            {
+                capCut = append(capCut, [[xa, difW(xa)], [xb, difW(xb)], [xb, difW(xb) + 10], [xa, difW(xa) + 10]]);
+                capCut = append(capCut, [[xa, -difW(xa) - 10], [xb, -difW(xb) - 10], [xb, -difW(xb)], [xa, -difW(xa)]]);
+            }
+        }
+        polysExtrude(context, id + "difFs", xzPlane(200), sideCut, 400);
+        polysExtrude(context, id + "difFc", xyPlane(ZC - 200), capCut, 400);
+        cut(context, id + "difFsc", qUnion(difSides), bodies(id + "difFs"), false);
+        cut(context, id + "difFcc", qUnion(difCaps), bodies(id + "difFc"), false);
+        // dovetail split: part 1 (upstream) keeps three tails that fit into sockets in part 2 (clr/2 play all round)
+        const e3 = clr / 2;
+        var splitB = [];    // remove from part 1: everything downstream of the joint except the tails
+        var splitA = [];    // remove from part 2: everything upstream of the joint plus the (grown) tails
+        for (var m = 0; m < 2; m += 1)
+        {
+            const xs = m == 0 ? XSs : XSc;
+            const v0 = m == 0 ? ZC : 0;
+            var pb = [[1100, v0 - 150], [xs, v0 - 150]];
+            var pa = [[200, v0 - 150], [xs, v0 - 150]];
+            for (var tl in [-55, 0, 55])
+            {
+                const v = v0 + tl;
+                pb = concatenateArrays([pb, [[xs, v - 6], [xs + 10, v - 9], [xs + 10, v + 9], [xs, v + 6]]]);
+                pa = concatenateArrays([pa, [[xs, v - 6 - e3], [xs + 10 + e3, v - 9 - e3], [xs + 10 + e3, v + 9 + e3], [xs, v + 6 + e3]]]);
+            }
+            pb = concatenateArrays([pb, [[xs, v0 + 150], [1100, v0 + 150]]]);
+            pa = concatenateArrays([pa, [[xs, v0 + 150], [200, v0 + 150]]]);
+            splitB = append(splitB, pb);
+            splitA = append(splitA, pa);
+        }
+        polysExtrude(context, id + "difSB0", xzPlane(200), [splitB[0]], 400);
+        polysExtrude(context, id + "difSA0", xzPlane(200), [splitA[0]], 400);
+        polysExtrude(context, id + "difSB1", xyPlane(ZC - 200), [splitB[1]], 400);
+        polysExtrude(context, id + "difSA1", xyPlane(ZC - 200), [splitA[1]], 400);
+        cut(context, id + "difSc0", qUnion([bodies(id + "dif0" + "l"), bodies(id + "dif0" + "r")]), bodies(id + "difSB0"), false);
+        cut(context, id + "difSc1", qUnion([bodies(id + "dif1" + "l"), bodies(id + "dif1" + "r")]), bodies(id + "difSA0"), false);
+        cut(context, id + "difSc2", qUnion([bodies(id + "dif0" + "t"), bodies(id + "dif0" + "b")]), bodies(id + "difSB1"), false);
+        cut(context, id + "difSc3", qUnion([bodies(id + "dif1" + "t"), bodies(id + "dif1" + "b")]), bodies(id + "difSA1"), false);
+        for (var pc = 0; pc < 2; pc += 1)
+        {
+            for (var j = 0; j < 4; j += 1)
+            {
+                const xr = j < 2 ? (pc == 0 ? "x 336-711" : "x 701-986") : (pc == 0 ? "x 336-636" : "x 626-986");
+                L = append(L, lc(context, bodies(id + ("dif" ~ pc) + wallNames[j]), "PLY", "A4 Diffuser panel " ~ wallLabels[j] ~ " part " ~ (pc + 1) ~ " of 2 (" ~ xr ~ ", dovetailed" ~ (pc == 0 && j == 1 ? ", 2 cradle-tab slots)" : ")"), WOOD));
+            }
         }
         // inlet flange: sleeve 2 butts against it and is glued to it; the diffuser panels pass through it
         shellBox(context, id + "dfl", [336, -90.3, ZC - 69.3], [339, 90.3, ZC + 69.3], [335, -87.2, ZC - 66.3], [340, 87.2, ZC + 66.3]);
         L = append(L, lch(context, bodies(id + "dfl"), "PLY", "A4 Diffuser inlet flange (sleeve 2 glued to it)", WOOD, [[[336, -87.2, ZC - 66.3], [336, 87.2, ZC + 66.3]]]));
-        shellBox(context, id + "mfr", [986, -123, ZC - 123], [989, 123, ZC + 123], [985, -120, ZC - 120], [990, 120, ZC + 120]);
-        L = append(L, lch(context, bodies(id + "mfr"), "PLY", "A4 Safety mesh frame", WOOD, [[[986, -120, ZC - 120], [986, 120, ZC + 120]]]));
+        // four printed L-shaped corner blocks behind the flange, glued to its face and to both panels at each corner
+        // (their inner faces follow the panels' slope exactly), so the flange is not held by its thin glue edge alone
+        var dcbQ = [];
+        const crn = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+        for (var i = 0; i < 4; i += 1)
+        {
+            const ya = crn[i][0] > 0 ? 72 : -99;
+            const za = crn[i][1] > 0 ? ZC + 50 : ZC - 78;
+            blk(context, id + ("dcb" ~ i), [339, ya, za], [359, ya + 27, za + 28]);
+            dcbQ = append(dcbQ, bodies(id + ("dcb" ~ i)));
+        }
+        loftWall(context, id + "dcbE", [338, 360], [[-difW(338) - T, difW(338) + T, ZC - difH(338) - T, ZC + difH(338) + T],
+                    [-difW(360) - T, difW(360) + T, ZC - difH(360) - T, ZC + difH(360) + T]]);
+        cut(context, id + "dcbC", qUnion(dcbQ), bodies(id + "dcbE"), false);
+        tagQ(context, qUnion(dcbQ), "3DP | A4 Diffuser flange corner block (glued to the flange and both panels)", PRINT);
+
+        // ---------- A5 fan plate, fan box (finger-jointed plywood): one 2 x 2 layer of fans (x 989.8-1027.8) ----------
+        // The fan plate (246 x 246, x 986..989) closes the upstream end of the fan box: four 116 mm holes and
+        // 4 x M4 holes per fan at 105 mm spacing. Each fan is bolted through it with M4 x 45, clamping the safety mesh
+        // between plate and fans, so the fans' thrust (upstream) goes into the plate, not into glue.
+        // The plate butts the diffuser outlet on one face and the fan box on the other; a finger-jointed collar
+        // (x 966..1009) wraps all three, and the plate's eight edge tabs lock into slots in the collar.
+        const fp = [[-60, ZC - 60], [60, ZC - 60], [-60, ZC + 60], [60, ZC + 60]];
+        blk(context, id + "fpl" + "p", [986, -123, ZC - 123], [989, 123, ZC + 123]);
+        var tabs = [];
+        var tabSl = [];
+        for (var u in [-55, 55])
+        {
+            tabs = append(tabs, [[986, u - 15, ZC + 123], [989, u + 15, ZC + 126]]);
+            tabs = append(tabs, [[986, u - 15, ZC - 126], [989, u + 15, ZC - 123]]);
+            tabs = append(tabs, [[986, 123, ZC + u - 15], [989, 126, ZC + u + 15]]);
+            tabs = append(tabs, [[986, -126, ZC + u - 15], [989, -123, ZC + u + 15]]);
+            tabSl = append(tabSl, [[986 - e3, u - 15 - e3, ZC + 122.5], [989 + e3, u + 15 + e3, ZC + 126.5]]);
+            tabSl = append(tabSl, [[986 - e3, u - 15 - e3, ZC - 126.5], [989 + e3, u + 15 + e3, ZC - 122.5]]);
+            tabSl = append(tabSl, [[986 - e3, 122.5, ZC + u - 15 - e3], [989 + e3, 126.5, ZC + u + 15 + e3]]);
+            tabSl = append(tabSl, [[986 - e3, -126.5, ZC + u - 15 - e3], [989 + e3, -122.5, ZC + u + 15 + e3]]);
+        }
+        for (var i = 0; i < size(tabs); i += 1)
+        {
+            blk(context, id + "fpl" + ("t" ~ i), tabs[i][0], tabs[i][1]);
+        }
+        fuse(context, id + "fpl" + "u", bodies(id + "fpl"));
+        var fplH = [];
+        for (var i = 0; i < 4; i += 1)
+        {
+            fplH = append(fplH, [[985, fp[i][0], fp[i][1]], [990, fp[i][0], fp[i][1]], 116]);
+            for (var cy in [-52.5, 52.5])
+            {
+                for (var cz in [-52.5, 52.5])
+                {
+                    fplH = append(fplH, [[985, fp[i][0] + cy, fp[i][1] + cz], [990, fp[i][0] + cy, fp[i][1] + cz], 4.3]);
+                }
+            }
+        }
+        drill(context, id + "fplH", bodies(id + "fpl"), fplH);
+        L = append(L, lc(context, bodies(id + "fpl"), "PLY", "A5 Fan plate (4 fan holes, 16 M4 holes, 8 tabs into the collar)", WOOD));
+        // safety mesh clamped between the fan plate and the fans
         var mesh = [];
         for (var j = 0; j < 30; j += 1)
         {
             const v = -116 + 8 * j;
-            blk(context, id + ("mh" ~ j), [989.1, -119.5, ZC + v - 0.4], [989.9, 119.5, ZC + v + 0.4]);
-            blk(context, id + ("mv" ~ j), [989.1, v - 0.4, ZC - 119.5], [989.9, v + 0.4, ZC + 119.5]);
+            blk(context, id + ("mh" ~ j), [989, -119.5, ZC + v - 0.4], [989.8, 119.5, ZC + v + 0.4]);
+            blk(context, id + ("mv" ~ j), [989, v - 0.4, ZC - 119.5], [989.8, v + 0.4, ZC + 119.5]);
             mesh = append(mesh, bodies(id + ("mh" ~ j)));
             mesh = append(mesh, bodies(id + ("mv" ~ j)));
         }
         fuse(context, id + "meshf", qUnion(mesh));
-        tagQ(context, qUnion(mesh), "BUY | A4 Safety mesh (7 mm opening)", STEEL);
-
-        // ---------- A5 fan box (finger-jointed plywood): one 2 x 2 layer of fans (x 998-1036) ----------
-        boxPanels(context, id + "fm", 989, 1048, 240, 240, ZC);
+        tagQ(context, qUnion(mesh), "BUY | A4 Safety mesh (7 mm opening), clamped between fan plate and fans", STEEL);
+        boxPanels(context, id + "fm", 989, 1048, 240, 240, ZC, clr);
         for (var j = 0; j < 4; j += 1)
         {
-            L = append(L, lc(context, bodies(id + "fm" + wallNames[j]), "PLY", "A5 Fan box panel " ~ wallLabels[j], WOOD));
+            L = append(L, lc(context, bodies(id + "fm" + wallNames[j]), "PLY", "A5 Fan box panel " ~ wallLabels[j] ~ (j == 1 ? " (4 cradle-tab slots)" : ""), WOOD));
         }
-        const fp = [[-60, ZC - 60], [60, ZC - 60], [-60, ZC + 60], [60, ZC + 60]];
+        // diffuser-to-fan-box collar: sized to the fan box (246 x 246 outside); the diffuser's outside is 2 mm smaller
+        // at the collar's upstream end (x 966), so that side has a glue gap tapering from about 2 mm to 0: fill it
+        boxPanels(context, id + "dfc", 966, 1009, 246, 246, ZC, clr);
+        var tsQ = [];
+        for (var i = 0; i < size(tabSl); i += 1)
+        {
+            blk(context, id + ("dfcS" ~ i), tabSl[i][0], tabSl[i][1]);
+            tsQ = append(tsQ, bodies(id + ("dfcS" ~ i)));
+        }
+        cut(context, id + "dfcSc", bodies(id + "dfc"), qUnion(tsQ), false);
+        for (var j = 0; j < 4; j += 1)
+        {
+            L = append(L, lc(context, bodies(id + "dfc" + wallNames[j]), "PLY", "A5 Diffuser-to-fan-box collar strip " ~ wallLabels[j] ~ " (2 slots for fan-plate tabs)", WOOD));
+        }
         for (var i = 0; i < 4; i += 1)
         {
-            fan(context, id + ("fan" ~ i), 998, fp[i][0], fp[i][1], "#" ~ (i + 1), BLACK, DARK);
+            fan(context, id + ("fan" ~ i), 989.8, fp[i][0], fp[i][1], "#" ~ (i + 1), BLACK, DARK);
         }
+        var fbolts = [];
+        for (var i = 0; i < 4; i += 1)
+        {
+            var k = 0;
+            for (var cy in [-52.5, 52.5])
+            {
+                for (var cz in [-52.5, 52.5])
+                {
+                    const bid = id + ("fbt" ~ i ~ "k" ~ k);
+                    const yy = fp[i][0] + cy;
+                    const zz = fp[i][1] + cz;
+                    bolt(context, bid, [1027.8, yy, zz], [982.8, yy, zz], 4, 7, 2.8);
+                    pipe(context, id + ("fbn" ~ i ~ "k" ~ k), [982.8, yy, zz], [986, yy, zz], 7, 4);
+                    fbolts = append(fbolts, bodies(bid));
+                    fbolts = append(fbolts, bodies(id + ("fbn" ~ i ~ "k" ~ k)));
+                    k += 1;
+                }
+            }
+        }
+        tagQ(context, qUnion(fbolts), "BUY | A5 Fan bolts M4 x 45 + nuts (4 per fan, through fan, mesh and fan plate)", SCREW);
 
         // ---------- H2 cradles: base plate + upright web, each two 3 mm plywood layers; M6 levelling feet ----------
-        // [base corner a, base corner b, [web x0 ...], top z of webs, label, web half-width]
+        // [base corner a, base corner b, [web x0 ...], top z of webs (undefined: follows the diffuser floor), label, web half-width, dowels]
+        // Each web layer has two tabs that go through slots in base layer 2 (glued in), not just an edge glued on,
+        // and two tabs on top that go through slots in the duct floor above (glued in, flush with the inside).
         const cradles = [
-                [[-600, -180], [-562, 180], [-588], ZC - 157.5, "H2 Module 1 cradle (settling chamber, inlet end)", 180],
-                [[-486, -180], [-450, 180], [-468], ZC - 157.5, "H2 Module 1 cradle (settling chamber, outlet end)", 180],
-                [[594, -100], [630, 100], [612], -28, "H2 Module 3 cradle under the diffuser (fill the 0.3-0.8 mm slope with glue)", 95],
-                [[992, -126], [1045, 126], [995, 1036], ZC - 123, "H2 Module 3 cradle under the fan box", 126]
+                [[-600, -180], [-562, 180], [-588], ZC - 157.5, "H2 Module 1 cradle (settling chamber, inlet end)", 180, [[-594, -174], [-568, 174]]],
+                [[-486, -180], [-450, 180], [-468], ZC - 157.5, "H2 Module 1 cradle (settling chamber, outlet end)", 180, [[-480, -174], [-456, 174]]],
+                [[594, -100], [630, 100], [612], undefined, "H2 Module 3 cradle under the diffuser (web top cut to the floor slope)", 95, [[600, -94], [624, 94]]],
+                [[1004, -126], [1048, 126], [1010, 1036], ZC - 123, "H2 Module 3 cradle under the fan box", 126, [[1007, -120], [1045, 120]]]
             ];
         for (var i = 0; i < size(cradles); i += 1)
         {
             const cr = cradles[i];
             const cid = id + ("cr" ~ i);
+            const hw = cr[5];
+            // top of the web = outer face of the duct floor it carries; the web's two top tabs go through slots in that floor
+            const floorQ = i < 2 ? bodies(id + "set" + "b") : (i == 2 ? bodies(id + "dif0" + "b") : bodies(id + "fm" + "b"));
+            var floorSlots = [];
             lam(context, cid + "base", [cr[0][0], cr[0][1], DESK + 15], [cr[1][0], cr[1][1], DESK + 21], 2);
+            var webQ = [];
+            var slots = [];
+            var webDw = [];
             for (var m = 0; m < size(cr[2]); m += 1)
             {
-                lam(context, cid + ("web" ~ m), [cr[2][m], -cr[5], DESK + 21], [cr[2][m] + 6, cr[5], cr[3]], 0);
+                const wx = cr[2][m];
+                for (var ly = 0; ly < 2; ly += 1)
+                {
+                    const wid = cid + ("w" ~ m ~ "l" ~ ly);
+                    const xa = wx + 3 * ly;
+                    if (cr[3] == undefined)
+                    {
+                        sideExtrude(context, wid + "w", [[xa, DESK + 21], [xa + 3, DESK + 21], [xa + 3, ZC - difH(xa + 3) - T], [xa, ZC - difH(xa) - T]], -hw, hw);
+                    }
+                    else
+                    {
+                        blk(context, wid + "w", [xa, -hw, DESK + 21], [xa + 3, hw, cr[3]]);
+                    }
+                    for (var sd in [-1, 1])
+                    {
+                        const yt = sd * hw * 0.55;
+                        blk(context, wid + (sd > 0 ? "tp" : "tn"), [xa, yt - 10, DESK + 18], [xa + 3, yt + 10, DESK + 21]);
+                        // top tab: up through the duct floor, its top flush with the floor's inner surface
+                        sideExtrude(context, wid + (sd > 0 ? "up" : "un"), [[xa, cradleTop(cr[3], xa)], [xa + 3, cradleTop(cr[3], xa + 3)], [xa + 3, cradleTop(cr[3], xa + 3) + T], [xa, cradleTop(cr[3], xa) + T]],
+                                yt - 10, yt + 10);
+                    }
+                    fuse(context, wid + "u", bodies(wid));
+                    webQ = append(webQ, bodies(wid));
+                }
+                for (var sd in [-1, 1])
+                {
+                    const yt = sd * hw * 0.55;
+                    slots = append(slots, [[wx - clr / 2, yt - 10 - clr / 2, DESK + 18], [wx + 6 + clr / 2, yt + 10 + clr / 2, DESK + 22]]);
+                    const fid = cid + ("fs" ~ m ~ (sd > 0 ? "p" : "n"));
+                    sideExtrude(context, fid, [[wx - clr / 2, cradleTop(cr[3], wx) - 1], [wx + 6 + clr / 2, cradleTop(cr[3], wx + 6) - 1], [wx + 6 + clr / 2, cradleTop(cr[3], wx + 6) + T + 1], [wx - clr / 2, cradleTop(cr[3], wx) + T + 1]],
+                            yt - 10 - clr / 2, yt + 10 + clr / 2);
+                    floorSlots = append(floorSlots, bodies(fid));
+                }
+                const zt = cr[3] == undefined ? ZC - difH(wx) - T : cr[3];
+                const zm = (DESK + 21 + zt) / 2;
+                webDw = append(webDw, [[wx - 1, hw - 15, zm], [wx + 7, hw - 15, zm], DOWEL]);
+                webDw = append(webDw, [[wx - 1, -hw + 15, zm], [wx + 7, -hw + 15, zm], DOWEL]);
             }
-            L = append(L, lc(context, bodies(cid + "base" + "a"), "PLY", cr[4] ~ " base layer 1 of 2 (T-nuts for feet)", WOOD));
-            L = append(L, lc(context, bodies(cid + "base" + "b"), "PLY", cr[4] ~ " base layer 2 of 2", WOOD));
+            var slQ = [];
+            for (var k = 0; k < size(slots); k += 1)
+            {
+                blk(context, cid + ("sl" ~ k), slots[k][0], slots[k][1]);
+                slQ = append(slQ, bodies(cid + ("sl" ~ k)));
+            }
+            cut(context, cid + "slc", bodies(cid + "base" + "b"), qUnion(slQ), false);
+            cut(context, cid + "fsc", floorQ, qUnion(floorSlots), false);
+            drill(context, cid + "dwb", bodies(cid + "base"), [[[cr[6][0][0], cr[6][0][1], DESK + 14], [cr[6][0][0], cr[6][0][1], DESK + 22], DOWEL],
+                        [[cr[6][1][0], cr[6][1][1], DESK + 14], [cr[6][1][0], cr[6][1][1], DESK + 22], DOWEL]]);
+            drill(context, cid + "dww", qUnion(webQ), webDw);
+            L = append(L, lc(context, bodies(cid + "base" + "a"), "PLY", cr[4] ~ " base layer 1 of 2 (hex nut pockets for feet)", WOOD));
+            L = append(L, lc(context, bodies(cid + "base" + "b"), "PLY", cr[4] ~ " base layer 2 of 2 (slots for web tabs)", WOOD));
             for (var m = 0; m < size(cr[2]); m += 1)
             {
-                L = append(L, lc(context, bodies(cid + ("web" ~ m) + "a"), "PLY", cr[4] ~ " web " ~ (m + 1) ~ " layer 1 of 2", WOOD));
-                L = append(L, lc(context, bodies(cid + ("web" ~ m) + "b"), "PLY", cr[4] ~ " web " ~ (m + 1) ~ " layer 2 of 2", WOOD));
+                for (var ly = 0; ly < 2; ly += 1)
+                {
+                    L = append(L, lc(context, bodies(cid + ("w" ~ m ~ "l" ~ ly)), "PLY", cr[4] ~ " web " ~ (m + 1) ~ " layer " ~ (ly + 1) ~ " of 2 (2 tabs into the base, 2 into the duct floor)", WOOD));
+                }
             }
         }
         var feet1 = [];
         var feet3 = [];
-        // feet sit beside the webs (not under them) so each T-nut barrel clears the web above
+        // feet sit beside the webs (not under them) so each stud clears the web as it comes up through the base
         const feet1Pos = [[-573, -165], [-573, 165], [-477, -165], [-477, 165]];
-        const feet3Pos = [[603, -85], [603, 85], [1018, -110], [1018, 110]];
+        const feet3Pos = [[603, -85], [603, 85], [1023, -110], [1023, 110]];
         const feet1Cr = [0, 0, 1, 1];
         const feet3Cr = [2, 2, 3, 3];
         for (var i = 0; i < 4; i += 1)
@@ -1247,18 +1987,26 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             feet1 = append(feet1, bodies(id + ("f1t" ~ i)));
             levelFoot(context, id + ("f3t" ~ i), feet3Pos[i][0], feet3Pos[i][1], DESK + 21);
             feet3 = append(feet3, bodies(id + ("f3t" ~ i)));
-            tnQ = append(tnQ, tNut(context, id + ("tn1" ~ i), feet1Pos[i][0], feet1Pos[i][1], DESK + 15, bodies(id + ("cr" ~ feet1Cr[i]) + "base")));
-            tnQ = append(tnQ, tNut(context, id + ("tn3" ~ i), feet3Pos[i][0], feet3Pos[i][1], DESK + 15, bodies(id + ("cr" ~ feet3Cr[i]) + "base")));
+            tnQ = append(tnQ, hexNutMount(context, id + ("tn1" ~ i), feet1Pos[i][0], feet1Pos[i][1], DESK + 15, bodies(id + ("cr" ~ feet1Cr[i]) + "base"), clr));
+            tnQ = append(tnQ, hexNutMount(context, id + ("tn3" ~ i), feet3Pos[i][0], feet3Pos[i][1], DESK + 15, bodies(id + ("cr" ~ feet3Cr[i]) + "base"), clr));
         }
         tagQ(context, qUnion(feet1), "BUY | H2 Module 1 levelling feet M6 x4", DARK);
         // Contraction prop: both module 1 cradles are under the settling chamber, so without this the contraction and
-        // sleeve 1 hang off the chamber joint. Pad (two layers, T-nut in layer 1) with two cheeks glued to the sides of
+        // sleeve 1 hang off the chamber joint. Pad (two layers, hex nut pocket in layer 1) with two cheeks glued to the sides of
         // the bottom spine; its M6 foot is screwed down to just touch the desk after module 1 is levelled on its 4 feet.
-        // The cheeks are glued to the spine AND bolted through it (M3), so the prop does not rely on glue alone.
-        // The foot sits 12 mm off the spine so the T-nut barrel clears the spine edge.
+        // The cheeks are glued to the spine AND bolted through it (M3), and each has a tab through a slot in pad layer 2.
+        // The foot sits 12 mm off the spine so its stud clears the spine edge.
         lam(context, id + "prop" + "pad", [-60, -24, ZC - 186.5], [-30, 24, ZC - 180.5], 2);
-        blk(context, id + "prop" + "cl", [-60, 3, ZC - 180.5], [-30, 6, ZC - 160.5]);
-        blk(context, id + "prop" + "cr", [-60, -6, ZC - 180.5], [-30, -3, ZC - 160.5]);
+        blk(context, id + "prop" + "cl" + "b", [-60, 3, ZC - 180.5], [-30, 6, ZC - 160.5]);
+        blk(context, id + "prop" + "cl" + "t", [-52, 3, ZC - 183.5], [-38, 6, ZC - 180.5]);
+        fuse(context, id + "prop" + "cl" + "u", bodies(id + "prop" + "cl"));
+        blk(context, id + "prop" + "cr" + "b", [-60, -6, ZC - 180.5], [-30, -3, ZC - 160.5]);
+        blk(context, id + "prop" + "cr" + "t", [-52, -6, ZC - 183.5], [-38, -3, ZC - 180.5]);
+        fuse(context, id + "prop" + "cr" + "u", bodies(id + "prop" + "cr"));
+        blk(context, id + "propSl0", [-52 - clr / 2, 3 - clr / 2, ZC - 184], [-38 + clr / 2, 6 + clr / 2, ZC - 180]);
+        blk(context, id + "propSl1", [-52 - clr / 2, -6 - clr / 2, ZC - 184], [-38 + clr / 2, -3 + clr / 2, ZC - 180]);
+        cut(context, id + "propSlc", bodies(id + "prop" + "pad" + "b"), qUnion([bodies(id + "propSl0"), bodies(id + "propSl1")]), false);
+        drill(context, id + "propDw", bodies(id + "prop" + "pad"), [[[-56, -20, ZC - 187.5], [-56, -20, ZC - 179.5], DOWEL], [[-34, 20, ZC - 187.5], [-34, 20, ZC - 179.5], DOWEL]]);
         cyl(context, id + "propH", [-45, -7, ZC - 170.5], [-45, 7, ZC - 170.5], 3.2);
         cut(context, id + "propHc", qUnion([bodies(id + "prop" + "cl"), bodies(id + "prop" + "cr"), bodies(id + "spB")]), bodies(id + "propH"), false);
         cyl(context, id + "propS" + "s", [-45, -9, ZC - 170.5], [-45, 8.5, ZC - 170.5], 3);
@@ -1266,14 +2014,14 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         cyl(context, id + "propS" + "n", [-45, -8.4, ZC - 170.5], [-45, -6, ZC - 170.5], 6.2);
         fuse(context, id + "propSu", bodies(id + "propS"));
         tag(context, id + "propS", "BUY | H2 Prop bolt M3 x 20 + nut (through both cheeks and the bottom spine)", STEEL);
-        L = append(L, lc(context, bodies(id + "prop" + "pad" + "a"), "PLY", "H2 Module 1 contraction prop pad layer 1 of 2 (T-nut for foot)", WOOD));
-        L = append(L, lc(context, bodies(id + "prop" + "pad" + "b"), "PLY", "H2 Module 1 contraction prop pad layer 2 of 2", WOOD));
-        L = append(L, lc(context, bodies(id + "prop" + "cl"), "PLY", "H2 Module 1 contraction prop cheek left (glued to bottom spine)", WOOD));
-        L = append(L, lc(context, bodies(id + "prop" + "cr"), "PLY", "H2 Module 1 contraction prop cheek right (glued to bottom spine)", WOOD));
+        L = append(L, lc(context, bodies(id + "prop" + "pad" + "a"), "PLY", "H2 Module 1 contraction prop pad layer 1 of 2 (hex nut pocket for foot)", WOOD));
+        L = append(L, lc(context, bodies(id + "prop" + "pad" + "b"), "PLY", "H2 Module 1 contraction prop pad layer 2 of 2 (cheek slots)", WOOD));
+        L = append(L, lc(context, bodies(id + "prop" + "cl"), "PLY", "H2 Module 1 contraction prop cheek left (tab into pad; glued and bolted to bottom spine)", WOOD));
+        L = append(L, lc(context, bodies(id + "prop" + "cr"), "PLY", "H2 Module 1 contraction prop cheek right (tab into pad; glued and bolted to bottom spine)", WOOD));
         levelFoot(context, id + "f1p", -45, 12, ZC - 180.5);
         tag(context, id + "f1p", "BUY | H2 Module 1 prop foot M6 (set after levelling)", DARK);
-        tnQ = append(tnQ, tNut(context, id + "tnP", -45, 12, ZC - 186.5, bodies(id + "prop" + "pad")));
-        tagQ(context, qUnion(tnQ), "BUY | H2 M6 T-nuts for the levelling feet (pressed in from below)", STEEL);
+        tnQ = append(tnQ, hexNutMount(context, id + "tnP", -45, 12, ZC - 186.5, bodies(id + "prop" + "pad"), clr));
+        tagQ(context, qUnion(tnQ), "BUY | H2 M6 hex nuts for the levelling feet (one glued in each hex pocket, one locking the foot below it)", STEEL);
         tagQ(context, qUnion(feet3), "BUY | H2 Module 3 levelling feet M6 x4", DARK);
 
         const desks = [[-715, 185], [185, 1085]];
@@ -1403,10 +2151,10 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
                 qrS = append(qrS, qr[k] + SH);
             }
             const pats = [
-                    [unroll(px, pr, pq), "A2 Contraction sheet top (flat pattern)"],
-                    [unroll(px, pr, pq), "A2 Contraction sheet bottom (flat pattern)"],
-                    [unroll(px, pq, prS), "A2 Contraction sheet left (flat pattern)"],
-                    [unroll(px, pq, prS), "A2 Contraction sheet right (flat pattern)"],
+                    [unroll(px, pr, pq), "A2 Contraction sheet top (flat pattern; score lines = rib glue bands and spine)"],
+                    [unroll(px, pr, pq), "A2 Contraction sheet bottom (flat pattern; score lines = rib glue bands and spine)"],
+                    [unroll(px, pq, prS), "A2 Contraction sheet left (flat pattern; score lines = rib glue bands and spine)"],
+                    [unroll(px, pq, prS), "A2 Contraction sheet right (flat pattern; score lines = rib glue bands and spine)"],
                     [unroll(qx, qr, qq), "A1 Bell sheet top (flat pattern)"],
                     [unroll(qx, qr, qq), "A1 Bell sheet bottom (flat pattern)"],
                     [unroll(qx, qq, qrS), "A1 Bell sheet left (flat pattern)"],
@@ -1415,6 +2163,26 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             for (var i = 0; i < size(pats); i += 1)
             {
                 flatPoly(context, fid + ("p" ~ i), pats[i][0], SH);
+                if (i < 4)
+                {
+                    // contraction sheets: score where each rib's glue groove sits (two lines across per rib)
+                    // and the spine's centreline, so the glue and sanding bands are marked on the sheet
+                    const tb = i < 2;
+                    var segs = [];
+                    for (var k = 0; k < size(ribS); k += 1)
+                    {
+                        const xa = min(max(-378 + ribS[k] - 3, -378), -6);
+                        const band = k == size(ribS) - 1 ? [xa, xa + 3] : [xa + 3, xa + 6];
+                        for (var xb in band)
+                        {
+                            const u = sheetLen(xb, tb);
+                            const hw = tb ? contrR(xb, false) : contrR(xb, true) + SH;
+                            segs = append(segs, [[u, -hw - 5], [u, hw + 5]]);
+                        }
+                    }
+                    segs = append(segs, [[-5, 0], [sheetLen(0, tb) + 5, 0]]);
+                    scoreLines(context, fid + ("m" ~ i), bodies(fid + ("p" ~ i)), segs, SH);
+                }
                 L = append(L, lc(context, bodies(fid + ("p" ~ i)), "PET", pats[i][1], PET));
             }
             var keep = [];
@@ -1425,4 +2193,4 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             opDeleteBodies(context, fid + "del", { "entities" : qSubtraction(qCreatedBy(id, EntityType.BODY), qUnion(keep)) });
             reportFeatureInfo(context, id, layFlat(context, fid + "lay", L, definition.bedX / millimeter, definition.bedY / millimeter));
         }
-    }, { "view" : TunnelView.ASSEMBLED, "bedX" : 600 * millimeter, "bedY" : 400 * millimeter });
+    }, { "view" : TunnelView.ASSEMBLED, "bedX" : 600 * millimeter, "bedY" : 400 * millimeter, "clr" : 0.15 * millimeter });

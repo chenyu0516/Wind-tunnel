@@ -64,7 +64,7 @@ EN = {
     "可調襟翼": "Adjustable flap",
     "{0}:{1} 橢圓前緣": "{0}:{1} elliptic leading edge",
     "天平箱 {0}×{1}×{2}（見圖 M{3}）": "Balance box {0}×{1}×{2} (see figure M{3})",
-    "車輛艙蓋 x {0}–{1}（磁鐵定位，掀開即停風扇）": "Car hatch x {0}–{1} (magnets locate it; lifting it stops the fans)",
+    "車輛艙蓋 x {0}–{1}（吸力壓住，掀開即停風扇）": "Car hatch x {0}–{1} (suction holds it shut; lifting it stops the fans)",
     "{0}:{1} 車模 {2}（示意）": "{0}:{1} car {2} (schematic)",
     "皮托管 Ø{0}": "Pitot Ø{0}",
     "側壁靜壓孔 Ø{0}（−y 側）": "Side-wall taps Ø{0} (−y side)",

@@ -194,7 +194,7 @@ def fig_test_section():
     svg.text(side.X(sum(bb["x"]) / 2), side.V(-26), f"天平箱 {bb['x'][1]-bb['x'][0]}×{bb['y'][1]-bb['y'][0]}×{bb['depth']}（見圖 M4）", "l", "middle", True)
     hx = ts["hatch"]["x"]
     rect_mm(svg, side, hx[0] - 12, hx[1] + 12, ts["height"] + 6.5, ts["height"] + 3.5, "pc", 'style="fill:#dbeafe"')
-    svg.text(side.X(sum(hx) / 2), side.V(ts["height"] + 6.5) - 8, f"車輛艙蓋 x {hx[0]}–{hx[1]}（磁鐵定位，掀開即停風扇）", "n", "middle", True)
+    svg.text(side.X(sum(hx) / 2), side.V(ts["height"] + 6.5) - 8, f"車輛艙蓋 x {hx[0]}–{hx[1]}（吸力壓住，掀開即停風扇）", "n", "middle", True)
     # car
     rect_mm(svg, side, car["x_nose"], car["x_tail"], zt + 3.3 + 30, zt + 3.3, "car", 'rx="12"')
     R = car["tyre_d_planning"] / 2

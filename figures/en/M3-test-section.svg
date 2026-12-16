@@ -86,9 +86,9 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <text x="239.0" y="202.4" class="n halo" text-anchor="start" >Entrance static ring ×4</text>
 <rect x="373.4" y="451.6" width="137.8" height="7.8" class="solid" />
 <rect x="563.2" y="451.6" width="111.8" height="7.8" class="solid" />
-<rect x="727.0" y="451.6" width="192.4" height="7.8" class="solid" />
-<line x1="919.4" y1="455.5" x2="961.0" y2="462.0" class="shell0" style="stroke-width:3"/>
-<text x="963.6" y="468.6" class="n halo" text-anchor="start" >Adjustable flap</text>
+<rect x="727.0" y="451.6" width="152.1" height="7.8" class="solid" />
+<line x1="879.1" y1="455.5" x2="919.4" y2="462.0" class="shell0" style="stroke-width:3"/>
+<text x="922.0" y="468.6" class="n halo" text-anchor="start" >Flap (printed with the plate)</text>
 <text x="369.4" y="443.6" class="n halo" text-anchor="end" >4:1 elliptic leading edge</text>
 <rect x="503.4" y="459.4" width="67.6" height="31.2" class="shell" />
 <rect x="530.7" y="490.6" width="13.0" height="23.4" class="shell" />

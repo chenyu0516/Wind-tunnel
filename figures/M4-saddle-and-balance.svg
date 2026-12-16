@@ -87,7 +87,7 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <text x="732.0" y="894.0" class="n" text-anchor="start" >線材孔（熱熔膠封）→ HX711 ×2 在箱外</text>
 <rect x="164.0" y="1040.0" width="12.0" height="22.0" class="dark" />
 <rect x="684.0" y="1040.0" width="12.0" height="22.0" class="dark" />
-<text x="700.0" y="1092.0" class="n" text-anchor="start" >M6 調整腳 ×4（裝在托盤）</text>
+<text x="700.0" y="1092.0" class="n" text-anchor="start" >M6 調整腳 ×4（裝在托盤下的搖籃）</text>
 <line x1="330.0" y1="710.0" x2="330.0" y2="810.0" class="dark" style="stroke-width:5;stroke:#94a3b8"/>
 <line x1="560.0" y1="710.0" x2="560.0" y2="810.0" class="dark" style="stroke-width:5;stroke:#94a3b8"/>
 <text x="568.0" y="722.0" class="n" text-anchor="start" >支柱 ×4</text>

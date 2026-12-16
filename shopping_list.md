@@ -4,7 +4,7 @@ Goes with [build_plan_mini.md](build_plan_mini.md). Prices marked "checked" are 
 
 ## Why the upper estimate reaches about NT$7,000
 
-Adding the most expensive case of every item gives **NT$7,350**; the cheapest case of every item gives **NT$3,380**. Most of the gap comes from three things:
+Adding the most expensive case of every item gives **NT$7,580**; the cheapest case of every item gives **NT$3,490**. Most of the gap comes from three things:
 
 | Item | Price | Share of the lowest total | Why it cannot be dropped |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Adding the most expensive case of every item gives **NT$7,350**; the cheapest ca
 | Home-made speed sensor (2 × BMP280) + calibration | 200–450 | 6% | The dynamic pressure is only 15–118 Pa; ready-made digital differential-pressure sensors cost NT$1,100–1,600 with shipping, so a home-made barometer pair is used instead |
 | 12 V 12 A power supply | 0–600 | 0–18% | Four QFR fans draw 7.2 A rated, 10.8 A max (datasheet); an old PC supply is free, a new one costs about 300–600 |
 
-**The other 11 small items cost only NT$80–1,200 each, but together add up to about NT$2,080–4,650.** So the upper estimate is not one expensive item: the fans are a third, plus many small things. A real order usually lands in between (about 4,000–5,000), so **staying at 5,000 still means following the low-cost route below.**
+**The other 11 small items cost only NT$80–1,200 each, but together add up to about NT$2,190–4,880.** So the upper estimate is not one expensive item: the fans are a third, plus many small things. A real order usually lands in between (about 4,000–5,000), so **staying at 5,000 still means following the low-cost route below.**
 
 ## Low-cost route (target ≤ NT$5,000)
 
@@ -83,7 +83,7 @@ The decision rule is in the plan, "D2. Speed sensor: two barometers". Normally *
 
 | Item | Spec and quantity | Shopee search | NT$ | Basis | Check before ordering |
 | --- | --- | --- | --- | --- | --- |
-| Clear acrylic sheet | **3 mm cast acrylic**, about 0.4 m² (test section, balance box walls, car hatch, ground-plate flap), laser-cut from the CAD laser view | `壓克力板 3mm 透明 雷射切割` | 300–600 | Estimate | Cast, not extruded, if the shop offers both (cleaner laser edges, less cracking with solvent glue); peel the film only after cutting |
+| Clear acrylic sheet | **3 mm cast acrylic**, about 0.4 m² (test section, balance box walls, car hatch), laser-cut from the CAD laser view | `壓克力板 3mm 透明 雷射切割` | 300–600 | Estimate | Cast, not extruded, if the shop offers both (cleaner laser edges, less cracking with solvent glue); peel the film only after cutting |
 | PET sheet | 1 mm clear rigid PET (bell and contraction walls, 8 pieces cut from the flat patterns), about 4 sheets of A3 | `PET 硬片 1mm` | 600–1,200 (incl. next two rows) | Estimate | Must bend without creasing; the two contraction top/bottom sheets (393 × 412 mm) are bigger than A3, so buy A2 or a roll |
 | Plywood | **3 mm only** (the laser's limit), about 4.5 m², e.g. twenty 60 × 40 cm sheets (the laser view packs everything onto 20 beds of 60 × 40 cm; the diffuser panels are cut in two so they fit): ribs and spines as glued pairs, settling chamber and fan box (finger joints), diffuser, sleeves, cradles, balance plates | `椴木合板 3mm 雷射` | (as above) | Estimate | Laser plywood (basswood/poplar) cuts cleanly; MDF also works but is heavier. Ask the school for offcuts first |
 | Sealing and glue | Hot-glue sticks, foam tape, screws and nuts, acrylic solvent cement (test section), wood glue (laminated plywood pairs) | `泡棉膠條 單面`, `壓克力 接著劑` | (as above) | Estimate | |
@@ -98,10 +98,10 @@ The decision rule is in the plan, "D2. Speed sensor: two barometers". Normally *
 | Stop and balance screws | M4 × 25 pan-head screw + M4 lock nut + M4 heat-set insert (down-stop); 2 × M3 × 16 screw + 2 M3 lock nuts (fore-aft stops); M3 × 20 bolt + nut (contraction prop) | `M4 熱熔螺母`, `M3 螺絲 不鏽鋼` | 200–350 (incl. hatch row and next 3 rows) | Estimate | |
 | Balance and tray fasteners | Load cells: 2 × M4 × 16 + 2 × M4 × 10 (1 kg cell), 4 × M3 × 10 (100 g cell to the two steel brackets); **2 × 2 mm steel angle brackets** (`角碼`, about 30 × 20 mm legs, 16 mm wide; drill to the CAD); 2 × M3 × 8 (frame lug); 6 × M3 × 10 (4 into the printed pillar and fork, 2 + nuts for the steel foot); 4 × M3 × 16 + 4 nuts (base plate to tray); 4 × M3 × 10 + nuts (car carrier); **6 × M3 heat-set inserts** (pillar, fork, lug); 4 × M3 threaded rod 40 mm + 8 M3 nuts (saddle posts) | `M3 熱熔螺母`, `M3 牙條`, `M3 螺絲 組合包`, `角碼 30x20` | (as above) | Estimate | Check the load cells' hole sizes and spacing when they arrive and change `VCELL_HOLES` / `DCELL_HOLES` in the CAD |
 | Fan bolts | 16 × M4 × 45 pan-head screw + 16 M4 nuts (4 per fan, through fan, safety mesh and fan plate) | `M4x45 螺絲` | (as above) | Estimate | The fans' mounting holes take M4; 45 mm = 38 fan + 0.8 mesh + 3 plate + nut |
-| Small parts | 8 × M3 × 8 (4 countersunk down through the ground plate, 4 pan-head up through the floor), 4 × M3 × 21 female-female standoffs, 2 × M2 × 10 countersunk + nuts (flap), 2 × M2 screws (hatch switch), 3 mm dowels or toothpicks (aligning glued layers) | `M3 銅柱 母母 21mm`, `M2 沉頭螺絲` | (as above) | Estimate | |
+| Small parts | 8 × M3 × 8 (4 countersunk down through the ground plate, 4 pan-head up through the floor), 4 × M3 × 21 female-female standoffs, 2 × M2 screws (hatch switch), 3 mm dowels or toothpicks (aligning glued layers) | `M3 銅柱 母母 21mm` | (as above) | Estimate | |
 | 1:43 car | **Closed body**, ordinary saloon or hatchback, ×1 | `1:43 合金 模型車` | 80–450 | Checked (SHEIN Taiwan NT$77–445) | Wheels must turn freely, length about 100–110 mm; measure it after buying and update the spec |
 | V-saddles | 4, 3D-printed (PETG) | — | 0 | School printer | |
-| Portability parts | 13 × identical M6 levelling feet (with rubber pads, M6 stud about 20 mm; set `FOOT_H` in the CAD to the foot bought) + 26 × M6 hex nuts (13 glued into hex pockets, 13 as lock nuts), 2 × M4 thumb screws with nuts or inserts (transport lock), 2 × Ø4 mm tube quick-connects | `M6 調整腳 橡膠`, `M6 六角螺帽`, `手轉螺絲 M4`, `4mm 快速接頭` | 180–350 | Estimate | The feet's stud must be M6 × 1.0 (standard thread), about 20 mm long |
+| Portability parts | 21 × identical M6 levelling feet (4 under each of the 5 cradles + 1 under the contraction prop; with rubber pads, M6 stud about 20 mm; set `FOOT_H` in the CAD to the foot bought) + 42 × M6 hex nuts (21 glued into hex pockets, 21 as lock nuts), 2 × M4 thumb screws with nuts or inserts (transport lock), 2 × Ø4 mm tube quick-connects | `M6 調整腳 橡膠`, `M6 六角螺帽`, `手轉螺絲 M4`, `4mm 快速接頭` | 290–580 | Estimate | The feet's stud must be M6 × 1.0 (standard thread), about 20 mm long |
 
 ### E. Borrow (not budgeted)
 
@@ -109,7 +109,7 @@ The decision rule is in the plan, "D2. Speed sensor: two barometers". Normally *
 | --- | --- |
 | 0.01 g pocket scale | Weigh coins as calibration weights |
 | Laser cutter (3 mm max) | Every LC3 part; switch the CAD feature to the "Laser sheets" view and export each bed as DXF |
-| 3D printer | Ground plate (one print with its leading edge and flap brackets; set `PRINT_BED` in the CAD to the printer), 4 wheel inserts per car, 4 saddles, balance spacer, stop pillar and fork, frame lug, 4 diffuser inlet-frame corner blocks, honeycomb (optional) |
+| 3D printer | Ground plate (one print with its leading edge and flap, support under the flap only; set `PRINT_BED` in the CAD to the printer), 4 wheel inserts per car, 4 saddles, balance spacer, stop pillar and fork, frame lug, 4 diffuser inlet-frame corner blocks, honeycomb (optional) |
 | Soldering iron, multimeter | Wiring and checks |
 | Fine wool or sewing thread | Tufts for visualization |
 
@@ -120,8 +120,8 @@ The decision rule is in the plan, "D2. Speed sensor: two barometers". Normally *
 | A. Fans and power (incl. wiring) | 2,500 | 5,300 |
 | B. Sensors | 830 | 1,500 |
 | C. Tunnel body | 1,000 | 2,000 |
-| D. Balance, car and portability | 430 | 1,100 |
-| **Total** | **4,760** | **9,900** |
+| D. Balance, car and portability | 540 | 1,330 |
+| **Total** | **4,870** | **10,130** |
 
 These numbers match `budget_ntd` in [spec/mini.json](spec/mini.json); `python3 tools/mini_calc.py` adds them up automatically.
 

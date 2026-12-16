@@ -93,7 +93,7 @@ Build it from four 1 mm PET sheets bent over 7 plywood ribs, held in place by fo
 - **Contraction prop:** both module 1 cradles are under the settling chamber, so without support the contraction and sleeve 1 (about 400 mm) would hang off that joint. The prop is held on mechanically, not by glue alone:
   - **Pad:** two 3 mm plywood layers, 48 × 30 mm, under the bottom spine at x −60 to −30.
   - **Cheeks:** two 30 × 20 mm plywood pieces, each with a tab that goes through a slot in pad layer 2, glued to the pad and to both sides of the bottom spine, and clamped through the spine by one M3 × 20 bolt and nut. The 3.2 mm holes in the cheeks and the spine are laser-cut.
-  - **Foot:** a bought M6 levelling foot, the same as the other twelve, screwed into an M6 nut glued in a hex pocket in the pad (H2). It sits 12 mm to the side of the spine so the stud clears it. A printed foot is not worth it: the bought one is adjustable and has a rubber pad.
+  - **Foot:** a bought M6 levelling foot, the same as the other twenty, screwed into an M6 nut glued in a hex pocket in the pad (H2). It sits 12 mm to the side of the spine so the stud clears it. A printed foot is not worth it: the bought one is adjustable and has a rubber pad.
 - **Why spines:** the ribs drop into slots that are already evenly spaced and square, so nothing has to be aligned by hand.
 - **Assembly:** lay the bottom spine's straight edge on a flat board as the datum and push the ribs into its slots. Fit the side spines, then the top spine. Then fit the sheets in the order bottom, sides, top:
   - **How a sheet is held:** it is bonded to every rib in that rib's glue groove, over a 3 mm band all round, and to its spine along the spine's whole inner edge. A sheet bent to the contraction curve springs back toward flat, so in the inlet half it pulls inward, away from the ribs, and suction adds to that. A bead along a bare rib edge is only a line of glue in peel, which is why the ribs have grooves.
@@ -155,8 +155,8 @@ The step from the contraction exit into the test section must be **≤ 0.3 mm an
 
 The car stands on a flat ground plate, with each wheel resting in a saddle on a post that passes through the plate to the balance.
 
-- **Ground plate: one 3D print.** Plate, 4:1 elliptic leading edge and the two flap brackets are printed as one part in PETG, top face down on the bed, so the top comes out flat and smooth. It must be flat to within 0.15 mm under the car; check it on glass and reprint if it warps. It is 166 mm wide (full width) and as long as the printer allows: `PRINT_BED` at the top of the FeatureScript (220 mm until the printer is known) gives a 210 mm plate from x = 84 to 294, with the leading edge 42 mm ahead of the car's nose. It stands on four M3 × 21 female-female standoffs (x = 100 and 280, y = ±70), screwed down through the plate (countersunk, flush) and up through the floor.
-- **Trailing-edge flap:** laser-cut acrylic, screwed to the plate's two printed brackets with countersunk M2 screws through slots, so its angle can be set and then locked.
+- **Ground plate: one 3D print.** Plate, 4:1 elliptic leading edge and trailing-edge flap are printed as one part in PETG, top face down on the bed, so the top comes out flat and smooth. It must be flat to within 0.15 mm under the car; check it on glass and reprint if it warps. It is 166 mm wide (full width) and as long as the printer allows: `PRINT_BED` at the top of the FeatureScript (220 mm until the printer is known) gives a 210 mm plate from x = 84 to the flap tip at 294, with the leading edge 42 mm ahead of the car's nose. It stands on four M3 × 21 female-female standoffs (x = 100 and 264.5, y = ±70), screwed down through the plate (countersunk, flush) and up through the floor.
+- **Trailing-edge flap:** the last 15.5 mm of the print (`FLAP_L`) bends down: the top drops 3 mm, about 11°, and the tip is 1.5 mm thick. Printing it with the plate removes the two brackets, two M2 screws and the separate acrylic flap. The strip rises off the bed, so it is the only part of the print that needs support. The angle is fixed: if tufts on the plate show the flow separating at the leading edge, change the flap in the CAD and reprint.
 - **Wheel windows and inserts:** over each wheel the plate has a window big enough for every car in the fit range, with a 2 mm ledge 1.5 mm down. A printed **wheel insert** drops into each window, its flange flush with the plate. Hanging under the flange are a closed well around the tyre opening (20 × 10 mm) and a shroud tube around the post that reaches to 1 mm above the floor, so the air under the plate cannot blow through the opening or on the post. Each car gets its own set of four inserts, with the opening and well placed at its wheels.
 - **V-saddles:** the wheels sit directly in V grooves; rollers are too small at this scale. Pushing a wheel out takes a horizontal force of 0.38 × the car's weight, far more than the drag. The saddles are 3D-printed, each with a blind M3 hole underneath (tap it, or melt in an M3 heat-set insert).
 
@@ -184,8 +184,8 @@ The balance splits the force on the car into a drag reading and a vertical readi
 - **Walls:** the test-section side panels continue 86 mm below the floor (x = 87–273) and form the box's side walls. Two acrylic end walls close it.
 - **Floor:** a removable tray carries the whole balance, so the balance comes out in one piece for setting the stops and for servicing.
   - **Layers:** layer 1 is the box floor, under the wall edges (the walls run down to z = −89). Layer 2 is a lip that fits inside the four walls, so the tray goes back in the same place every time.
-  - **Fastening: tabs and wedges (figure M9, left).** Each side wall has two 20 mm tabs (x = 125–145 and 215–235) that go down through slots in tray layer 1, which is 6 mm wider than the box on each side so the slots are closed. A laser-cut plywood wedge (3 mm, 34 mm long, tapering from 8 to 5 mm) is pushed through a slot in each tab under the tray, and tapping it home pulls the tray up against the walls. Lifting module 2 by the box then lifts the tray, balance and risers with it. To take the tray out, tap the four wedges back out. No screws, inserts or corner blocks.
-  - **Seal:** stick 1 mm foam tape on layer 1 where the wall edges land, and put a strip of tape over each tab slot under the tray. Seal every screw head and nut with a dab of hot glue: the box must stay airtight. The foot risers are outside the box (H2).
+  - **Fastening: none needed (figure M9, left).** Module 2 stands on a cradle glued under the tray (H2), so the box walls rest on the tray under their own weight. In use the box is below room pressure (it is open to the air at the car), and that pushes the tray up against the walls, about 4 N at 14 m/s. Each side wall has two 20 mm tabs (x = 125–145 and 215–235) that drop into slots in tray layer 1, which is 6 mm wider than the box on each side so the slots are closed. The tabs and the lip put the walls back in the same place every time. To take the tray out, lift the test section and box walls off it. The earlier wedges only held the tray on when module 2 was lifted by its walls; now it is lifted by its cradle (H7).
+  - **Seal:** stick 1 mm foam tape on layer 1 where the wall edges land, and put a strip of tape over each tab slot under the tray. Seal every screw head and nut with a dab of hot glue: the box must stay airtight. The cradle is outside the box: its web tabs stop in layer 1, under the closed layer 2 (H2).
 - **Pressure:** the box is sealed except through the post openings in the floor, under the ground plate, so the air inside matches the air around the car. No vent line is needed.
 - **Vibration:** fan vibration can reach the balance through the tunnel. Wrap the joint at sleeve 2 in foam tape so it never touches rigidly, stand module 2 on its rubber-padded feet, and use the 30 s averaged recording. The fan-interference acceptance test checks whether this is enough.
 
@@ -324,7 +324,7 @@ The tunnel splits into three modules that each stand on their own feet, carry by
 | --- | --- | --- | --- |
 | 1 Inlet | −696 → 20 | Inlet bell, settling chamber, honeycomb, screens, contraction, ribs, spines, sleeve 1 | 716 × 502 × 413 (the widest; fits through a door) |
 | 2 Test section | 0 → 336 | Test section, car hatch, ground plate, wheel inserts, saddles, balance box with the balance on its tray (transport lock on) | 336 × 190 × 300 |
-| 3 Fan end | 316 → 1048 | Sleeve 2, diffuser, safety mesh, fan box, fans | 732 × 252 × 336 |
+| 3 Fan end | 316 → 1068 | Sleeve 2, diffuser, safety mesh, fan box, fans (the fan-box cradle's base reaches x 1068) | 752 × 252 × 336 |
 
 #### H1. Sleeves (the joints)
 
@@ -349,32 +349,34 @@ The test section is 174 × 132 mm outside, leaving 0.3 mm clearance on each side
 
 In use, push the test section into each sleeve until it stops (20 mm), then wrap the seam with masking or aluminium tape. The tunnel runs below room pressure, so any gap sucks air in. If the fit is loose, put one layer of masking tape around each end of the test section.
 
-#### H2. Levelling feet (4 per module plus the contraction prop, 13 in total)
+#### H2. Cradles and levelling feet (5 cradles × 4 feet plus the contraction prop, 21 in total)
 
-Each module stands on four M6 levelling feet with rubber pads, so it can match desks of slightly different height.
+Every module stands on cradles with M6 levelling feet with rubber pads, so it can match desks of slightly different height.
 
-**Cradles.** Each cradle is a base and one or two upright webs, each two glued 3 mm plywood layers. Every web layer has two tabs that go through slots in base layer 2, so the web is located and keyed into the base, not just glued on its edge. The web is joined to the duct the same way: each web layer has two 20 mm tabs on top that go through slots in the duct floor (settling-chamber bottom, diffuser bottom part 1, fan-box bottom). The tabs end flush with the inside of the floor and are glued in, then the slots are sealed from inside, because the duct runs below room pressure. The diffuser cradle's web top and tabs follow the floor's slope, so the web touches along its full length.
+**Cradles.** Each cradle is a base and one or two upright webs, each two glued 3 mm plywood layers. Every cradle is symmetric: the webs are centred on the base, and it has four feet, two on each side of its webs, mirrored front to back and left to right. So each cradle stands on its own, before and after it is glued to its module. Every web layer has two tabs that go through slots in base layer 2, so the web is located and keyed into the base, not just glued on its edge. The web is joined to the part above the same way: each web layer has two 20 mm tabs on top that go through slots in the floor above (settling-chamber bottom, diffuser bottom part 1, fan-box bottom, balance tray layer 1). The tabs end flush with the inside of the floor and are glued in, then the slots are sealed from inside, because the duct runs below room pressure. The diffuser cradle's web top and tabs follow the floor's slope, so the web touches along its full length.
 
-**One height for every foot.** All 13 mounting faces (the four cradle bases, the prop pad and the four risers under the balance tray) sit at the same height above the desk, `FOOT_H` at the top of the FeatureScript (26.5 mm for now). So all 13 feet are the same part. When the feet are bought, set `FOOT_H` to the foot body's height + 7 mm (glued nut 2 mm proud + lock nut 5 mm) + a few mm left for adjusting. The cradle webs and risers follow; the prop pad stays right under the bottom spine, so the desk moves instead.
+**One height for every foot.** All 21 mounting faces (the five cradle bases and the prop pad) sit at the same height above the desk, `FOOT_H` at the top of the FeatureScript (26.5 mm for now). So all 21 feet are the same part. When the feet are bought, set `FOOT_H` to the foot body's height + 7 mm (glued nut 2 mm proud + lock nut 5 mm) + a few mm left for adjusting. The cradle webs follow; the prop pad stays right under the bottom spine, so the desk moves instead.
 
-**Mounting: a nut in a hex pocket.** Every foot screws into a nut seat in the bottom two plywood layers of its mount (cradle base, prop pad or riser), and it needs no T-nut:
+**Mounting: a nut in a hex pocket.** Every foot screws into a nut seat in the two plywood layers of its mount (cradle base or prop pad), and it needs no T-nut:
 - **Lower layer:** a hex pocket (10 mm across flats plus the slot clearance) holds a standard M6 nut (10 mm across flats, 5 mm thick). The nut is 5 mm thick and the layer 3 mm, so it stands 2 mm proud below. Glue it in with epoxy; the glue only has to stop it dropping out when the module is lifted.
 - **Upper layer:** a 6.6 mm hole lets the stud through. The foot's load pushes the nut up against this layer, so the nut is held by plywood, not by glue.
 - **Lock nut:** a second M6 nut on the stud, tightened up against the proud glued nut, stops the foot turning. It presses the glued nut further into its pocket, never out. Don't tighten a nut against the plywood instead: that would pull the glued nut out of its pocket.
 - **Position:** the feet sit beside the cradle webs so the stud can come up through the base past the web (about 15 mm with a 20 mm stud).
-- **Balance tray: four plywood risers.** The tray is higher than the other mounts, so module 2 stands on four risers. Each is a stack of 24 × 24 mm laser-cut 3 mm plywood squares (10 at the current `FOOT_H`), glued on two dowels. The bottom square has the hex pocket, the next ones have the 6.6 mm stud bore, and the top one is closed. A 12 mm square key on top is glued into a hole in tray layer 1. Layer 2 above stays closed, so the box stays airtight and the stud never enters it. A stack is a whole number of layers, so its mount can sit up to 3 mm above the others; the foot's adjustment takes that up.
+- **Module 2: a cradle under the balance tray.** The tray is 31.5 mm above the other foot mounts. Earlier it stood on four risers, each a stack of ten 24 × 24 mm plywood squares, because a laser part can only be 3 mm thick: 44 small parts and ten glue lines per riser for what is just a spacer. It now stands on a cradle like the others: a 186 × 180 mm base and two webs (x = 112–118 and 242–248), 25.5 mm tall, whose top tabs go into tray layer 1 and stop under the closed layer 2, so the box stays airtight. The base, two webs and the tray form one rigid unit that carries the balance.
 
-![Sections through the tray's tab-and-wedge joint and the hex-nut seat of a levelling foot.](figures/en/M9-screw-joints.svg)
+![Sections through the tray, its wall tab and the module 2 cradle, and through the hex-nut seat of a levelling foot.](figures/en/M9-screw-joints.svg)
 
 | Module | Feet (x, y in mm) |
 | --- | --- |
-| 1 | Two wooden cradles under the settling chamber (x −600 and −480), feet at x −573 and −477, y ±165; plus the contraction prop's single foot (x −45, y 12) |
-| 2 | Under four plywood risers glued under the balance tray (x 100 / 260, y ±60, clear of the end walls and the tray wedges) |
-| 3 | A cradle under the middle of the diffuser (feet at x 603, y ±85; its web top is cut to the floor's slope) and the fan-box cradle (webs at x 1010 and 1036, clear of the collar; feet at x 1023, y ±110) |
+| 1 | Two cradles under the settling chamber, centred at x −570 (base x −600 to −540, clear of the bell gussets) and −465; feet at x ±16 from each centre, y ±165; plus the contraction prop's single foot (x −45, y 12) |
+| 2 | The cradle under the balance tray, centred at x 180 (base x 87–273); feet at x 99 and 261, y ±75 |
+| 3 | A cradle under the middle of the diffuser, centred at x 615 (feet at x 599 and 631, y ±85; its web top is cut to the floor's slope) and the fan-box cradle, centred at x 1026 (webs at x 1010 and 1036; feet outside them at x 996 and 1056, y ±111) |
 
 Level in this order:
 
-1. Level module 1 on its four cradle feet; it is the reference. Then screw the contraction prop's foot down until it just touches the desk, without lifting the contraction.
+A module with two cradles has eight feet, more than it needs to stand without rocking. Level it on the four outer feet (the outer pair of each cradle) with the inner four backed off, then screw each inner foot down until it just touches the desk and lock it.
+
+1. Level module 1; it is the reference. Then screw the contraction prop's foot down until it just touches the desk, without lifting the contraction.
 2. Adjust module 2's feet until the test section slides into sleeve 1 without pushing up or down.
 3. Adjust module 3 until sleeve 2 slides on freely.
 
@@ -427,7 +429,7 @@ Hold each module by its sturdy parts and cover its open ends.
 | Module | Hold by | Never hold by | Protect |
 | --- | --- | --- | --- |
 | 1 | Settling chamber and cradles | The thin PET contraction sheet | Cardboard over both open ends (screens, sleeve) |
-| 2 | The balance box, kept upright and level, with the transport lock on | The clear walls, the hatch or the Pitot tube | Remove the car (padded box); wrap the acrylic walls against scratches and knocks |
+| 2 | The cradle base under the tray, both hands underneath, kept upright and level, with the transport lock on | The clear walls, the hatch or the Pitot tube: the tray is not fastened to the walls, so lifting by them leaves the tray and balance behind | Remove the car (padded box); wrap the acrylic walls against scratches and knocks |
 | 3 | Fan box and cradles | Diffuser panels near the mesh | Cardboard over the mesh |
 
 Weigh each module after building and note it here.
@@ -471,10 +473,10 @@ The low estimate fits NT$5,000 and the high one does not, so the low-cost route 
 | 1:43 diecast car | 80–450 | Checked: SHEIN Taiwan NT$77–445 |
 | 14 AWG wire, main fuse holder, emergency stop, 1000 µF capacitor, connectors, screws, hot glue | 200–400 | Estimate |
 | Hatch foam tape, MC-38 door sensor; stop screws, prop bolt, lock nuts, heat-set inserts; fan bolts, balance and tray screws, M3 rod, dowels | 200–350 | Estimate |
-| Portability: 13 × M6 levelling feet + 26 M6 nuts, 2 transport-lock thumb screws, 2 pressure quick-connects | 180–350 | Estimate |
-| **Total** | **3,380–7,350** | |
+| Portability: 21 × M6 levelling feet + 42 M6 nuts, 2 transport-lock thumb screws, 2 pressure quick-connects | 290–580 | Estimate |
+| **Total** | **3,490–7,580** | |
 
-To stay at NT$5,000, use an old PC power supply, a cheap car, and school tools and scrap wherever possible. With one fan layer and one speed sensor the low estimate leaves about NT$1,600 for price surprises, but the high estimate is still over the cap. The speed sensor and the calibration manometer cannot be cut.
+To stay at NT$5,000, use an old PC power supply, a cheap car, and school tools and scrap wherever possible. With one fan layer and one speed sensor the low estimate leaves about NT$1,500 for price surprises, but the high estimate is still over the cap. The speed sensor and the calibration manometer cannot be cut.
 
 ## Operating procedure
 
@@ -557,7 +559,7 @@ The build goes electronics first, because the balance and the speed sensor decid
 | Speed sensor | The barometer pair only; the home-made bell manometer was dropped. |
 | Transport lock | Kept (H3): the overload stops do not protect against sideways or upward knocks while carrying. |
 | Streamwise pressure gradient | Flat roof; the drag is corrected for buoyancy using the four side-wall taps (F). |
-| Foot heights | All 13 foot mounts sit `FOOT_H` above the desk; module 2 stands on four plywood risers (H2). |
+| Foot heights | All 21 foot mounts sit `FOOT_H` above the desk; every module, module 2 included, stands on symmetric four-foot cradles (H2). |
 | Test-section joints | Floor, walls and roof finger-jointed and solvent-welded into one closed box; balance-box end walls finger-jointed too (A3). |
 | Stopping the fans | Safety never relies on the Uno: the boards' opto-isolated inputs keep the fans off during a reset, and the emergency stop cuts 12 V in hardware. |
 | Power | Supply ≥ 12 A, 15 A fuse, 14 AWG main wire, sized for the 10.8 A datasheet maximum; a 5 A fuse and an SS34 diode on each fan; 1000 µF on the supply side only (G). |

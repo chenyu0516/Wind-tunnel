@@ -174,11 +174,12 @@ def fig_test_section():
         svg.circle(side.X(xr), side.V(z), 4, "shell", 'style="fill:#187c91"')
     svg.text(side.X(xr) + 6, side.V(ts["height"]) + 16, "入口靜壓環 ×4", "n", "start", True)
     ow = gp["wheel_openings"]["approx_size_x_by_y"][0]
-    xs = [gp["x_le"]] + sum([[a - ow / 2, a + ow / 2] for a in car["axle_x"]], []) + [gp["x_te"]]
+    xf = gp["x_te"] - gp["flap_l"]
+    xs = [gp["x_le"]] + sum([[a - ow / 2, a + ow / 2] for a in car["axle_x"]], []) + [xf]
     for a, b in zip(xs[::2], xs[1::2]):
         rect_mm(svg, side, a, b, zt, gp["z_underside"], "solid")
-    svg.line(side.X(gp["x_te"]), side.V(zt - 1.5), side.X(gp["x_te"] + 16), side.V(zt - 4), "shell0", 'style="stroke-width:3"')
-    svg.text(side.X(gp["x_te"] + 17), side.V(zt - 5) + 4, "可調襟翼", "n", "start", True)
+    svg.line(side.X(xf), side.V(zt - 1.5), side.X(gp["x_te"]), side.V(zt - 4), "shell0", 'style="stroke-width:3"')
+    svg.text(side.X(gp["x_te"] + 1), side.V(zt - 5) + 4, "襟翼（與地板一起列印）", "n", "start", True)
     svg.text(side.X(gp["x_le"]) - 4, side.V(zt) - 8, "4:1 橢圓前緣", "n", "end", True)
     w, post = G["wheel_wells"], G["post"]
     zf = gp["z_underside"] - w["depth_max"]
@@ -322,7 +323,7 @@ def fig_saddle_balance():
     svg.text(bx1 + 12, by0 + 154, "線材孔（熱熔膠封）→ HX711 ×2 在箱外", "n")
     for fx in (bx0 + 30, bx1 - 30):
         svg.rect(fx - 6, by1, 12, 22, "dark")
-    svg.text(bx1 - 20, by1 + 52, "M6 調整腳 ×4（裝在托盤）", "n")
+    svg.text(bx1 - 20, by1 + 52, "M6 調整腳 ×4（裝在托盤下的搖籃）", "n")
     # posts and frame
     for px in (330, 560):
         svg.line(px, by0 - 30, px, by0 + 70, "dark", 'style="stroke-width:5;stroke:#94a3b8"')
@@ -606,36 +607,48 @@ def fig_sensor_calibration():
 
 
 def fig_screw_joints():
-    svg = Svg(1520, 760, "接合剖面", "天平托盤的凸榫與楔子，以及調整腳的六角螺母座，剖面依比例。")
-    svg.header("圖 M9　接合剖面（依比例）", "左：托盤凸榫與楔子（剖於凸榫中心 x = 135，看向 +x）　右：調整腳的六角螺母座（剖於螺桿中心，以搖籃底座為例）　單位 mm")
+    svg = Svg(1700, 760, "接合剖面", "天平托盤、側壁凸榫與模組 2 搖籃，以及調整腳的六角螺母座，剖面依比例。")
+    svg.header("圖 M9　接合剖面（依比例）", "左：托盤與模組 2 搖籃（剖於腹板 x = 245，看向 +x）　右：調整腳的六角螺母座（剖於螺桿中心，以搖籃底座為例）　單位 mm")
     WOOD = 'style="fill:#ead9b8"'
+    BEYOND = 'style="fill:#f3ead8;stroke:#94a3b8"'
     STEEL = 'style="fill:#9ca3af;stroke:#374151"'
-    # ---- left: tray tab and wedge (y, z) ----
-    a = View(110, 190, 8, 62, -78)
-    rect_mm(svg, a, 84, 87, -78, -98.5, "pc")
-    rect_mm(svg, a, 84, 87, -91.5 + 0, -91.5, "pc")
-    rect_mm(svg, a, 84, 87, -98.5, -103, "pc")
+    # ---- left: tray, wall and module 2 cradle (y, z); the tray is not fastened to the walls ----
+    a = View(60, 175, 6.5, 30, -78)
+    svg.add(f'<rect x="{a.X(30):.1f}" y="{a.V(-150):.1f}" width="{67 * a.s:.1f}" height="10" style="fill:url(#hatch)"/>')
+    svg.line(a.X(30), a.V(-150), a.X(97), a.V(-150), "axis", 'style="stroke-width:2"')
+    # foot beyond the section (x 261): pad, stud, glued nut and lock nut
+    rect_mm(svg, a, 62.5, 87.5, -146, -150, "dark")
+    rect_mm(svg, a, 72, 78, -117.5, -146, "solid", STEEL)
+    rect_mm(svg, a, 70, 80, -123.5, -125.5, "solid", STEEL)
+    rect_mm(svg, a, 70, 80, -125.5, -130.5, "solid", STEEL)
+    # base (two layers, cut) with the web's bottom tab in layer 2
+    rect_mm(svg, a, 30, 90, -120.5, -123.5, "solid", WOOD)
+    rect_mm(svg, a, 30, 90, -117.5, -120.5, "solid", WOOD)
+    # web (cut): plate from base to tray, tabs 39.5-59.5 into base layer 2 and tray layer 1
+    svg.poly([a.P(30, -117.5), a.P(39.5, -117.5), a.P(39.5, -120.5), a.P(59.5, -120.5), a.P(59.5, -117.5), a.P(90, -117.5),
+              a.P(90, -92), a.P(59.5, -92), a.P(59.5, -89), a.P(39.5, -89), a.P(39.5, -92), a.P(30, -92)], "solid", True, 'style="fill:#dcc79f"')
+    # tray (cut): layer 1 to y 93 with the web tab in it, layer 2 lip inside the wall
+    rect_mm(svg, a, 30, 39.5, -89, -92, "solid", WOOD)
+    rect_mm(svg, a, 59.5, 93, -89, -92, "solid", WOOD)
+    rect_mm(svg, a, 30, 83.9, -86, -89, "solid", WOOD)
+    # side wall (cut) on the foam tape; its tab (x 215-235) is behind the section, dashed
+    rect_mm(svg, a, 84, 87, -78, -89, "pc")
     svg.line(a.X(83), a.V(-78), a.X(88), a.V(-78), "thin")
-    rect_mm(svg, a, 62, 84, -86, -89, "solid", WOOD)
-    rect_mm(svg, a, 62, 83.9, -89, -92, "solid", WOOD)
-    rect_mm(svg, a, 87.1, 93, -89, -92, "solid", WOOD)
-    svg.poly([a.P(70, -92), a.P(104, -92), a.P(104, -100), a.P(70, -97)], "solid", True, 'style="fill:#d6b98a"')
-    rect_mm(svg, a, 84, 87, -89, -91.5, "pc")
     svg.line(a.X(84), a.V(-89), a.X(87), a.V(-89), "dark", 'style="stroke-width:3"')
-    lab = [(85.5, -82, "側壁（壓克力 3 mm，延伸成天平箱壁）"), (78, -87.5, "托盤第 2 層（唇緣，套入箱壁內）"), (90, -90.5, "托盤第 1 層（比箱寬 6 mm，凸榫槽為封閉孔）"),
-           (100, -95, "楔子（3 mm 夾板，由外側敲入）"), (85.5, -101.5, "側壁凸榫，穿過托盤的槽")]
+    rect_mm(svg, a, 84, 87, -89, -92, "tbd")
+    lab = [(85.5, -82, "側壁（壓克力 3 mm，延伸成天平箱壁）"), (85.5, -89, "1 mm 泡棉膠帶（氣密）"), (70, -87.5, "托盤第 2 層（唇緣，套入箱壁內）"),
+           (91, -90.5, "托盤第 1 層（比箱寬 6 mm，凸榫槽為封閉孔）"), (85.5, -91.5, "側壁凸榫（x 215–235，在剖面後方）：只定位，不用楔子"),
+           (49.5, -90.5, "腹板凸榫只進托盤第 1 層，第 2 層封閉（氣密）"), (70, -105, "模組 2 搖籃腹板（2 層 3 mm 夾板）"),
+           (85, -119, "搖籃底座（2 層），腹板凸榫插入第 2 層"), (79, -137, "調整腳（x 261，在剖面後方）")]
     ly = 150
     for x, z, t in lab:
-        lx = a.X(108)
+        lx = a.X(100)
         svg.line(a.X(x), a.V(z), lx - 6, ly - 4, "ext")
         svg.text(lx, ly, t, "n")
         ly += 44
-    svg.line(a.X(85.5), a.V(-89), a.X(66), a.V(-108), "ext")
-    svg.text(a.X(66), a.V(-108) + 16, "1 mm 泡棉膠帶（氣密）", "n", "middle")
-    svg.hdim(a.X(70), a.X(104), a.V(-104), "34", below=True)
-    svg.vdim(a.X(106), a.V(-92), a.V(-100), "8")
+    svg.vdim(a.X(95), a.V(-92), a.V(-117.5), "25.5")
     # ---- right: foot mount (u across the stud, z above the desk) ----
-    b = View(800, 600, 8, -20, 0)
+    b = View(980, 600, 8, -20, 0)
     svg.line(b.X(-20), b.V(0), b.X(22), b.V(0), "axis", 'style="stroke-width:2"')
     svg.add(f'<rect x="{b.X(-20):.1f}" y="{b.V(0):.1f}" width="{42 * b.s:.1f}" height="12" style="fill:url(#hatch)"/>')
     rect_mm(svg, b, -12.5, 12.5, 4, 0, "dark")

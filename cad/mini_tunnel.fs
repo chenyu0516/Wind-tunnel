@@ -33,8 +33,8 @@ const CLR_BOUNDS = { (millimeter) : [0, 0.15, 1] } as LengthBoundSpec;
 const ZC = 63;      // duct axis height
 const T = 3;        // laser-cut sheet thickness
 const SH = 1;       // PET sheet thickness (bell and contraction)
-// Every levelling foot mounts on the underside of a plate FOOT_H above the desk (cradle bases, the contraction prop pad
-// and the four risers under the balance tray), so all 13 feet are the same part. Set FOOT_H from the feet bought:
+// Every levelling foot mounts on the underside of a plate FOOT_H above the desk (the five cradle bases, one of them
+// under the balance tray, and the contraction prop pad), so all 21 feet are the same part. Set FOOT_H from the feet bought:
 // foot body + 7 mm (glued nut proud 2 + lock nut 5) + a few mm left for adjusting. The prop pad sits right under the
 // bottom spine, so the desk follows from it.
 const FOOT_H = 26.5;
@@ -50,10 +50,13 @@ const AX_RANGE = 6;
 const TRACK_MIN = 30;
 const TRACK_MAX = 46;
 // 3D printer bed (unknown yet): the printed ground plate must fit it with 10 mm to spare, so its leading edge moves
-// back as the bed gets smaller (trailing edge stays at x 294). Change it when the printer is known.
+// back as the bed gets smaller (the flap tip stays at x 294). Change it when the printer is known.
+// The trailing-edge flap is printed with the plate: the last FLAP_L mm bend down, the top dropping 3 mm (about 11 deg).
 const PRINT_BED = 220;
 const GP_X1 = 294;
-const GP_X0 = max(42, GP_X1 - (PRINT_BED - 10));    // alignment holes through laminated layers (toothpick or 3 mm dowel)
+const FLAP_L = 15.5;
+const GP_X0 = max(42, GP_X1 - (PRINT_BED - 10));
+// alignment holes through laminated layers (toothpick or 3 mm dowel)
 
 // Bar load-cell mounting holes: hole centres from each end of the cell, two per end (TAL220 / TAL221 style).
 // Check against the cells bought and change here: everything that bolts to a cell follows these numbers.
@@ -1216,8 +1219,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // so the panels square themselves while the capillary solvent cement is run in. Where a wall continues down into
         // the balance box, the floor's fingers pass through slots in the wall.
         blk(context, id + "tsF", [0, -87, -3], [336, 87, 0]);
-        // the box part of each side wall has two 20 mm tabs (x 125-145 and 215-235) that go down through the tray (C)
-        const sideProfile = [[0, -3], [87, -3], [87, -89], [125, -89], [125, -103], [145, -103], [145, -89], [215, -89], [215, -103], [235, -103], [235, -89],
+        // the box part of each side wall has two 20 mm tabs (x 125-145 and 215-235) that drop into slots in tray layer 1 (C)
+        const sideProfile = [[0, -3], [87, -3], [87, -89], [125, -89], [125, -92], [145, -92], [145, -89], [215, -89], [215, -92], [235, -92], [235, -89],
                 [273, -89], [273, -3], [336, -3], [336, 129], [0, 129]];
         sideExtrude(context, id + "tsL", sideProfile, 84, 87);
         sideExtrude(context, id + "tsR", sideProfile, -87, -84);
@@ -1338,50 +1341,27 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         cut(context, id + "s1slc", bodies(id + ("rib" ~ (size(ribS) - 1)) + "b"), qUnion(s1Sl), false);
 
         // ---------- B ground plate (3D-printed, one piece), per-car wheel inserts, saddles ----------
-        // Printed in PETG upside down (top face on the bed): plate, 4:1 elliptic leading edge and the two flap brackets in
-        // one part. Its length follows PRINT_BED; it keeps the full width. Over each wheel is a window with a 2 mm ledge
+        // Printed in PETG upside down (top face on the bed): plate, 4:1 elliptic leading edge and trailing-edge flap in
+        // one part, so the flap needs no brackets or screws (only the flap strip needs print support). Its length
+        // follows PRINT_BED; it keeps the full width. Over each wheel is a window with a 2 mm ledge
         // 1.5 mm down. A printed WHEEL INSERT (one per wheel, one set per car) drops into it: its flange fills the window
         // flush, and under it hang a closed well, the opening around the tyre and the post shroud, placed for that car.
-        var gpPts = [[GP_X1, 21]];
+        const GP_XF = GP_X1 - FLAP_L;   // flap hinge line
+        var gpPts = [[GP_X1, 19.5], [GP_XF, 21]];
         for (var k = 0; k <= 12; k += 1)
         {
             const phi = (-90 + 15 * k) * degree;
             gpPts = append(gpPts, [GP_X0 + 6 - 6 * cos(phi), 22.5 + 1.5 * sin(phi)]);
         }
-        gpPts = append(gpPts, [GP_X1, 24]);
+        gpPts = append(gpPts, [GP_XF, 24]);
+        gpPts = append(gpPts, [GP_X1, 21]);
         sideExtrude(context, id + "gp", gpPts, -83, 83);
-        sideExtrude(context, id + "flap", [[294.5, 21], [310, 19.5], [310, 21], [294.5, 24]], -83, 83);
-        // flap mount: two brackets printed with the plate; the flap is screwed to them with countersunk M2 screws
-        // through slots, so its angle can be set and locked
-        var fbQ = [];
-        for (var i = 0; i < 2; i += 1)
-        {
-            const yb = i == 0 ? 40 : -40;
-            blk(context, id + ("fb" ~ i), [282, yb - 4, 15], [306, yb + 4, 21]);
-            fbQ = append(fbQ, bodies(id + ("fb" ~ i)));
-        }
-        cut(context, id + "fbc", qUnion(fbQ), bodies(id + "flap"), true);
-        blk(context, id + "fbs0", [297, 38.9, 14], [305, 41.1, 22]);
-        blk(context, id + "fbs1", [297, -41.1, 14], [305, -38.9, 22]);
-        cut(context, id + "fbsc", qUnion(fbQ), qUnion([bodies(id + "fbs0"), bodies(id + "fbs1")]), false);
-        drill(context, id + "flapH", bodies(id + "flap"), [[[301, 40, 18], [301, 40, 25], 2.2], [[301, -40, 18], [301, -40, 25], 2.2]]);
-        var fsq = [];
-        for (var i = 0; i < 2; i += 1)
-        {
-            const yb = i == 0 ? 40 : -40;
-            cyl(context, id + ("fsS" ~ i), [301, yb, 13.4], [301, yb, 22.5], 2);
-            pipe(context, id + ("fsN" ~ i), [301, yb, 13.4], [301, yb, 15], 4, 2);
-            fsq = append(fsq, bodies(id + ("fsS" ~ i)));
-            fsq = append(fsq, bodies(id + ("fsN" ~ i)));
-        }
-        tagQ(context, qUnion(fsq), "BUY | B Flap screws M2 x 10 countersunk + nuts", SCREW);
-        L = append(L, lc(context, bodies(id + "flap"), "ACR", "B Ground plate trailing-edge flap (sand the taper; countersink the 2 M2 holes)", WHITE));
 
         // windows (cover every wheel position in the car-fit range) and the standoff holes
         const CUPX = 13;    // half-size of an insert's well outside (opening 20 x 10 + 3 mm walls)
         const CUPY = 8;
         const wheels = [[0, -1], [0, 1], [1, -1], [1, 1]];
-        const legs = [[GP_X0 + 16, -70], [GP_X0 + 16, 70], [280, -70], [280, 70]];
+        const legs = [[GP_X0 + 16, -70], [GP_X0 + 16, 70], [GP_X1 - FLAP_L - 14, -70], [GP_X1 - FLAP_L - 14, 70]];
         var gpCut = [];
         var flOp = [];
         for (var i = 0; i < 4; i += 1)
@@ -1404,8 +1384,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         cut(context, id + "gpc", bodies(id + "gp"), qUnion(gpCut), false);
         cut(context, id + "flopc", bodies(id + "tsF"), qUnion(flOp), false);
-        fuse(context, id + "gpu", qUnion([bodies(id + "gp"), qUnion(fbQ)]));
-        tagQ(context, qUnion([bodies(id + "gp"), qUnion(fbQ)]), "3DP | B Ground plate with leading edge and flap brackets (one print, top face down)", WHITE);
+        tag(context, id + "gp", "3DP | B Ground plate with leading edge and flap (one print, top face down; support under the flap)", WHITE);
 
         // wheel inserts for the planning car, saddles, posts (posts are clamped to the car carrier in the frame plate)
         const TR = 8;
@@ -1496,7 +1475,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         tagQ(context, qUnion(tapQ), "BUY | D Wall static tap fittings", BRASS);
         // 1 mm tap holes in the test-section panels (laser-cut, square to the wall)
-        const tapHoles = [[[GP_X0 + 16, 70, -4], [GP_X0 + 16, 70, 1]], [[GP_X0 + 16, -70, -4], [GP_X0 + 16, -70, 1]], [[280, 70, -4], [280, 70, 1]], [[280, -70, -4], [280, -70, 1]],
+        const tapHoles = [[[GP_X0 + 16, 70, -4], [GP_X0 + 16, 70, 1]], [[GP_X0 + 16, -70, -4], [GP_X0 + 16, -70, 1]], [[GP_X1 - FLAP_L - 14, 70, -4], [GP_X1 - FLAP_L - 14, 70, 1]], [[GP_X1 - FLAP_L - 14, -70, -4], [GP_X1 - FLAP_L - 14, -70, 1]],
                 [[30, 83, ZC], [30, 88, ZC]], [[30, -88, ZC], [30, -83, ZC]], [[30, 0, 125], [30, 0, 130]], [[30, 0, -4], [30, 0, 1]],
                 [[42, -88, 75], [42, -83, 75]], [[126, -88, 75], [126, -83, 75]], [[210, -88, 75], [210, -83, 75]], [[294, -88, 75], [294, -83, 75]]];
         var thQ = [];
@@ -1512,10 +1491,11 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // The box is sealed except through the wheel wells, so its pressure matches the air at the car.
         // Tray layer 1 (z -92..-89) is the box floor under the wall edges (1 mm foam tape between them seals the box);
         // layer 2 (z -89..-86) is a lip that fits inside the four walls, so the tray goes back in the same place.
-        // The tray is held on by tabs and wedges: each side wall has two 20 mm tabs that go down through slots in tray
-        // layer 1 (which is 6 mm wider than the box, so the slots are closed), and a laser-cut plywood wedge driven
-        // through a slot in each tab under the tray pulls the tray up against the walls. Knock the 4 wedges out and the
-        // tray drops out with the balance.
+        // Nothing clamps the tray: module 2 stands on a cradle glued under the tray (H2), so the walls rest on the tray
+        // under their own weight, and in use the box is below room pressure, which pushes the tray up against them
+        // (about 4 N at 14 m/s). Each side wall has two 20 mm tabs that drop into slots in tray layer 1 (6 mm wider than
+        // the box, so the slots are closed); with the lip they put the walls back in the same place. To take the tray
+        // out, lift the test section and box walls off it.
         blk(context, id + "bxF" + "a", [87, -93, -92], [273, 93, -89]);
         blk(context, id + "bxF" + "b", [90 + clr, -84 + clr, -89], [270 - clr, 84 - clr, -86]);
         // End walls: as wide as the box outside (174), finger-jointed to the side walls along both vertical corners
@@ -1565,30 +1545,16 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             cut(context, id + ("bxJ" ~ e) + "cf", bodies(id + "tsF"), qUnion(flSl), false);
         }
         const tabX = [125, 215];
-        var wallTabs = [];
         var traySl = [];
-        var wdgQ = [];
         for (var sd = 0; sd < 2; sd += 1)
         {
             const y0 = sd == 0 ? 84 : -87;
-            const sg = sd == 0 ? 1 : -1;
             for (var m = 0; m < 2; m += 1)
             {
-                const tx = tabX[m];
-                blk(context, id + ("wtab" ~ sd ~ m), [tx + 8.5 - clr / 2, y0 - 1, -98.5], [tx + 11.5 + clr / 2, y0 + 4, -91.5]);
-                wallTabs = append(wallTabs, bodies(id + ("wtab" ~ sd ~ m)));
-                blk(context, id + ("tsl" ~ sd ~ m), [tx - clr / 2, y0 - clr / 2, -92.5], [tx + 20 + clr / 2, y0 + 3 + clr / 2, -88.9]);
+                blk(context, id + ("tsl" ~ sd ~ m), [tabX[m] - clr / 2, y0 - clr / 2, -92.5], [tabX[m] + 20 + clr / 2, y0 + 3 + clr / 2, -88.9]);
                 traySl = append(traySl, bodies(id + ("tsl" ~ sd ~ m)));
-                // wedge: 3 mm plywood, 34 long, 5 -> 8 mm tall; top edge bears on the tray, sloped edge on the slot bottom
-                const wid = id + ("wdg" ~ sd ~ m);
-                const ya = sg * 70;
-                const yb = sg * 104;
-                polysExtrude(context, wid, plane(mmv(tx + 8.5, 0, 0), vector(1, 0, 0), vector(0, 1, 0)),
-                        [[[ya, -92], [yb, -92], [yb, -100], [ya, -97]]], 3);
-                wdgQ = append(wdgQ, bodies(wid));
             }
         }
-        cut(context, id + "wtabc", qUnion([bodies(id + "tsL"), bodies(id + "tsR")]), qUnion(wallTabs), false);
         cut(context, id + "tslc", bodies(id + "bxF" + "a"), qUnion(traySl), false);
 
         // Balance with NO slide, laid out like the UPenn build guide (Weakly et al., ASEE 2024):
@@ -1826,56 +1792,6 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         tagQ(context, qUnion(lockQ), "BUY | H3 Transport lock M4 thumb screws (shown locked; back out before measuring)", BRASS);
 
-        // module 2 feet: the tray is higher than the other foot mounts, so it stands on four risers, each a stack of
-        // 3 mm plywood squares (24 x 24) glued on 2 dowels. Layer 1 has the hex pocket for the M6 nut, the layers above a
-        // 6.6 mm bore for the stud, the top layer is closed, and a 12 mm square key on top sits in a hole in tray layer 1
-        // (glued; layer 2 stays closed, so the box stays airtight). The stack is a whole number of layers, so its foot
-        // mount ends up to 3 mm above the others; the foot's adjustment takes that up.
-        var tnQ = [];
-        var feet2 = [];
-        var keyH = [];
-        const pf = [[100, -60], [100, 60], [260, -60], [260, 60]];   // clear of the end walls and the tray wedges
-        const nRis = floor((-92 - BASE0) / 3);
-        const rBot = -92 - 3 * nRis;
-        for (var i = 0; i < 4; i += 1)
-        {
-            const rid = id + ("ris" ~ i);
-            for (var k = 0; k < nRis; k += 1)
-            {
-                blk(context, rid + ("l" ~ k), [pf[i][0] - 12, pf[i][1] - 12, rBot + 3 * k], [pf[i][0] + 12, pf[i][1] + 12, rBot + 3 * k + 3]);
-            }
-            blk(context, rid + "key", [pf[i][0] - 6, pf[i][1] - 6, -92], [pf[i][0] + 6, pf[i][1] + 6, -89]);
-            keyH = append(keyH, bodies(rid + "key"));
-        }
-        for (var i = 0; i < 4; i += 1)
-        {
-            const rid = id + ("ris" ~ i);
-            var lay = [];
-            for (var k = 0; k < nRis; k += 1)
-            {
-                lay = append(lay, bodies(rid + ("l" ~ k)));
-            }
-            tnQ = append(tnQ, hexNutMount(context, id + ("tn2" ~ i), pf[i][0], pf[i][1], rBot, qUnion(lay), clr));
-            drill(context, id + ("rbo" ~ i), qUnion(lay), [[[pf[i][0], pf[i][1], rBot + 6], [pf[i][0], pf[i][1], rBot + 3 * nRis - 3], 6.6],
-                        [[pf[i][0] - 8, pf[i][1] + 8, rBot - 1], [pf[i][0] - 8, pf[i][1] + 8, -91], DOWEL], [[pf[i][0] + 8, pf[i][1] - 8, rBot - 1], [pf[i][0] + 8, pf[i][1] - 8, -91], DOWEL]]);
-            levelFoot(context, id + ("pft" ~ i), pf[i][0], pf[i][1], rBot + 12);
-            feet2 = append(feet2, bodies(id + ("pft" ~ i)));
-            for (var k = 0; k < nRis; k += 1)
-            {
-                L = append(L, lc(context, bodies(rid + ("l" ~ k)), "PLY", "H2 Module 2 riser " ~ (i + 1) ~ " layer " ~ (k + 1) ~ " of " ~ nRis ~
-                            (k == 0 ? " (hex pocket)" : (k == nRis - 1 ? " (closed)" : " (stud bore)")), WOOD));
-            }
-            L = append(L, lc(context, bodies(rid + "key"), "PLY", "H2 Module 2 riser " ~ (i + 1) ~ " key (glued into tray layer 1)", WOOD));
-        }
-        var khT = [];
-        for (var i = 0; i < 4; i += 1)
-        {
-            blk(context, id + ("khT" ~ i), [pf[i][0] - 6 - clr / 2, pf[i][1] - 6 - clr / 2, -92.5], [pf[i][0] + 6 + clr / 2, pf[i][1] + 6 + clr / 2, -88.9]);
-            khT = append(khT, bodies(id + ("khT" ~ i)));
-        }
-        cut(context, id + "khTc", bodies(id + "bxF" + "a"), qUnion(khT), false);
-        tagQ(context, qUnion(feet2), "BUY | H2 Module 2 levelling feet M6 x4 (in the risers)", DARK);
-
         // module 2 laser parts
         L = append(L, lc(context, bodies(id + "tsF"), "ACR", "A3 Test-section floor (post and tap holes)", PC));
         L = append(L, lch(context, bodies(id + "tsL"), "ACR", "A3 Test-section side left + balance box wall (one piece)", PC,
@@ -1885,12 +1801,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         L = append(L, lch(context, bodies(id + "tsT"), "ACR", "A3 Test-section roof with hatch opening (finger-jointed to the walls)", PC, [[[120, -75, 126], [300, 75, 126]]]));
         L = append(L, lc(context, bodies(id + "bxE1"), "ACR", "C Balance box end wall upstream (finger-jointed to the side walls, 2 tabs into the floor)", PC));
         L = append(L, lc(context, bodies(id + "bxE2"), "ACR", "C Balance box end wall downstream (finger-jointed to the side walls, 2 tabs into the floor)", PC));
-        L = append(L, lc(context, bodies(id + "bxF" + "a"), "PLY", "C Balance tray layer 1 of 2 (box floor; 4 wall-tab slots, 4 riser key holes)", WOOD));
+        L = append(L, lc(context, bodies(id + "bxF" + "a"), "PLY", "C Balance tray layer 1 of 2 (box floor; 4 wall-tab slots, 4 cradle-tab slots)", WOOD));
         L = append(L, lc(context, bodies(id + "bxF" + "b"), "PLY", "C Balance tray layer 2 of 2 (lip that fits inside the box walls)", WOOD));
-        for (var i = 0; i < size(wdgQ); i += 1)
-        {
-            L = append(L, lc(context, wdgQ[i], "PLY", "C Tray wedge " ~ (i + 1) ~ " (through a wall tab, under the tray)", WOOD));
-        }
         L = append(L, lc(context, bodies(id + "frm" + "a"), "PLY", "C Frame plate (lower layer; windows for the post nuts, cell and lug screws)", WOOD));
         L = append(L, lc(context, bodies(id + "frm" + "b"), "PLY", "C Car carrier (upper frame layer, one per car: 4 post holes at the car's wheels)", WOOD));
         L = append(L, lc(context, bodies(id + "bbase" + "a"), "PLY", "C Balance base plate layer 1 of 2 (counterbores for the screw heads)", WOOD));
@@ -2142,31 +2054,37 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         tagQ(context, qUnion(fbolts), "BUY | A5 Fan bolts M4 x 45 + nuts (4 per fan, through fan, mesh and fan plate)", SCREW);
 
-        // ---------- H2 cradles: base plate + upright web, each two 3 mm plywood layers; M6 levelling feet ----------
-        // [base corner a, base corner b, [web x0 ...], top z of webs (undefined: follows the diffuser floor), label, web half-width, dowels]
+        // ---------- H2 cradles: base plate + upright webs, each two 3 mm plywood layers; four M6 levelling feet each ----------
+        // Every cradle is symmetric about its centre station xc (webs centred on the base) and about y = 0, and stands on
+        // four feet, two each side of its webs, so it stands on its own. Module 2's cradle is glued under the balance tray.
+        // [xc, base half-length in x, web centre offsets from xc, top z of webs (undefined: follows the diffuser floor),
+        //  label, web half-width, base half-width, duct floor the top tabs go into, feet offset from xc]
         // Each web layer has two tabs that go through slots in base layer 2 (glued in), not just an edge glued on,
-        // and two tabs on top that go through slots in the duct floor above (glued in, flush with the inside).
+        // and two tabs on top that go through slots in the floor above (glued in, flush with its inside).
         const cradles = [
-                [[-600, -180], [-562, 180], [-588], ZC - 157.5, "H2 Module 1 cradle (settling chamber, inlet end)", 180, [[-594, -174], [-568, 174]]],
-                [[-486, -180], [-450, 180], [-468], ZC - 157.5, "H2 Module 1 cradle (settling chamber, outlet end)", 180, [[-480, -174], [-456, 174]]],
-                [[594, -100], [630, 100], [612], undefined, "H2 Module 3 cradle under the diffuser (web top cut to the floor slope)", 95, [[600, -94], [624, 94]]],
-                [[1004, -126], [1048, 126], [1010, 1036], ZC - 123, "H2 Module 3 cradle under the fan box", 126, [[1007, -120], [1045, 120]]]
+                [-570, 30, [0], ZC - 157.5, "H2 Module 1 cradle (settling chamber, inlet end)", 180, 180, bodies(id + "set" + "b"), 16],
+                [-465, 30, [0], ZC - 157.5, "H2 Module 1 cradle (settling chamber, outlet end)", 180, 180, bodies(id + "set" + "b"), 16],
+                [615, 30, [0], undefined, "H2 Module 3 cradle under the diffuser (web top cut to the floor slope)", 95, 100, bodies(id + "dif0" + "b"), 16],
+                [1026, 42, [-13, 13], ZC - 123, "H2 Module 3 cradle under the fan box", 126, 126, bodies(id + "fm" + "b"), 30],
+                [180, 93, [-65, 65], -92, "H2 Module 2 cradle under the balance tray", 90, 90, bodies(id + "bxF" + "a"), 81]
             ];
+        var tnQ = [];
+        var feetQ = [[], [], []];   // modules 1, 3, 2
         for (var i = 0; i < size(cradles); i += 1)
         {
             const cr = cradles[i];
             const cid = id + ("cr" ~ i);
+            const xc = cr[0];
             const hw = cr[5];
-            // top of the web = outer face of the duct floor it carries; the web's two top tabs go through slots in that floor
-            const floorQ = i < 2 ? bodies(id + "set" + "b") : (i == 2 ? bodies(id + "dif0" + "b") : bodies(id + "fm" + "b"));
+            const by = cr[6];
             var floorSlots = [];
-            lam(context, cid + "base", [cr[0][0], cr[0][1], BASE0], [cr[1][0], cr[1][1], BASE0 + 6], 2);
+            lam(context, cid + "base", [xc - cr[1], -by, BASE0], [xc + cr[1], by, BASE0 + 6], 2);
             var webQ = [];
             var slots = [];
             var webDw = [];
             for (var m = 0; m < size(cr[2]); m += 1)
             {
-                const wx = cr[2][m];
+                const wx = xc + cr[2][m] - 3;
                 for (var ly = 0; ly < 2; ly += 1)
                 {
                     const wid = cid + ("w" ~ m ~ "l" ~ ly);
@@ -2183,7 +2101,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
                     {
                         const yt = sd * hw * 0.55;
                         blk(context, wid + (sd > 0 ? "tp" : "tn"), [xa, yt - 10, BASE0 + 3], [xa + 3, yt + 10, BASE0 + 6]);
-                        // top tab: up through the duct floor, its top flush with the floor's inner surface
+                        // top tab: up through the floor above, its top flush with the floor's inner surface
                         sideExtrude(context, wid + (sd > 0 ? "up" : "un"), [[xa, cradleTop(cr[3], xa)], [xa + 3, cradleTop(cr[3], xa + 3)], [xa + 3, cradleTop(cr[3], xa + 3) + T], [xa, cradleTop(cr[3], xa) + T]],
                                 yt - 10, yt + 10);
                     }
@@ -2211,37 +2129,35 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
                 slQ = append(slQ, bodies(cid + ("sl" ~ k)));
             }
             cut(context, cid + "slc", bodies(cid + "base" + "b"), qUnion(slQ), false);
-            cut(context, cid + "fsc", floorQ, qUnion(floorSlots), false);
-            drill(context, cid + "dwb", bodies(cid + "base"), [[[cr[6][0][0], cr[6][0][1], BASE0 - 1], [cr[6][0][0], cr[6][0][1], BASE0 + 7], DOWEL],
-                        [[cr[6][1][0], cr[6][1][1], BASE0 - 1], [cr[6][1][0], cr[6][1][1], BASE0 + 7], DOWEL]]);
+            cut(context, cid + "fsc", cr[7], qUnion(floorSlots), false);
+            drill(context, cid + "dwb", bodies(cid + "base"), [[[xc - cr[1] + 6, -by + 6, BASE0 - 1], [xc - cr[1] + 6, -by + 6, BASE0 + 7], DOWEL],
+                        [[xc + cr[1] - 6, by - 6, BASE0 - 1], [xc + cr[1] - 6, by - 6, BASE0 + 7], DOWEL]]);
             drill(context, cid + "dww", qUnion(webQ), webDw);
-            L = append(L, lc(context, bodies(cid + "base" + "a"), "PLY", cr[4] ~ " base layer 1 of 2 (hex nut pockets for feet)", WOOD));
+            // four feet, mirrored about the web centre and about y = 0; each stud comes up beside a web, not under it
+            const mod = i < 2 ? 0 : (i < 4 ? 1 : 2);
+            for (var fx in [-1, 1])
+            {
+                for (var fy in [-1, 1])
+                {
+                    const fid = id + ("ft" ~ i ~ (fx > 0 ? "p" : "n") ~ (fy > 0 ? "p" : "n"));
+                    levelFoot(context, fid + "f", xc + fx * cr[8], fy * (by - 15), BASE0 + 6);
+                    feetQ[mod] = append(feetQ[mod], bodies(fid + "f"));
+                    tnQ = append(tnQ, hexNutMount(context, fid + "n", xc + fx * cr[8], fy * (by - 15), BASE0, bodies(cid + "base"), clr));
+                }
+            }
+            L = append(L, lc(context, bodies(cid + "base" + "a"), "PLY", cr[4] ~ " base layer 1 of 2 (4 hex nut pockets for feet)", WOOD));
             L = append(L, lc(context, bodies(cid + "base" + "b"), "PLY", cr[4] ~ " base layer 2 of 2 (slots for web tabs)", WOOD));
             for (var m = 0; m < size(cr[2]); m += 1)
             {
                 for (var ly = 0; ly < 2; ly += 1)
                 {
-                    L = append(L, lc(context, bodies(cid + ("w" ~ m ~ "l" ~ ly)), "PLY", cr[4] ~ " web " ~ (m + 1) ~ " layer " ~ (ly + 1) ~ " of 2 (2 tabs into the base, 2 into the duct floor)", WOOD));
+                    L = append(L, lc(context, bodies(cid + ("w" ~ m ~ "l" ~ ly)), "PLY", cr[4] ~ " web " ~ (m + 1) ~ " layer " ~ (ly + 1) ~ " of 2 (2 tabs into the base, 2 into the floor above)", WOOD));
                 }
             }
         }
-        var feet1 = [];
-        var feet3 = [];
-        // feet sit beside the webs (not under them) so each stud clears the web as it comes up through the base
-        const feet1Pos = [[-573, -165], [-573, 165], [-477, -165], [-477, 165]];
-        const feet3Pos = [[603, -85], [603, 85], [1023, -110], [1023, 110]];
-        const feet1Cr = [0, 0, 1, 1];
-        const feet3Cr = [2, 2, 3, 3];
-        for (var i = 0; i < 4; i += 1)
-        {
-            levelFoot(context, id + ("f1t" ~ i), feet1Pos[i][0], feet1Pos[i][1], BASE0 + 6);
-            feet1 = append(feet1, bodies(id + ("f1t" ~ i)));
-            levelFoot(context, id + ("f3t" ~ i), feet3Pos[i][0], feet3Pos[i][1], BASE0 + 6);
-            feet3 = append(feet3, bodies(id + ("f3t" ~ i)));
-            tnQ = append(tnQ, hexNutMount(context, id + ("tn1" ~ i), feet1Pos[i][0], feet1Pos[i][1], BASE0, bodies(id + ("cr" ~ feet1Cr[i]) + "base"), clr));
-            tnQ = append(tnQ, hexNutMount(context, id + ("tn3" ~ i), feet3Pos[i][0], feet3Pos[i][1], BASE0, bodies(id + ("cr" ~ feet3Cr[i]) + "base"), clr));
-        }
-        tagQ(context, qUnion(feet1), "BUY | H2 Module 1 levelling feet M6 x4", DARK);
+        tagQ(context, qUnion(feetQ[0]), "BUY | H2 Module 1 levelling feet M6 x8 (4 per cradle)", DARK);
+        tagQ(context, qUnion(feetQ[1]), "BUY | H2 Module 3 levelling feet M6 x8 (4 per cradle)", DARK);
+        tagQ(context, qUnion(feetQ[2]), "BUY | H2 Module 2 levelling feet M6 x4 (in the cradle under the tray)", DARK);
         // Contraction prop: both module 1 cradles are under the settling chamber, so without this the contraction and
         // sleeve 1 hang off the chamber joint. Pad (two layers, hex nut pocket in layer 1) with two cheeks glued to the sides of
         // the bottom spine; its M6 foot is screwed down to just touch the desk after module 1 is levelled on its 4 feet.
@@ -2273,7 +2189,6 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         tag(context, id + "f1p", "BUY | H2 Module 1 prop foot M6 (set after levelling)", DARK);
         tnQ = append(tnQ, hexNutMount(context, id + "tnP", -45, 12, BASE0, bodies(id + "prop" + "pad"), clr));
         tagQ(context, qUnion(tnQ), "BUY | H2 M6 hex nuts for the levelling feet (one glued in each hex pocket, one locking the foot below it)", STEEL);
-        tagQ(context, qUnion(feet3), "BUY | H2 Module 3 levelling feet M6 x4", DARK);
 
         const desks = [[-715, 185], [185, 1085]];
         for (var i = 0; i < 2; i += 1)

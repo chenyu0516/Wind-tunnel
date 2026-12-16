@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1700" height="760" viewBox="0 0 1700 760" role="img" aria-labelledby="title desc">
-<title id="title">接合剖面</title>
-<desc id="desc">天平托盤、側壁凸榫與模組 2 搖籃，以及調整腳的六角螺母座，剖面依比例。</desc>
+<title id="title">Joint sections</title>
+<desc id="desc">Sections, to scale, of the balance tray with its wall tab and the module 2 cradle, and of the hex-nut seat of a levelling foot.</desc>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6b7280"/></marker>
 <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#187c91"/></marker>
@@ -8,7 +8,7 @@
 <pattern id="hc" width="5" height="8" patternUnits="userSpaceOnUse"><path d="M0 0V8 M0 4H5" stroke="#8aa4b2" stroke-width="0.8"/></pattern>
 <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#94a3b8" stroke-width="1"/></pattern>
 <style>
-text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sans-serif;fill:#183344}
+text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 .t{font-size:24px;font-weight:700} .st{font-size:14px;fill:#526b7b}
 .l{font-size:14px;font-weight:600} .n{font-size:12px;fill:#526b7b} .d{font-size:12px;fill:#374151}
 .w{font-size:12px;fill:#c2410c;font-weight:600}
@@ -37,8 +37,8 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 .hc{fill:url(#hc);stroke:#32566b;stroke-width:1}
 </style></defs>
 <rect width="1700" height="760" rx="14" fill="#fafcfd"/>
-<text x="32.0" y="42.0" class="t" text-anchor="start" >圖 M9　接合剖面（依比例）</text>
-<text x="32.0" y="66.0" class="st" text-anchor="start" >左：托盤與模組 2 搖籃（剖於腹板 x = 245，看向 +x）　右：調整腳的六角螺母座（剖於螺桿中心，以搖籃底座為例）　單位 mm</text>
+<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M9  Joint sections (to scale)</text>
+<text x="32.0" y="66.0" class="st" text-anchor="start" >Left: tray and module 2 cradle (section through the web at x = 245, looking along +x)   Right: hex-nut seat of a levelling foot (section through the stud, cradle base shown)   mm</text>
 <rect x="60.0" y="643.0" width="435.5" height="10" style="fill:url(#hatch)"/>
 <line x1="60.0" y1="643.0" x2="495.5" y2="643.0" class="axis" style="stroke-width:2"/>
 <rect x="271.2" y="617.0" width="162.5" height="26.0" class="dark" />
@@ -56,23 +56,23 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <line x1="411.0" y1="246.5" x2="430.5" y2="246.5" class="dark" style="stroke-width:3"/>
 <rect x="411.0" y="246.5" width="19.5" height="19.5" class="tbd" />
 <line x1="420.8" y1="201.0" x2="509.0" y2="146.0" class="ext" />
-<text x="515.0" y="150.0" class="n" text-anchor="start" >側壁（壓克力 3 mm，延伸成天平箱壁）</text>
+<text x="515.0" y="150.0" class="n" text-anchor="start" >Side wall (3 mm acrylic, continues down as the balance-box wall)</text>
 <line x1="420.8" y1="246.5" x2="509.0" y2="190.0" class="ext" />
-<text x="515.0" y="194.0" class="n" text-anchor="start" >1 mm 泡棉膠帶（氣密）</text>
+<text x="515.0" y="194.0" class="n" text-anchor="start" >1 mm foam tape (airtight)</text>
 <line x1="320.0" y1="236.8" x2="509.0" y2="234.0" class="ext" />
-<text x="515.0" y="238.0" class="n" text-anchor="start" >托盤第 2 層（唇緣，套入箱壁內）</text>
+<text x="515.0" y="238.0" class="n" text-anchor="start" >Tray layer 2 (lip that fits inside the box walls)</text>
 <line x1="456.5" y1="256.2" x2="509.0" y2="278.0" class="ext" />
-<text x="515.0" y="282.0" class="n" text-anchor="start" >托盤第 1 層（比箱寬 6 mm，凸榫槽為封閉孔）</text>
+<text x="515.0" y="282.0" class="n" text-anchor="start" >Tray layer 1 (6 mm wider than the box, so the tab slot is a closed hole)</text>
 <line x1="420.8" y1="262.8" x2="509.0" y2="322.0" class="ext" />
-<text x="515.0" y="326.0" class="n" text-anchor="start" >側壁凸榫（x 215–235，在剖面後方）：只定位，不用楔子</text>
+<text x="515.0" y="326.0" class="n" text-anchor="start" >Side-wall tab (x 215–235, behind the section): locates only, no wedge</text>
 <line x1="186.8" y1="256.2" x2="509.0" y2="366.0" class="ext" />
-<text x="515.0" y="370.0" class="n" text-anchor="start" >腹板凸榫只進托盤第 1 層，第 2 層封閉（氣密）</text>
+<text x="515.0" y="370.0" class="n" text-anchor="start" >Web tab goes into tray layer 1 only; layer 2 stays closed (airtight)</text>
 <line x1="320.0" y1="350.5" x2="509.0" y2="410.0" class="ext" />
-<text x="515.0" y="414.0" class="n" text-anchor="start" >模組 2 搖籃腹板（2 層 3 mm 夾板）</text>
+<text x="515.0" y="414.0" class="n" text-anchor="start" >Module 2 cradle web (2 × 3 mm plywood)</text>
 <line x1="417.5" y1="441.5" x2="509.0" y2="454.0" class="ext" />
-<text x="515.0" y="458.0" class="n" text-anchor="start" >搖籃底座（2 層），腹板凸榫插入第 2 層</text>
+<text x="515.0" y="458.0" class="n" text-anchor="start" >Cradle base (2 layers); the web's tabs go into layer 2</text>
 <line x1="378.5" y1="558.5" x2="509.0" y2="498.0" class="ext" />
-<text x="515.0" y="502.0" class="n" text-anchor="start" >調整腳（x 261，在剖面後方）</text>
+<text x="515.0" y="502.0" class="n" text-anchor="start" >Levelling foot (x 261, behind the section)</text>
 <line x1="482.5" y1="266.0" x2="482.5" y2="431.8" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="488.5" y="352.9" class="d halo" text-anchor="start" >25.5</text>
 <line x1="980.0" y1="600.0" x2="1316.0" y2="600.0" class="axis" style="stroke-width:2"/>
@@ -91,21 +91,21 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <rect x="980.0" y="280.0" width="48.0" height="152.0" class="solid" style="fill:#ead9b8"/>
 <line x1="976.0" y1="280.0" x2="1032.0" y2="280.0" class="thin" />
 <line x1="1004.0" y1="328.0" x2="1326.0" y2="156.0" class="ext" />
-<text x="1332.0" y="160.0" class="n" text-anchor="start" >搖籃腹板（螺桿在其旁邊，不在其下）</text>
+<text x="1332.0" y="160.0" class="n" text-anchor="start" >Cradle web (the stud is beside it, not under it)</text>
 <line x1="1140.0" y1="408.0" x2="1326.0" y2="200.0" class="ext" />
-<text x="1332.0" y="204.0" class="n" text-anchor="start" >M6 螺桿可穿出底座上方</text>
+<text x="1332.0" y="204.0" class="n" text-anchor="start" >M6 stud may come up through the base</text>
 <line x1="1252.0" y1="444.0" x2="1326.0" y2="244.0" class="ext" />
-<text x="1332.0" y="248.0" class="n" text-anchor="start" >底座第 2 層：6.6 孔，螺母頂住這一層</text>
+<text x="1332.0" y="248.0" class="n" text-anchor="start" >Base layer 2: 6.6 hole; the nut bears against this layer</text>
 <line x1="1252.0" y1="468.0" x2="1326.0" y2="288.0" class="ext" />
-<text x="1332.0" y="292.0" class="n" text-anchor="start" >底座第 1 層：六角孔 10.15（對邊）</text>
+<text x="1332.0" y="292.0" class="n" text-anchor="start" >Base layer 1: hex pocket 10.15 across flats</text>
 <line x1="1176.0" y1="480.0" x2="1326.0" y2="332.0" class="ext" />
-<text x="1332.0" y="336.0" class="n" text-anchor="start" >M6 螺母（環氧膠固定，下方凸出 2 mm）</text>
+<text x="1332.0" y="336.0" class="n" text-anchor="start" >M6 nut (epoxied in, 2 mm proud below)</text>
 <line x1="1176.0" y1="516.0" x2="1326.0" y2="376.0" class="ext" />
-<text x="1332.0" y="380.0" class="n" text-anchor="start" >M6 鎖緊螺母（鎖在固定螺母上，不鎖在木板上）</text>
+<text x="1332.0" y="380.0" class="n" text-anchor="start" >M6 lock nut (tightened against the glued nut, not the plywood)</text>
 <line x1="1212.0" y1="552.0" x2="1326.0" y2="420.0" class="ext" />
-<text x="1332.0" y="424.0" class="n" text-anchor="start" >調整腳（自購，M6 螺桿）</text>
+<text x="1332.0" y="424.0" class="n" text-anchor="start" >Levelling foot (bought, M6 stud)</text>
 <line x1="1268.0" y1="600.0" x2="1326.0" y2="464.0" class="ext" />
-<text x="1332.0" y="468.0" class="n" text-anchor="start" >桌面</text>
+<text x="1332.0" y="468.0" class="n" text-anchor="start" >Desk</text>
 <line x1="964.0" y1="496.0" x2="964.0" y2="456.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="958.0" y="480.0" class="d halo" text-anchor="end" >5</text>
 <line x1="940.0" y1="480.0" x2="940.0" y2="432.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>

@@ -2,13 +2,10 @@
 
 **A desk-top suction wind tunnel that measures drag and downforce on a 1:43 model car to about 1 mN (0.1 gram-force) at 12–14 m/s, built for NT$5,000 or less.**
 
-The duct is about 1.8 m long and splits into three modules that one person can carry to a classroom and set up on desks. An Arduino Uno runs everything: four 12 V computer fans, the force balance, a home-made barometer-pair speed sensor and the data log. It is the full 1:18 design scaled down by 0.42, with the same principles: suction (fan downstream), a 6:1 contraction, a sealed balance, and zeroing before and after every measurement. The balance now uses two load cells bolted in series with no slide (C), and every part is cut on a 3 mm laser cutter or 3D-printed.
+The duct is about 1.8 m long and splits into three modules that one person can carry to a classroom and set up on desks. An Arduino Uno runs everything: four 12 V computer fans, the force balance, a home-made barometer-pair speed sensor and the data log. The design uses suction with the fans downstream, a 6:1 contraction, a sealed balance, and zeroing before and after each measurement. The balance now uses two load cells bolted in series with no slide (C), and every part is cut on a 3 mm laser cutter or 3D-printed.
 
 Related files:
 
-- Full 1:18 design (reference only): [archive/full_1to18/build_plan.md](archive/full_1to18/build_plan.md)
-- Research method (paper format): [model.md](model.md)
-- Parts list and prices: [shopping_list.md](shopping_list.md)
 - Exact numbers: [spec/mini.json](spec/mini.json); recompute with `python3 tools/mini_calc.py`, check with `python3 tools/test_mini.py` (22 checks)
 - 3D model: [cad/mini_tunnel.fs](cad/mini_tunnel.fs) (Onshape FeatureScript)
 
@@ -29,13 +26,13 @@ Here $F$ is the force, $C$ its coefficient ($C_D$ for drag, $C_L$ for lift or do
 | 12 | 86 | 34 | 30 | 2.9% | Lowest speed for coefficient-grade data |
 | 14 | 118 | 47 | 40 | 2.1% | Top target |
 
-**Only data at 12 m/s and above count as coefficient-grade**, because that is where 1 mN falls below 3% of the drag. Class demos run at 10 m/s and show differences, such as adding a wing or changing ride height. The air speed does not need to be scaled with the model; the full version's [design notes](archive/full_1to18/airflow_design.zh-TW.md) explain why.
+**Only data at 12 m/s and above count as coefficient-grade**, because that is where 1 mN falls below 3% of the drag. Class demos run at 10 m/s and show differences, such as adding a wing or changing ride height. Use the measured tunnel speed to calculate the model's coefficients. The model operates at a lower Reynolds number than a full-size car, so use comparable runs to evaluate changes to the model.
 
 ## Layout
 
-The air path runs in a straight line from the inlet bell to the fan box, as figures M1–M8 show to scale.
+The air path runs in a straight line from the inlet bell to the fan box, as shown to scale in figure M1.
 
-![Mini tunnel overview: side and top views, to scale.](figures/en/M1-airpath.svg)
+![Mini tunnel overview: side and top views, to scale.](figures/M1-airpath.svg)
 
 The duct is 1,744 mm long from the front of the inlet bell to the fan-box outlet. With 0.4 m clear in front of the inlet and 0.8 m behind the exhaust, it needs about 3.0 m of straight space. Never point the exhaust at people. The tunnel splits into three modules (see H).
 
@@ -80,9 +77,9 @@ The air path straightens the incoming air, speeds it up 6×, passes it over the 
   - **Gussets:** each gusset's front edge has a tab that goes through a closed slot in lip layer 1 (layer 2 covers it), so the lip is located by the gussets, not by glue on a 3 mm edge.
   - **Inlet collar:** four strips with finger-jointed corners glued round the chamber's inlet end (x −633 to −593). Each gusset tail sits in a notch in the collar that is closed at its downstream end, so each tail is glued on three sides instead of along one 3 × 30 mm edge.
 
-**A2. Contraction.** The contraction uses the full version's curve, scaled down. The widths and heights in figure M2 are the **inside** (air passage) dimensions at each station.
+**A2. Contraction.** The contraction uses a fifth-order wall curve. The widths and heights in figure M2 are the **inside** (air passage) dimensions at each station.
 
-![Contraction wall curves, to scale, with the passage size at each station.](figures/en/M2-contraction.svg)
+![Contraction wall curves, to scale, with the passage size at each station.](figures/M2-contraction.svg)
 
 Build it from four 1 mm PET sheets bent over 7 plywood ribs, held in place by four plywood spines. Ribs and spines are 6 mm thick, made as two laser-cut 3 mm layers glued together.
 
@@ -97,7 +94,7 @@ Build it from four 1 mm PET sheets bent over 7 plywood ribs, held in place by fo
 - **Why spines:** the ribs drop into slots that are already evenly spaced and square, so nothing has to be aligned by hand.
 - **Assembly:** lay the bottom spine's straight edge on a flat board as the datum and push the ribs into its slots. Fit the side spines, then the top spine. Then fit the sheets in the order bottom, sides, top:
   - **How a sheet is held:** it is bonded to every rib in that rib's glue groove, over a 3 mm band all round, and to its spine along the spine's whole inner edge. A sheet bent to the contraction curve springs back toward flat, so in the inlet half it pulls inward, away from the ribs, and suction adds to that. A bead along a bare rib edge is only a line of glue in peel, which is why the ribs have grooves.
-  - **Glue:** sand the sheet's outside lightly where it meets the ribs and spines (PET bonds poorly when glossy). Fill each groove from the downstream side with 5-minute epoxy (`AB膠`) or a low-temperature hot-glue gun. A high-temperature gun can soften 1 mm PET (it softens at about 75 °C). All seven grooves take about 45 ml.
+  - **Glue:** sand the sheet's outside lightly where it meets the ribs and spines (PET bonds poorly when glossy). Fill each groove from the downstream side with 5-minute epoxy or a low-temperature hot-glue gun. A high-temperature gun can soften 1 mm PET (it softens at about 75 °C). All seven grooves take about 45 ml.
   - **While it sets:** hold the sheet out against the layer-1 edges, for example with foam blocks wedged between opposite sheets, especially in the inlet half.
   - **Corners:** the side sheets cover the edges of the top and bottom sheets. Seal the four corners from outside between the ribs with aluminium foil tape.
   - **Glue lines on the sheets:** the PET flat patterns carry score lines: two across the sheet at each rib, marking the band that sits in that rib's groove, and one along the middle where the spine touches. Glue and sand only inside those bands. Score them, don't cut them. The score lines come out of the DXF as open lines, while every cut line is a closed outline, so in LightBurn *Edit → Select Open Shapes* picks them all at once; put them on a score layer (low power, fast). Check the setting on a scrap of PET first.
@@ -121,13 +118,13 @@ The step from the contraction exit into the test section must be **≤ 0.3 mm an
 **A3. Test section.** The test section is four laser-cut 3 mm clear acrylic panels: the floor, the two side walls and the roof are finger-jointed and solvent-welded into one closed box.
 - **Panels:** each side panel is one piece with the balance-box wall below the floor (C). The 1 mm static taps (entrance ring at x = 30 and the side-wall taps) are cut by the laser, square to the wall.
 - **Why acrylic:** polycarbonate cannot be laser-cut cleanly. Acrylic is stiffer, so the roof sags less (under 0.23 mm at 14 m/s), but it is more brittle. Glue it with solvent cement, not superglue, and keep screws away from the edges.
-- **Floor to walls: finger joints.** Both long edges of the floor are finger-jointed into the side walls, 17 fingers of about 20 mm per side, with the walls owning the two end fingers. Under the balance box, where a wall continues down, the floor's fingers pass through slots in the wall. The fingers square the panels while you glue, and the inside surface stays flush. Hold the three panels square on a flat board, then run capillary solvent cement (Weld-On 4 type, `壓克力膠水`) along every joint with a needle bottle; it wicks into the fingers. The two balance-box end walls are finger-jointed the same way: each is as wide as the box outside, shares 5 fingers of about 17 mm with each side wall along the vertical corners (the side walls own the end ones), and has two 20 mm tabs up into slots in the floor, flush with its top. Run the cement along every joint.
+- **Floor to walls: finger joints.** Both long edges of the floor are finger-jointed into the side walls, 17 fingers of about 20 mm per side, with the walls owning the two end fingers. Under the balance box, where a wall continues down, the floor's fingers pass through slots in the wall. The fingers square the panels while you glue, and the inside surface stays flush. Hold the three panels square on a flat board, then run capillary solvent cement (Weld-On 4 type) along every joint with a needle bottle; it wicks into the fingers. The two balance-box end walls are finger-jointed the same way: each is as wide as the box outside, shares 5 fingers of about 17 mm with each side wall along the vertical corners (the side walls own the end ones), and has two 20 mm tabs up into slots in the floor, flush with its top. Run the cement along every joint.
 - **Roof: finger-jointed and welded, like the floor.** The roof is as wide as the walls' outside (174 mm), and the walls run up to its top (z = 129 mm). Along both top corners they share 17 fingers of about 20 mm, the walls owning the end ones, and the joint is run with capillary solvent cement like the floor. The test section is then one closed, rigid, sealed acrylic box: no brackets, screws, shims or tape. The car goes in and out through the hatch (H4).
   - **Why not adjustable any more:** the roof's outlet end sits inside sleeve 2 (0.3 mm clearance) and meets the 126 mm diffuser inlet, so shimming it up would jam it in the sleeve and leave a forward-facing step into the diffuser. The roof is flat, so the static pressure falls slightly along the test section; the drag is corrected for this from the side-wall taps (F, pressure gradient).
   - **Hatch:** the roof carries the car hatch (H4).
 - **Sleeves:** the inlet end slides 20 mm into sleeve 1 on the contraction; the outlet end slides 20 mm into sleeve 2, which is keyed into a two-layer plywood frame around the diffuser inlet (see H1). The entrance pressure taps (D2) therefore sit at x = 30 mm, just clear of sleeve 1.
 
-![Test section: side and top views with ground plate, car, Pitot tube, pressure taps, survey points, balance box and car hatch.](figures/en/M3-test-section.svg)
+![Test section: side and top views with ground plate, car, Pitot tube, pressure taps, survey points, balance box and car hatch.](figures/M3-test-section.svg)
 
 **A4. Diffuser.** The diffuser slows the air from 168 × 126 to 240 × 240, exactly the size of the 2 × 2 fan array. It is four flat trapezoid panels, so nothing needs bending. Its equivalent cone half-angle is 4.7°, below the 5° limit where flow starts to separate. A safety mesh with 5–10 mm openings (7 mm in the CAD) is clamped between the fan plate and the fans (A5).
 - **Corners:** the top and bottom panels run the full outside width and the sides the full outside height, and along each 650 mm corner they share 33 alternating fingers of about 20 mm (the sides own the end ones), like the test section. The panels are trapezoids, so the fingers follow the sloping edge; the corner is less than 4° off square, so the fingers still slide together. Butt joints along 650 mm corners would rely on glue alone.
@@ -149,7 +146,7 @@ The step from the contraction exit into the test section must be **≤ 0.3 mm an
 - **Weight:** the four fans weigh about 1.3 kg.
 - **Before buying all four:** buy one fan and one board, and run [arduino/fan_pwm_test](arduino/fan_pwm_test/fan_pwm_test.ino) through that board. It passes if, at 1 kHz, 122 Hz or 30 Hz, the speed rises smoothly from 30% to 100% duty and never drops back to the slow start; 5 m/s needs about 34% of full fan speed. A whine or buzz at the PWM frequency is not a failure. If it fails, see "Why it could fail".
 
-![Estimated fan curves at different PWM duty and where they meet the tunnel system curve (4 × QFR1212GHE, one layer).](figures/en/M6-fan-curve.svg)
+![Estimated fan curves at different PWM duty and where they meet the tunnel system curve (4 × QFR1212GHE, one layer).](figures/M6-fan-curve.svg)
 
 ### B. Ground plate and wheel supports
 
@@ -162,7 +159,7 @@ The car stands on a flat ground plate, with each wheel resting in a saddle on a 
 
 **Fitting a different car.** The windows allow axles within ±6 mm of x = 147 and 210 and a track of 30–46 mm (wheel centres), which covers most 1:43 saloons and hatchbacks. Each car needs a **car-fit kit**: one laser-cut car carrier (C) and four printed wheel inserts. To make one, measure the wheel centres and put them in `CAR_AXLES` and `CAR_TRACK` at the top of the FeatureScript; the carrier's post holes and the inserts move with them. Then export the carrier from the laser view and the inserts for printing. To change cars, swap the inserts from above and the carrier from below (tray out), set the saddle heights with the post nuts, and re-check the 2 × 2 calibration (F).
 
-![V-saddle cross-section (to scale) and the balance stack below (schematic).](figures/en/M4-saddle-and-balance.svg)
+![V-saddle cross-section (to scale) and the balance stack below (schematic).](figures/M4-saddle-and-balance.svg)
 
 ### C. Balance
 
@@ -172,11 +169,11 @@ The balance splits the force on the car into a drag reading and a vertical readi
 
 1. **Car and frame.** The four saddles stand on four posts: M3 threaded rods screwed into the saddles. The frame plate has two 3 mm plywood layers that are **not** glued together. The lower layer carries the cell and lug screws and has a window under each post. The upper layer is the **car carrier**, one per car, with 3.2 mm holes at that car's wheels; it sits on two dowels in the lower layer and is held by four M3 screws. Each post is clamped to the carrier by a nut above it and a nut below it (the lower nut sits in the window). The nuts set each saddle's height and lock it, so the car, saddles, posts and frame move as one rigid body.
 2. **1 kg vertical load cell.** The frame sits on a printed spacer on the free end of this cell; two M4 bolts go down through frame and spacer into the cell. It lies flat and reads weight plus downforce.
-3. **Corner bracket.** The vertical cell's other end is bolted with two M4 bolts from below to a bought 2 mm steel angle bracket (角碼).
+3. **Corner bracket.** The vertical cell's other end is bolted with two M4 bolts from below to a bought 2 mm steel angle bracket.
 4. **100 g drag load cell.** This cell stands upright just downstream of the bracket's vertical leg; two M3 bolts go through the leg into its top end. The car's weight runs along its length, while drag bends it fore and aft, its sensing direction.
 5. **Base and tray.** The drag cell's lower end is bolted (two M3) to a second steel angle bracket, the foot. Its other leg is screwed down to the base plate with two M3 screws from below and nuts on top. The down-stop pillar and the stop fork each have two M3 heat-set inserts underneath and are screwed down through the base plate from below (the heads sit in counterbores in its lower layer). The base plate bolts to the removable tray (four M3 bolts, nuts under the tray).
 
-**Steel brackets.** Both cell joints are ordinary 2 mm steel angle brackets (`角碼`), about 30 × 20 mm legs and 16 mm wide, instead of printed parts: stiffer, and two fewer parts to print. Drill them to the CAD (corner bracket: 2 × 4.3 mm for the 1 kg cell and 2 × 3.4 mm for the drag cell; foot: 2 × 3.4 mm into the cell and 2 × 3.4 mm for the base plate). Mark the holes from the cells themselves, so they match the cells bought.
+**Steel brackets.** Both cell joints are ordinary 2 mm steel angle brackets, about 30 × 20 mm legs and 16 mm wide, instead of printed parts: stiffer, and two fewer parts to print. Drill them to the CAD (corner bracket: 2 × 4.3 mm for the 1 kg cell and 2 × 3.4 mm for the drag cell; foot: 2 × 3.4 mm into the cell and 2 × 3.4 mm for the base plate). Mark the holes from the cells themselves, so they match the cells bought.
 
 **Load-cell holes.** Small bar cells have two threaded holes at each end. The CAD assumes TAL220/TAL221-style holes: two M4 holes 5 and 20 mm from each end of the 1 kg cell, two M3 holes 6 and 14 mm from each end of the 100 g cell. These are the named constants `VCELL_HOLES` and `DCELL_HOLES` at the top of the FeatureScript; measure the cells bought and change them there, and every matching hole in the frame, spacer and both brackets moves with them.
 
@@ -217,7 +214,7 @@ The CAD draws the 100 g drag cell as a 12.7 × 12.7 × 47 mm placeholder. Resize
 
 The Arduino Uno holds the speed, runs each force measurement, cuts the fans when needed and logs everything to a laptop.
 
-![Arduino Uno wiring: fans, two HX711s, two BMP280s, safety switches and optional outputs.](figures/en/M5-uno-wiring.svg)
+![Arduino Uno wiring: fans, two HX711s, two BMP280s, safety switches and optional outputs.](figures/M5-uno-wiring.svg)
 
 - **Constant speed:** the Uno reads the pressure difference from the barometer pair (D2), computes $q$ and $U$, and adjusts the PWM duty with a PID loop to hold the set speed. D9 (Timer1) drives the four inputs of the MOSFET board. D10 shares Timer1, so leave it free. Each board input lights an optocoupler LED (about 4–8 mA), so four inputs on one pin draw 16–32 mA, which can exceed the Uno's 20 mA per pin. Measure the total current of the four joined inputs; if it is over 20 mA, drive them through a small NPN transistor (for example a 2N2222 with a 1 kΩ base resistor). The PWM frequency is the one that passed fan_pwm_test.
 - **Automatic force run:** one button runs "zero 30 s → ramp up → settle 60 s → record 30 s → stop → re-zero within two minutes". If the zero shifts by more than 1 mN, the run is flagged as invalid.
@@ -234,7 +231,7 @@ The Arduino Uno holds the speed, runs each force measurement, cuts the fans when
 
 A pair of BMP280 barometers on the two wall-tap rings measures the pressure difference that sets the speed. A bought digital differential-pressure sensor (ABP2, SDP810) costs NT$1,100–1,600 with shipping; the pair costs about NT$120–300.
 
-![Speed sensor: the two barometer canisters on the electronics board and their tubes to the wall rings.](figures/en/M7-speed-sensors.svg)
+![Speed sensor: the two barometer canisters on the electronics board and their tubes to the wall rings.](figures/M7-speed-sensors.svg)
 
 At 5–14 m/s the dynamic pressure is only 15–118 Pa. Each BMP280 reads absolute pressure; one sits on the high side, one on the low side, and the Uno subtracts them. From the factory the two differ by about ±12 Pa, so the pair is **zeroed with the fans off before every run** (5 s average, offset subtracted). After zeroing the error is about ±0.7 Pa: noise averaged over 1 s plus a 0.3 K temperature difference between the two. That is ±0.4% in speed at 12 m/s and ±2.5% at 5 m/s.
 
@@ -267,7 +264,7 @@ Why it is connected this way:
 
 **Bench calibration (fans off, figure M8).** A syringe and a home-made inclined water manometer give known pressures to check the pair before it goes on the tunnel.
 
-![Bench calibration of the speed sensor: syringe, tee and 1:10 inclined water manometer.](figures/en/M8-sensor-calibration.svg)
+![Bench calibration of the speed sensor: syringe, tee and 1:10 inclined water manometer.](figures/M8-sensor-calibration.svg)
 
 1. Make a 1:10 inclined water manometer: clear tube fixed to a board ≥ 300 mm long, one end raised to a 1:10 slope, water with food colouring. 1 mm along the tube ≈ 0.98 Pa.
 2. Connect the syringe, the manometer and the low canister with one tee. Leave the high canister open to the room.
@@ -281,7 +278,7 @@ Why it is connected this way:
 | Situation | Use |
 | --- | --- |
 | The pair passes bench calibration (linearity ≤ 0.5 Pa or 1%, hysteresis ≤ 0.5 Pa, no leak) and drifts less than 2 Pa within 2 minutes of zeroing | **The pair controls the speed** |
-| It drifts more than 2 Pa in 2 minutes, or is too noisy at 5 m/s | First improve the foam wrap, average longer when zeroing and re-zero more often. If that is not enough, **C:** buy a Honeywell ABP2MRRN001ND2A3XX (option C in the [shopping list](shopping_list.md)), or calibrate a "PWM → speed" table with the water manometer |
+| It drifts more than 2 Pa in 2 minutes, or is too noisy at 5 m/s | First improve the foam wrap, average longer when zeroing and re-zero more often. If that is not enough, **C:** buy a Honeywell ABP2MRRN001ND2A3XX, or calibrate a "PWM → speed" table with the water manometer |
 
 ### E. Flow visualization
 
@@ -364,7 +361,7 @@ Every module stands on cradles with M6 levelling feet with rubber pads, so it ca
 - **Position:** the feet sit beside the cradle webs so the stud can come up through the base past the web (about 15 mm with a 20 mm stud).
 - **Module 2: a cradle under the balance tray.** The tray is 31.5 mm above the other foot mounts. Earlier it stood on four risers, each a stack of ten 24 × 24 mm plywood squares, because a laser part can only be 3 mm thick: 44 small parts and ten glue lines per riser for what is just a spacer. It now stands on a cradle like the others: a 186 × 180 mm base and two webs (x = 112–118 and 242–248), 25.5 mm tall, whose top tabs go into tray layer 1 and stop under the closed layer 2, so the box stays airtight. The base, two webs and the tray form one rigid unit that carries the balance.
 
-![Sections through the tray, its wall tab and the module 2 cradle, and through the hex-nut seat of a levelling foot.](figures/en/M9-screw-joints.svg)
+![Sections through the tray, its wall tab and the module 2 cradle, and through the hex-nut seat of a levelling foot.](figures/M9-screw-joints.svg)
 
 | Module | Feet (x, y in mm) |
 | --- | --- |
@@ -400,7 +397,7 @@ The CAD shows the screws tightened (transport position).
 The car goes in and out through a hatch in the test-section roof: a 180 × 150 mm opening at x = 120–300.
 
 - **Plug and cover:** an acrylic plug fills the opening and sits 0.5 mm up inside it, a slight recess and never a step into the flow. An acrylic cover glued on top rests on a foam-tape gasket. That is the whole hatch: two glued rectangles. The plug locates it in the opening, and because the tunnel runs below room pressure, suction holds it shut, so it needs no magnets or latch. A 30 × 12 mm lift tab on the cover overhangs the left wall by 11 mm, to lift it with a finger.
-- **Interlock:** a wired magnetic door sensor (MC-38 type, D8). The switch half is glued flat on the roof top just upstream of the cover (x = 92–106, y = −70 to −43), and the magnet half is glued on the cover beside it, 4 mm away. The contacts are closed while the magnet is beside the switch, so D8 reads LOW with the hatch shut, as the sketch expects. Lifting the hatch opens them and stops the fans at once (D). Buy the type whose contacts are **closed when the magnet is near** (sold as 常閉 / NC, for alarm panels) and check it with a multimeter.
+- **Interlock:** a wired magnetic door sensor (MC-38 type, D8). The switch half is glued flat on the roof top just upstream of the cover (x = 92–106, y = −70 to −43), and the magnet half is glued on the cover beside it, 4 mm away. The contacts are closed while the magnet is beside the switch, so D8 reads LOW with the hatch shut, as the sketch expects. Lifting the hatch opens them and stops the fans at once (D). Buy the type whose contacts are **closed when the magnet is near** (sold as NC, for alarm panels) and check it with a multimeter.
 - **Placing the car:** lift the hatch, set the car on the saddles, press it down gently and close the hatch. The overload stops (C) protect the load cells from the press.
 - **Flow survey:** the survey stations (x = 126 and 231, figure M3) now fall inside the hatch, so the survey holes go through the plug and cover. Tape them over for force runs.
 
@@ -455,7 +452,7 @@ Setup puts the modules down from the reference end outward, then frees the balan
 
 ## Budget
 
-The low estimate fits NT$5,000 and the high one does not, so the low-cost route is required. Items, specifications, Shopee search terms and the reasons behind the high estimate are in [shopping_list.md](shopping_list.md).
+The low estimate fits the NT$5,000 cap. Recheck prices before ordering, especially the fan estimate carried over from the fallback model.
 
 | Item | Estimate NT$ | Basis |
 | --- | --- | --- |
@@ -476,7 +473,7 @@ The low estimate fits NT$5,000 and the high one does not, so the low-cost route 
 | Portability: 21 × M6 levelling feet + 42 M6 nuts, 2 transport-lock thumb screws, 2 pressure quick-connects | 290–580 | Estimate |
 | **Total** | **3,490–7,580** | |
 
-To stay at NT$5,000, use an old PC power supply, a cheap car, and school tools and scrap wherever possible. With one fan layer and one speed sensor the low estimate leaves about NT$1,500 for price surprises, but the high estimate is still over the cap. The speed sensor and the calibration manometer cannot be cut.
+To stay at NT$5,000, reuse an ATX supply rated for at least 12 A on the 12 V rail, look for refurbished fans at NT$375 or less each, choose a low-cost closed-body car, use inline fuse holders, and borrow school tools and use scrap where possible. With one fan layer and one speed sensor the low estimate leaves about NT$1,500 for price surprises, but the high estimate is still over the cap. The speed sensor and the calibration manometer cannot be cut.
 
 ## Operating procedure
 

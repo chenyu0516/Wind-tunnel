@@ -1,5 +1,5 @@
 {
-  "_about": "Agent-facing spec for the MINI class-project tunnel (1:43 car, Arduino Uno control, budget <= NT$5,000). Geometry is the 1:18 design (spec/geometry.json) scaled by 0.42, except: fan end (2x2 array of 120 mm 12 V fans, square diffuser exit), fixed V-saddles instead of rollers, 3 mm panels, and spacing rules scaled. Units mm unless the key says otherwise. 'tbd' = decide after measuring the purchased car or parts.",
+  "_about": "Agent-facing spec for the MINI class-project tunnel (1:43 car, Arduino Uno control, budget <= NT$5,000). Geometry is the original 1:18 design scaled by 0.42, except: fan end (2x2 array of 120 mm 12 V fans, square diffuser exit), fixed V-saddles instead of rollers, 3 mm panels, and spacing rules scaled. Units mm unless the key says otherwise. 'tbd' = decide after measuring the purchased car or parts.",
   "scale_factor": 0.42,
 
   "frame": {

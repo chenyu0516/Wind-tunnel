@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
-<title id="title">迷你風洞總覽</title>
-<desc id="desc">迷你版（1:43）氣流通道側視與俯視，依比例。</desc>
+<title id="title">Mini tunnel overview</title>
+<desc id="desc">Mini (1:43) air path, side and top views, to scale.</desc>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6b7280"/></marker>
 <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#187c91"/></marker>
@@ -8,7 +8,7 @@
 <pattern id="hc" width="5" height="8" patternUnits="userSpaceOnUse"><path d="M0 0V8 M0 4H5" stroke="#8aa4b2" stroke-width="0.8"/></pattern>
 <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#94a3b8" stroke-width="1"/></pattern>
 <style>
-text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sans-serif;fill:#183344}
+text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 .t{font-size:24px;font-weight:700} .st{font-size:14px;fill:#526b7b}
 .l{font-size:14px;font-weight:600} .n{font-size:12px;fill:#526b7b} .d{font-size:12px;fill:#374151}
 .w{font-size:12px;fill:#c2410c;font-weight:600}
@@ -37,8 +37,8 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 .hc{fill:url(#hc);stroke:#32566b;stroke-width:1}
 </style></defs>
 <rect width="1400" height="900" rx="14" fill="#fafcfd"/>
-<text x="32.0" y="42.0" class="t" text-anchor="start" >圖 M1　迷你風洞總覽（1:43，依比例）</text>
-<text x="32.0" y="66.0" class="st" text-anchor="start" >上：側視　下：俯視　單位 mm　藍色箭頭為氣流方向　各段風速以測試段 14 m/s 計</text>
+<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M1  Mini tunnel overview (1:43, to scale)</text>
+<text x="32.0" y="66.0" class="st" text-anchor="start" >Top: side view   Bottom: top view   mm   Blue arrows: flow   Section speeds for 14 m/s in the test section</text>
 <path d="M209.1,234.2 L196.0,234.2 A26.0,26.0 0 0 0 170.0,208.2" class="shell0" />
 <line x1="209.1" y1="234.2" x2="367.2" y2="234.2" class="shell0" />
 <polyline points="367.2,234.2 369.6,234.2 372.1,234.2 374.6,234.2 377.1,234.3 379.6,234.3 382.0,234.3 384.5,234.4 387.0,234.5 389.5,234.6 392.0,234.8 394.4,235.0 396.9,235.2 399.4,235.4 401.9,235.7 404.4,236.0 406.8,236.3 409.3,236.7 411.8,237.1 414.3,237.5 416.8,238.0 419.2,238.5 421.7,239.1 424.2,239.7 426.7,240.3 429.2,241.0 431.6,241.7 434.1,242.4 436.6,243.2 439.1,244.0 441.6,244.8 444.0,245.7 446.5,246.6 449.0,247.5 451.5,248.4 454.0,249.4 456.4,250.4 458.9,251.4 461.4,252.4 463.9,253.5 466.4,254.5 468.8,255.6 471.3,256.7 473.8,257.8 476.3,258.9 478.8,260.0 481.2,261.2 483.7,262.3 486.2,263.4 488.7,264.5 491.2,265.7 493.6,266.8 496.1,267.9 498.6,269.0 501.1,270.1 503.6,271.1 506.0,272.2 508.5,273.2 511.0,274.3 513.5,275.3 516.0,276.2 518.4,277.2 520.9,278.1 523.4,279.0 525.9,279.9 528.4,280.8 530.8,281.6 533.3,282.4 535.8,283.1 538.3,283.8 540.8,284.5 543.2,285.1 545.7,285.8 548.2,286.3 550.7,286.9 553.2,287.4 555.6,287.8 558.1,288.3 560.6,288.7 563.1,289.0 565.6,289.3 568.0,289.6 570.5,289.9 573.0,290.1 575.5,290.3 578.0,290.4 580.4,290.6 582.9,290.7 585.4,290.8 587.9,290.8 590.4,290.9 592.8,290.9 595.3,290.9 597.8,290.9 600.3,290.9" class="shell0" />
@@ -101,42 +101,42 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <line x1="1256.2" y1="680.0" x2="1314.5" y2="680.0" class="air" marker-end="url(#f)"/>
 <rect x="653.6" y="354.2" width="130.2" height="1.9" class="solid" />
 <rect x="679.6" y="331.9" width="65.1" height="20.5" class="car" rx="2"/>
-<text x="40.0" y="300.0" class="l" text-anchor="start" >側視圖</text>
-<text x="40.0" y="660.0" class="l" text-anchor="start" >俯視圖</text>
+<text x="40.0" y="300.0" class="l" text-anchor="start" >Side view</text>
+<text x="40.0" y="660.0" class="l" text-anchor="start" >Top view</text>
 <line x1="170.0" y1="175.0" x2="209.1" y2="175.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="189.5" y="170.0" class="d halo" text-anchor="middle" >63</text>
-<text x="189.5" y="139.0" class="l" text-anchor="middle" >喇叭口</text>
+<text x="189.5" y="139.0" class="l" text-anchor="middle" >Inlet bell</text>
 <line x1="209.1" y1="175.0" x2="367.2" y2="175.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="288.1" y="170.0" class="d halo" text-anchor="middle" >255</text>
-<text x="288.1" y="153.0" class="l" text-anchor="middle" >穩定段</text>
+<text x="288.1" y="153.0" class="l" text-anchor="middle" >Settling</text>
 <line x1="367.2" y1="175.0" x2="601.5" y2="175.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="484.3" y="170.0" class="d halo" text-anchor="middle" >378</text>
-<text x="484.3" y="153.0" class="l" text-anchor="middle" >收縮段</text>
+<text x="484.3" y="153.0" class="l" text-anchor="middle" >Contraction</text>
 <line x1="601.5" y1="175.0" x2="809.8" y2="175.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="705.7" y="170.0" class="d halo" text-anchor="middle" >336</text>
-<text x="705.7" y="153.0" class="l" text-anchor="middle" >測試段</text>
+<text x="705.7" y="153.0" class="l" text-anchor="middle" >Test section</text>
 <line x1="809.8" y1="175.0" x2="1212.8" y2="175.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="1011.3" y="170.0" class="d halo" text-anchor="middle" >650</text>
-<text x="1011.3" y="153.0" class="l" text-anchor="middle" >擴散段</text>
+<text x="1011.3" y="153.0" class="l" text-anchor="middle" >Diffuser</text>
 <line x1="1212.8" y1="175.0" x2="1251.3" y2="175.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="1232.1" y="170.0" class="d halo" text-anchor="middle" >62</text>
-<text x="1232.1" y="139.0" class="l" text-anchor="middle" >風扇</text>
+<text x="1232.1" y="139.0" class="l" text-anchor="middle" >Fans</text>
 <line x1="170.0" y1="112.0" x2="1251.3" y2="112.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="710.6" y="107.0" class="d halo" text-anchor="middle" >風管全長 1,744</text>
-<text x="314.5" y="324.0" class="d halo" text-anchor="middle" >高 309</text>
-<text x="638.7" y="334.0" class="d halo" text-anchor="middle" >高 126</text>
-<text x="1097.5" y="324.0" class="d halo" text-anchor="middle" >出口 240×240</text>
-<text x="314.5" y="672.0" class="d halo" text-anchor="middle" >寬 412</text>
-<text x="706.9" y="672.0" class="d halo" text-anchor="middle" >寬 168</text>
-<text x="1097.5" y="672.0" class="d halo" text-anchor="middle" >出口 240×240</text>
+<text x="710.6" y="107.0" class="d halo" text-anchor="middle" >Duct length 1,744</text>
+<text x="314.5" y="324.0" class="d halo" text-anchor="middle" >H 309</text>
+<text x="638.7" y="334.0" class="d halo" text-anchor="middle" >H 126</text>
+<text x="1097.5" y="324.0" class="d halo" text-anchor="middle" >Exit 240×240</text>
+<text x="314.5" y="672.0" class="d halo" text-anchor="middle" >W 412</text>
+<text x="706.9" y="672.0" class="d halo" text-anchor="middle" >W 168</text>
+<text x="1097.5" y="672.0" class="d halo" text-anchor="middle" >Exit 240×240</text>
 <text x="314.5" y="702.0" class="d halo" text-anchor="middle" >2.3 m/s</text>
 <text x="706.9" y="702.0" class="d halo" text-anchor="middle" >14.0 m/s</text>
 <text x="1072.7" y="702.0" class="d halo" text-anchor="middle" >5.1 m/s</text>
-<text x="254.3" y="224.2" class="n halo" text-anchor="middle" >吸管蜂巢 + 2 片網</text>
-<text x="1231.4" y="245.6" class="n halo" text-anchor="middle" >4 × 120 mm 風扇（一層）</text>
-<text x="1212.8" y="422.4" class="n halo" text-anchor="end" >安全網</text>
-<text x="705.7" y="386.0" class="n halo" text-anchor="middle" >地面板 + 1:43 車模</text>
-<text x="40.0" y="850.0" class="l" text-anchor="start" >← 進氣端淨空 ≥ 420</text>
-<text x="1360.0" y="850.0" class="l" text-anchor="end" >排氣端淨空 ≥ 840 →</text>
-<text x="700.0" y="850.0" class="l" text-anchor="middle" >風管 1,744 + 淨空 1,260 ≈ 3.0 m（約兩張課桌長）</text>
+<text x="254.3" y="224.2" class="n halo" text-anchor="middle" >Straw honeycomb + 2 screens</text>
+<text x="1231.4" y="245.6" class="n halo" text-anchor="middle" >4 × 120 mm fans (one layer)</text>
+<text x="1212.8" y="422.4" class="n halo" text-anchor="end" >Safety mesh</text>
+<text x="705.7" y="386.0" class="n halo" text-anchor="middle" >Ground plate + 1:43 car</text>
+<text x="40.0" y="850.0" class="l" text-anchor="start" >← Inlet clearance ≥ 420</text>
+<text x="1360.0" y="850.0" class="l" text-anchor="end" >Exhaust clearance ≥ 840 →</text>
+<text x="700.0" y="850.0" class="l" text-anchor="middle" >Duct 1,744 + clearance 1,260 ≈ 3.0 m (about two desks long)</text>
 </svg>

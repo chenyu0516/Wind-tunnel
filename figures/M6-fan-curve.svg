@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="640" viewBox="0 0 1240 640" role="img" aria-labelledby="title desc">
-<title id="title">風扇曲線與系統曲線</title>
-<desc id="desc">4 個 120 mm 風扇（一層並聯）在不同 PWM 下的估計曲線，與迷你風洞系統曲線的交點。</desc>
+<title id="title">Fan and system curves</title>
+<desc id="desc">Estimated curves of 4 × 120 mm fans (one layer, in parallel) at different PWM and where they meet the mini tunnel's system curve.</desc>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6b7280"/></marker>
 <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#187c91"/></marker>
@@ -8,7 +8,7 @@
 <pattern id="hc" width="5" height="8" patternUnits="userSpaceOnUse"><path d="M0 0V8 M0 4H5" stroke="#8aa4b2" stroke-width="0.8"/></pattern>
 <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#94a3b8" stroke-width="1"/></pattern>
 <style>
-text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sans-serif;fill:#183344}
+text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 .t{font-size:24px;font-weight:700} .st{font-size:14px;fill:#526b7b}
 .l{font-size:14px;font-weight:600} .n{font-size:12px;fill:#526b7b} .d{font-size:12px;fill:#374151}
 .w{font-size:12px;fill:#c2410c;font-weight:600}
@@ -37,8 +37,8 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 .hc{fill:url(#hc);stroke:#32566b;stroke-width:1}
 </style></defs>
 <rect width="1240" height="640" rx="14" fill="#fafcfd"/>
-<text x="32.0" y="42.0" class="t" text-anchor="start" >圖 M6　風扇陣列 vs 風洞系統曲線（估計）</text>
-<text x="32.0" y="66.0" class="st" text-anchor="start" >紫線：4 個 QFR1212GHE 並聯，原廠 P-Q 曲線　藍線：風洞需要的壓力</text>
+<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M6  Fan array vs tunnel system curve (estimate)</text>
+<text x="32.0" y="66.0" class="st" text-anchor="start" >Purple: 4 × QFR1212GHE in parallel, datasheet P-Q curve   Blue: pressure the tunnel needs</text>
 <line x1="90.0" y1="560.0" x2="90.0" y2="120.0" class="grid" />
 <text x="90.0" y="578.0" class="d" text-anchor="middle" >0</text>
 <line x1="206.7" y1="560.0" x2="206.7" y2="120.0" class="grid" />
@@ -69,8 +69,8 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <text x="82.0" y="124.0" class="d" text-anchor="end" >360</text>
 <line x1="90.0" y1="560.0" x2="790.0" y2="560.0" class="axis" />
 <line x1="90.0" y1="560.0" x2="90.0" y2="120.0" class="axis" />
-<text x="440.0" y="600.0" class="l" text-anchor="middle" >流量 Q（m³/h）</text>
-<text x="30.0" y="106.0" class="l" text-anchor="start" >Δp（Pa）</text>
+<text x="440.0" y="600.0" class="l" text-anchor="middle" >Flow Q (m³/h)</text>
+<text x="30.0" y="106.0" class="l" text-anchor="start" >Δp (Pa)</text>
 <polyline points="90.0,560.0 97.0,560.0 104.0,559.9 111.0,559.7 118.0,559.5 125.0,559.3 132.0,558.9 139.0,558.6 146.0,558.1 153.0,557.6 160.0,557.1 167.0,556.5 174.0,555.8 181.0,555.1 188.0,554.3 195.0,553.4 202.0,552.5 209.0,551.6 216.0,550.5 223.0,549.5 230.0,548.3 237.0,547.1 244.0,545.9 251.0,544.6 258.0,543.2 265.0,541.8 272.0,540.3 279.0,538.7 286.0,537.1 293.0,535.5 300.0,533.7 307.0,532.0 314.0,530.1 321.0,528.2 328.0,526.3 335.0,524.3 342.0,522.2 349.0,520.1 356.0,517.9 363.0,515.6 370.0,513.3 377.0,511.0 384.0,508.5 391.0,506.1 398.0,503.5 405.0,500.9 412.0,498.3 419.0,495.6 426.0,492.8 433.0,490.0 440.0,487.1 447.0,484.1 454.0,481.1 461.0,478.1 468.0,474.9 475.0,471.8 482.0,468.5 489.0,465.2 496.0,461.9 503.0,458.5 510.0,455.0 517.0,451.4 524.0,447.9 531.0,444.2 538.0,440.5 545.0,436.7 552.0,432.9 559.0,429.0 566.0,425.1 573.0,421.1 580.0,417.1 587.0,412.9 594.0,408.8 601.0,404.5 608.0,400.3 615.0,395.9 622.0,391.5 629.0,387.0 636.0,382.5 643.0,377.9 650.0,373.3 657.0,368.6 664.0,363.8 671.0,359.0 678.0,354.2 685.0,349.2 692.0,344.2 699.0,339.2 706.0,334.1 713.0,328.9 720.0,323.7 727.0,318.4 734.0,313.1 741.0,307.7 748.0,302.2 755.0,296.7 762.0,291.1 769.0,285.5 776.0,279.8 783.0,274.1 790.0,268.3" class="c1" />
 <polyline points="646.0,560.0 642.4,556.3 638.8,552.7 635.2,549.0 631.6,545.3 628.0,541.7 624.4,538.0 620.8,534.3 617.2,530.7 613.6,527.0 610.0,523.3 606.5,519.7 602.9,516.0 599.3,512.3 595.7,508.7 592.1,505.0 588.5,501.3 584.9,497.7 581.3,494.0 577.7,490.3 574.0,486.7 570.1,483.0 566.2,479.3 562.3,475.7 558.4,472.0 554.5,468.3 550.6,464.7 546.7,461.0 542.8,457.3 538.9,453.7 535.0,450.0 531.1,446.3 527.1,442.7 523.2,439.0 519.3,435.3 514.2,431.7 509.0,428.0 503.9,424.3 498.7,420.7 493.5,417.0 488.4,413.3 483.2,409.7 478.1,406.0 472.9,402.3 467.8,398.7 462.6,395.0 457.4,391.3 451.8,387.7 445.3,384.0 438.8,380.3 432.3,376.7 425.8,373.0 419.3,369.3 412.8,365.7 406.3,362.0 399.8,358.3 393.3,354.7 386.8,351.0 380.3,347.3 373.8,343.7 367.3,340.0 360.8,336.3 354.3,332.7 347.8,329.0 341.3,325.3 334.8,321.7 326.9,318.0 318.2,314.3 309.6,310.7 300.9,307.0 292.2,303.3 283.6,299.7 274.9,296.0 266.2,292.3 257.6,288.7 248.9,285.0 240.2,281.3 231.6,277.7 222.9,274.0 214.2,270.3 206.9,266.7 200.4,263.0 193.8,259.3 187.2,255.7 180.6,252.0 174.0,248.3 165.9,244.7 157.7,241.0 149.6,237.3 141.5,233.7 133.4,230.0 125.2,226.3 117.1,222.7 109.0,219.0 100.8,215.3 92.7,211.7" class="c2" />
 <circle cx="529.6" cy="445.0" r="5.0" class="shell" style="fill:#187c91"/>
@@ -84,20 +84,20 @@ text{font-family:'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sa
 <polyline points="312.4,560.0 303.4,556.3 294.4,552.7 285.5,549.0 275.8,545.3 266.0,541.7 254.5,538.0 241.6,534.3 226.9,530.7 210.7,527.0 194.4,523.3 175.2,519.7 153.6,516.0 133.5,512.3 115.5,508.7 95.1,505.0" class="c2" />
 <circle cx="265.8" cy="541.6" r="5.0" class="shell" style="fill:#187c91"/>
 <text x="273.8" y="533.6" class="d halo" text-anchor="start" >PWM 40% → 5.9 m/s</text>
-<text x="850.0" y="130.0" class="l" text-anchor="start" >怎麼讀</text>
-<text x="850.0" y="156.0" class="d" text-anchor="start" >紫線：風扇能給的壓力（轉速越低越往左下）</text>
-<text x="850.0" y="177.0" class="d" text-anchor="start" >藍線：風洞在各流量下需要的壓力</text>
-<text x="850.0" y="198.0" class="d" text-anchor="start" >交點：實際會跑到的風速</text>
+<text x="850.0" y="130.0" class="l" text-anchor="start" >How to read it</text>
+<text x="850.0" y="156.0" class="d" text-anchor="start" >Purple: fan pressure (slower → lower left)</text>
+<text x="850.0" y="177.0" class="d" text-anchor="start" >Blue: pressure the tunnel needs at each flow</text>
+<text x="850.0" y="198.0" class="d" text-anchor="start" >Crossing: the speed the tunnel will actually run</text>
 <text x="850.0" y="219.0" class="d" text-anchor="start" ></text>
-<text x="850.0" y="240.0" class="d" text-anchor="start" >5 m/s 約需 PWM 34%</text>
-<text x="850.0" y="261.0" class="d" text-anchor="start" >10 m/s 約需 PWM 67%（課堂展示）</text>
-<text x="850.0" y="282.0" class="d" text-anchor="start" >14 m/s 約需 PWM 94%</text>
+<text x="850.0" y="240.0" class="d" text-anchor="start" >5 m/s needs about 34% PWM</text>
+<text x="850.0" y="261.0" class="d" text-anchor="start" >10 m/s needs about 67% PWM (class demo)</text>
+<text x="850.0" y="282.0" class="d" text-anchor="start" >14 m/s needs about 94% PWM</text>
 <text x="850.0" y="303.0" class="d" text-anchor="start" ></text>
-<text x="850.0" y="324.0" class="d" text-anchor="start" >PWM 只是起點：Arduino 會讀壓差、</text>
-<text x="850.0" y="345.0" class="d" text-anchor="start" >用 PID 自動調到目標風速</text>
+<text x="850.0" y="324.0" class="d" text-anchor="start" >PWM is only a starting point: the Arduino reads</text>
+<text x="850.0" y="345.0" class="d" text-anchor="start" >the pressure and its PID trims to the target</text>
 <text x="850.0" y="366.0" class="d" text-anchor="start" ></text>
-<text x="850.0" y="387.0" class="d" text-anchor="start" >系統損失是估計值：</text>
-<text x="850.0" y="408.0" class="d" text-anchor="start" >最高風速只比 14 m/s 高約 6%；</text>
-<text x="850.0" y="429.0" class="d" text-anchor="start" >不夠時改用 4 × PFC1212DE；</text>
-<text x="850.0" y="450.0" class="d" text-anchor="start" >裝好後用 PWM 掃描實測一次</text>
+<text x="850.0" y="387.0" class="d" text-anchor="start" >The system loss is an estimate:</text>
+<text x="850.0" y="408.0" class="d" text-anchor="start" >top speed is only about 6% over 14 m/s;</text>
+<text x="850.0" y="429.0" class="d" text-anchor="start" >if short, switch to 4 × PFC1212DE;</text>
+<text x="850.0" y="450.0" class="d" text-anchor="start" >sweep PWM once after building to measure them</text>
 </svg>

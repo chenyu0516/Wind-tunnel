@@ -2,7 +2,6 @@
 """Generic airflow-path calculations shared by the tunnel tools.
 
 Loads the spec named by WT_SPEC (default spec/mini.json). mini_calc.py builds the mini report on top of it.
-The report() at the bottom was written for the 1:18 reference design (archive/full_1to18).
 Other tools import the functions below; keep them free of side effects.
 """
 import json
@@ -18,7 +17,7 @@ G = json.loads(SPEC_PATH.read_text())
 RHO = G["air"]["rho_kg_m3"]
 NU = G["air"]["nu_m2_s"]
 
-# Loss coefficients from build_plan.md A5, referred to test-section q.
+# Loss coefficients referred to test-section dynamic pressure.
 PLAN_K = G.get("losses_K") or {
     "inlet_conditioning": 0.13,
     "contraction": 0.03,
@@ -207,125 +206,3 @@ def drag_stage(blade_k=2000.0, cell_capacity_kg=0.3, cell_defl_mm=0.3, moving_kg
     k_tot = k_cell + blade_k
     return {"k_cell": k_cell, "k_blades": blade_k, "cell_share": k_cell / k_tot,
             "defl_um": drag_N / k_tot * 1e6, "f_Hz": math.sqrt(k_tot / moving_kg) / (2 * math.pi)}
-
-
-# ---------- report ----------
-def report():
-    out = []
-    p = out.append
-    ts = G["test_section"]
-    A = ts_area_m2()
-    cr = contraction_ratio()
-    p("# Airflow calculation report (from spec/geometry.json)\n")
-
-    p("## 1. Test section size")
-    above_plate_h = ts["height"] - G["ground_plate"]["z_underside"] - G["ground_plate"]["thickness"]
-    A_above = ts["width"] * above_plate_h / 1e6
-    for label, am in (("plan car", G["car"]["frontal_area_m2"]), ("proposal FL5", G["proposals"]["car"]["frontal_area_m2"])):
-        p(f"- blockage {label}: {am/A*100:.1f}% of full section, {am/A_above*100:.1f}% of the {above_plate_h} mm above the plate")
-    gp = G["ground_plate"]
-    car = G["car"]
-    p(f"- length split: 0-{gp['x_le']} settle, {gp['x_le']}-{car['x_nose']} plate run-up, "
-      f"{car['x_nose']}-{car['x_tail']} car, {car['x_tail']}-{ts['length']} wake ({ts['length']-car['x_tail']} mm = {(ts['length']-car['x_tail'])/car['length']:.1f} car lengths)")
-    for U in (5, 15):
-        for x_name, x in (("nose", car["x_nose"] - gp["x_le"]), ("tail", car["x_tail"] - gp["x_le"])):
-            p(f"- plate boundary layer at {x_name} (x_plate={x} mm), U={U}: laminar {blasius_bl_mm(x, U):.1f} mm, turbulent {turbulent_bl_mm(x, U):.1f} mm")
-    floor_run = car["x_nose"] + 900  # floor BL would start near contraction inlet
-    p(f"- for comparison, tunnel-floor boundary layer at the car nose (~{floor_run} mm run, turbulent, 15 m/s): {turbulent_bl_mm(floor_run, 15):.1f} mm")
-
-    p("\n## 2. Contraction ratio and settling chamber")
-    sc = G["settling"]
-    p(f"- settling {sc['width']}x{sc['height']} = {settling_area_m2():.4f} m2; TS {A:.4f} m2; ratio {cr:.3f}")
-    p(f"- sqrt(6) x 400 = {math.sqrt(6)*400:.0f}, sqrt(6) x 300 = {math.sqrt(6)*300:.0f}")
-    p(f"- mean-velocity non-uniformity reduced by 1/c^2 = 1/{cr**2:.0f}")
-    for U in (15, 20):
-        usc = U / cr
-        re_w = usc * G["conditioning"]["screen_wire_d_max"] / 1000 / NU
-        p(f"- U={U}: settling speed {usc:.2f} m/s, screen wire Re {re_w:.0f}")
-    hc = G["conditioning"]["honeycomb"]
-    cell_area = math.sqrt(3) / 2 * hc["cell"] ** 2
-    p(f"- honeycomb L/D = {hc['depth']/hc['cell']:.1f}; cells ~ {settling_area_m2()*1e6/cell_area:,.0f}")
-    c = G["conditioning"]
-    gaps = [c["screens_x"][0] - (hc["x_upstream_face"] + hc["depth"]),
-            c["screens_x"][1] - c["screens_x"][0],
-            G["contraction"]["x0"] - c["screens_x"][1]]
-    p(f"- stack gaps: honeycomb->screen1 {gaps[0]}, screen1->screen2 {gaps[1]}, screen2->contraction {gaps[2]}; "
-      f"inlet->honeycomb {hc['x_upstream_face']-sc['x0']}")
-
-    p("\n## 3. Contraction shape")
-    con = G["contraction"]
-    L = con["length"]
-    p("| s | height formula | plan | width formula | plan |")
-    p("|---|---|---|---|---|")
-    for s, hp, wp in zip(con["plan_table_s"], con["plan_table_height"], con["plan_table_width"]):
-        p(f"| {s} | {contraction_dim(s, 735, 300, L):.1f} | {hp} | {contraction_dim(s, 980, 400, L):.1f} | {wp} |")
-    for name, hi, he in (("height walls", 735, 300), ("width walls", 980, 400)):
-        ss = [i for i in range(0, L + 1)]
-        smax = max(abs(contraction_wall_slope(s, hi, he, L)) for s in ss)
-        kmax = max(abs(contraction_wall_curvature(s, hi, he, L)) for s in ss)
-        p(f"- {name}: max wall angle {math.degrees(math.atan(smax)):.1f} deg, tightest radius {1/kmax:.0f} mm")
-    hi_eq = 4 * settling_area_m2() / (2 * (sc["width"] + sc["height"]) / 1000)
-    p(f"- L / inlet height = {L/sc['height']:.2f}; L / inlet hydraulic diameter = {L/(hi_eq*1000):.2f}")
-
-    p("\n## 4. Diffuser")
-    dg = diffuser_geometry()
-    p(f"- inlet equivalent diameter {dg['d_eq_in_mm']:.0f} mm, area ratio {dg['area_ratio']:.2f}, equivalent half-angle {dg['half_angle_deg']:.2f} deg")
-    cp_ideal = 1 - 1 / dg["area_ratio"] ** 2
-    p(f"- ideal pressure recovery 1-1/AR^2 = {cp_ideal:.3f}; at 80 % efficiency loss K = 0.2 x {cp_ideal:.3f} = {0.2*cp_ideal:.3f}")
-    p(f"- exit dynamic pressure 1/AR^2 = {1/dg['area_ratio']**2:.3f} q (vs 1.00 q with no diffuser)")
-    p(f"- safety mesh K referred to TS q = K_local / AR^2 -> plan 0.15 means K_local = {0.15*dg['area_ratio']**2:.2f}")
-
-    p("\n## 5. Losses and fan duty")
-    for k, v in PLAN_K.items():
-        p(f"- {k}: {v}")
-    p(f"- sum of listed K = {system_K():.2f} (plan prints 0.73 'before rounding'; the listed values are rounded)")
-    usc = 15 / cr
-    re_w = usc * 0.0002 / NU
-    k_scr = screen_K_wieghardt(0.65, re_w)
-    re_cell = usc * 0.006 / NU
-    k_hc = 64 / re_cell * (40 / 6) + 0.2
-    p(f"- check inlet_conditioning: screen K_local {k_scr:.2f} (beta 0.65, Re_w {re_w:.0f}), honeycomb K_local ~{k_hc:.2f}; "
-      f"referred to TS: {(2*k_scr + k_hc)/cr**2:.3f} (plan 0.13)")
-    dh = 4 * A / (2 * (ts["width"] + ts["height"]) / 1000)
-    re_dh = 15 * dh / NU
-    f = friction_factor_smooth(re_dh)
-    p(f"- check walls: Dh {dh*1000:.0f} mm, Re {re_dh:.2e}, f {f:.4f}, K = fL/Dh = {f*0.8/dh:.3f} (plan 0.05)")
-    for U in (5, 10, 15, 20):
-        d = fan_duty(U)
-        p(f"- U={U}: q {d['q']:.0f} Pa, Q {d['Q_m3h']:,.0f} m3/h, dp {d['dp_calc']:.0f} Pa, with margin {d['dp_margin']:.0f} Pa, electrical {d['P_elec_W']:.0f} W")
-
-    p("\n## 6. Pressure along the duct and its consequences")
-    for name, x, ps, u in static_profile(15):
-        p(f"- {name} (x={x}): p-p_room {ps:.1f} Pa, U {u:.2f} m/s")
-    dep = depression_at_ts(15)
-    p(f"- TS depression {dep:.0f} Pa -> leak speed {leak_speed(dep):.1f} m/s")
-    for U in (15, 20):
-        dep = depression_at_ts(U)
-        p(f"- U={U}: roof strip deflection (simply supported, PC E=2.35 GPa): "
-          f"side 6 mm {strip_deflection_mm(dep, 300, 6):.2f}, roof 8 mm {strip_deflection_mm(dep, 400, 8):.2f}, roof 6 mm {strip_deflection_mm(dep, 400, 6):.2f} mm")
-    k_walls = PLAN_K["ts_walls"]
-    grad = k_walls * q_of(15) / (ts["length"] / 1000)
-    p(f"- wall friction alone drops static by {k_walls*q_of(15):.1f} Pa over the TS = {grad:.1f} Pa/m (target <= 2)")
-    p(f"- roof shim to cancel wall friction: {roof_shim_mm(k_walls):.1f} mm; walls+plate: {roof_shim_mm(k_walls+PLAN_K['ground_plate']):.1f} mm (plan range 0-10)")
-
-    p("\n## 7. Room length")
-    mods = module_chain()
-    duct = mods[-1][2] - mods[0][1]
-    ca = G["clear_air"]
-    p(f"- duct {duct} mm; with clear air {duct + ca['intake_min'] + ca['exhaust_min']} mm")
-
-    p("\n## 8. Cradle")
-    p(f"- 40 mm tyre on 16 mm rollers at 20 mm: roller tops {roller_top_above_tyre_bottom(40, 16, 20):.2f} mm above tyre bottom")
-    p(f"- proposal 35.6 mm tyre: {roller_top_above_tyre_bottom(35.6, 16, 20):.2f} mm")
-    phi = cradle_contact_angle_deg(40, 16, 20)
-    lr = liftoff_ratio(40, 16, 20)
-    W = 12.0
-    p(f"- contact normals {phi:.1f} deg from vertical; lift-off at H/W = tan(phi) = {lr:.2f} -> {lr*W:.1f} N for a {W:.0f} N car (drag at 15 m/s ~0.3 N)")
-    ds = drag_stage()
-    p(f"- drag stage: cell {ds['k_cell']:,.0f} N/m + blades {ds['k_blades']:,.0f} N/m in parallel; cell carries {ds['cell_share']*100:.0f} % of drag; "
-      f"0.3 N moves the frame {ds['defl_um']:.0f} um; drag natural frequency {ds['f_Hz']:.1f} Hz (2.5 kg)")
-    return "\n".join(out)
-
-
-if __name__ == "__main__":
-    print(report())

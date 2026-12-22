@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
 <title id="title">Speed sensor (barometers)</title>
-<desc id="desc">Two BMP280s, each sealed in a film canister and wrapped together in foam on the electronics board; red tube to the settling-chamber ring, blue to the test-section entrance ring, no tees.</desc>
+<desc id="desc">Two BMP280s, each sealed in a film canister and wrapped together in foam on the electronics board; red tube to one settling-chamber tap, blue to one test-section entrance tap.</desc>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6b7280"/></marker>
 <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#187c91"/></marker>
@@ -37,20 +37,18 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 .hc{fill:url(#hc);stroke:#32566b;stroke-width:1}
 </style></defs>
 <rect width="1400" height="900" rx="14" fill="#fafcfd"/>
-<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M7  Speed sensor: two BMP280 barometers (no tees)</text>
-<text x="32.0" y="66.0" class="st" text-anchor="start" >Red: settling-chamber ring → high canister (0x77)   Blue: test-section entrance ring → low canister (0x76)   Two straight, equal-length tubes, no tees</text>
+<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M7  Speed sensor: two BMP280 barometers (one tap each)</text>
+<text x="32.0" y="66.0" class="st" text-anchor="start" >Red: settling-chamber tap → high canister (0x77)   Blue: test-section entrance tap → low canister (0x76)   One hole and one tube per side</text>
 <rect x="60.0" y="170.0" width="200.0" height="150.0" class="shell" />
 <text x="160.0" y="250.0" class="l" text-anchor="middle" >Settling</text>
 <line x1="260.0" y1="170.0" x2="330.0" y2="210.0" class="shell0" />
 <line x1="260.0" y1="320.0" x2="330.0" y2="280.0" class="shell0" />
 <rect x="330.0" y="210.0" width="170.0" height="70.0" class="pc" />
 <text x="415.0" y="250.0" class="l" text-anchor="middle" >Test section</text>
-<circle cx="130.0" cy="320.0" r="5.0" class="shell" style="fill:#dc2626"/>
-<circle cx="190.0" cy="320.0" r="5.0" class="shell" style="fill:#dc2626"/>
-<text x="160.0" y="160.0" class="n" text-anchor="middle" >Static ring ×4 (x = −420)</text>
-<circle cx="360.0" cy="280.0" r="5.0" class="shell" style="fill:#2563eb"/>
-<circle cx="390.0" cy="280.0" r="5.0" class="shell" style="fill:#2563eb"/>
-<text x="415.0" y="200.0" class="n" text-anchor="middle" >Static ring ×4 (x = 30)</text>
+<circle cx="160.0" cy="320.0" r="5.0" class="shell" style="fill:#dc2626"/>
+<text x="160.0" y="160.0" class="n" text-anchor="middle" >One wall tap (x = −420)</text>
+<circle cx="375.0" cy="280.0" r="5.0" class="shell" style="fill:#2563eb"/>
+<text x="415.0" y="200.0" class="n" text-anchor="middle" >One wall tap (x = 30)</text>
 <path d="M160,320 L160,440 L560,440" class="thin" style="stroke:#dc2626;stroke-width:3;fill:none"/>
 <path d="M375,280 L375,500 L560,500" class="thin" style="stroke:#2563eb;stroke-width:3;fill:none"/>
 <rect x="540.0" y="380.0" width="470.0" height="220.0" class="shell" rx="8" style="fill:#f5efe3"/>
@@ -88,8 +86,8 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <text x="60.0" y="680.0" class="n" text-anchor="start" >→ speed error ±0.4% at 12 m/s, about ±2.5% at 5 m/s</text>
 <text x="60.0" y="700.0" class="n" text-anchor="start" >Factory offset between the two about ±12 Pa: always zero before starting the fans</text>
 <text x="60.0" y="720.0" class="n" text-anchor="start" >Also gives room pressure and temperature (for air density)</text>
-<text x="720.0" y="660.0" class="n" text-anchor="start" >Tubes about 0.5 m, equal length; normally on the wall rings for speed control</text>
-<text x="720.0" y="680.0" class="n" text-anchor="start" >Calibrate k: at one PWM read the wall rings, then swap both tubes to the Pitot tube and read again;</text>
-<text x="720.0" y="700.0" class="n" text-anchor="start" >k = q Pitot ÷ Δp rings; repeat at 3 PWM settings</text>
+<text x="720.0" y="660.0" class="n" text-anchor="start" >Cut each tube to fit (about 1.05 m and 0.75 m); normally on the wall taps for speed control</text>
+<text x="720.0" y="680.0" class="n" text-anchor="start" >Calibrate k: at one PWM read the wall taps, then swap both tubes to the Pitot tube and read again;</text>
+<text x="720.0" y="700.0" class="n" text-anchor="start" >k = q Pitot ÷ Δp taps; repeat at 3 PWM settings</text>
 <text x="720.0" y="720.0" class="n" text-anchor="start" >Drift &gt; 2 Pa within 2 min of zeroing → use C (buy an ABP2 sensor)</text>
 </svg>

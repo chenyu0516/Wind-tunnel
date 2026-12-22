@@ -958,12 +958,9 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             blk(context, id + ("slot" ~ i), [scrX[i] - G2, -SLW, ZC + 153], [scrX[i] + G2, SLW, ZC + 159]);
             slotQ = append(slotQ, bodies(id + ("slot" ~ i)));
         }
-        // 1 mm static-tap holes at x = -420 (fittings glued on outside)
-        cyl(context, id + "sth0", [-420, 0, ZC + 153], [-420, 0, ZC + 159], 1);
-        cyl(context, id + "sth1", [-420, 0, ZC - 159], [-420, 0, ZC - 153], 1);
-        cyl(context, id + "sth2", [-420, 205, ZC], [-420, 210, ZC], 1);
-        cyl(context, id + "sth3", [-420, -210, ZC], [-420, -205, ZC], 1);
-        cut(context, id + "setc", bodies(id + "set"), qUnion(append(slotQ, qUnion([bodies(id + "sth0"), bodies(id + "sth1"), bodies(id + "sth2"), bodies(id + "sth3")]))), false);
+        // one 1 mm static-tap hole at x = -420, right wall, mid-height (fitting glued on outside)
+        cyl(context, id + "sth", [-420, -210, ZC], [-420, -205, ZC], 1);
+        cut(context, id + "setc", bodies(id + "set"), qUnion(append(slotQ, bodies(id + "sth"))), false);
         for (var j = 0; j < 4; j += 1)
         {
             L = append(L, lc(context, bodies(id + "set" + wallNames[j]), "PLY", "A1 Settling chamber panel " ~ wallLabels[j] ~ (j == 0 ? " (2 screen slots)" : (j == 1 ? " (4 cradle-tab slots)" : "")), WOOD));
@@ -1204,7 +1201,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // Joint collar: rib 0 only covers 1.8 mm of the chamber panels' end grain, so a frame of four 3 mm plywood strips
         // with finger-jointed corners (3 fingers each) is glued around the outside of the chamber's outlet end, butting
         // rib 0's upstream face. Each strip has a closed notch the spine tab sits in (glued on three sides).
-        // The collar stops at x = -414, clear of the static-tap ring at x = -420.
+        // The collar stops at x = -414, clear of the static tap at x = -420.
         boxPanels(context, id + "col", -414, -378, 418, 315, ZC, clr);
         const hn = 3 + clr / 2;
         blk(context, id + "colN0", [-408 - clr / 2, -hn, ZC + 157], [-377, hn, ZC + 161]);
@@ -1217,11 +1214,11 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             L = append(L, lc(context, bodies(id + "col" + wallNames[j]), "PLY", "A2 Joint collar strip " ~ wallLabels[j] ~ " (chamber to rib 0, notched for spine)", WOOD));
         }
 
-        // ---------- A3 test section 168 x 126 x 336: flat 3 mm clear acrylic panels (laser-cut, solvent-glued) ----------
+        // ---------- A3 test section 168 x 126 x 336: flat 3 mm panels: left wall clear acrylic (viewing side), the rest sealed plywood ----------
         // The side panels run down past the floor at x 87..273 and form the side walls of the balance box (C),
         // so the test section and the balance are one module with no separate plenum.
         // Floor and walls are finger-jointed along both bottom corners (17 fingers of ~20 mm; the walls own the end ones),
-        // so the panels square themselves while the capillary solvent cement is run in. Where a wall continues down into
+        // so the panels square themselves while the glue sets (wood glue; flexible clear adhesive along the acrylic wall). Where a wall continues down into
         // the balance box, the floor's fingers pass through slots in the wall.
         blk(context, id + "tsF", [0, -87, -3], [336, 87, 0]);
         // the box part of each side wall has two 20 mm tabs (x 125-145 and 215-235) that drop into slots in tray layer 1 (C)
@@ -1290,14 +1287,14 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         cut(context, id + "tsTc", bodies(id + "tsT"), bodies(id + "tsTo"), false);
 
         // ---------- A3 car hatch: plug fills the opening (0.5 mm recess), cover rests on a foam gasket ----------
-        // Two glued acrylic rectangles and nothing else: the plug locates the hatch in the opening and suction holds
+        // Two glued plywood rectangles and nothing else: the plug locates the hatch in the opening and suction holds
         // it shut (no magnets). A lift tab on the cover overhangs the left wall by 11 mm, so it can be lifted with a finger.
         blk(context, id + "hPlug", [120.3, -74.7, 126.5], [299.7, 74.7, 129.5]);
-        L = append(L, lc(context, bodies(id + "hPlug"), "ACR", "A3 Car hatch plug (glued under the cover)", PC));
+        L = append(L, lc(context, bodies(id + "hPlug"), "PLY", "A3 Car hatch plug (glued under the cover)", WOOD));
         blk(context, id + "hCov", [108, -86, 129.5], [312, 86, 132.5]);
         blk(context, id + "hTab", [195, 86, 129.5], [225, 98, 132.5]);
         fuse(context, id + "hFu", qUnion([bodies(id + "hCov"), bodies(id + "hTab")]));
-        L = append(L, lc(context, qUnion([bodies(id + "hCov"), bodies(id + "hTab")]), "ACR", "A3 Car hatch cover with lift tab", PC));
+        L = append(L, lc(context, qUnion([bodies(id + "hCov"), bodies(id + "hTab")]), "PLY", "A3 Car hatch cover with lift tab", WOOD));
         shellBox(context, id + "hGsk", [116, -79, 129], [304, 79, 129.5], [120, -75, 128.9], [300, 75, 129.6]);
         tag(context, id + "hGsk", "BUY | A3 Hatch gasket (2 mm foam tape, compressed)", DARK);
         // Interlock: a wired magnetic door sensor (MC-38 type, 27 x 14 x 8). The switch half is glued on the roof top just
@@ -1474,12 +1471,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         tagQ(context, pitot, "BUY | D Pitot tube D4 (brass)", BRASS);
 
         const taps = [
-                [[-420, 209, ZC], [-420, 215, ZC]], [[-420, -209, ZC], [-420, -215, ZC]],
-                [[-420, 0, ZC + 157.5], [-420, 0, ZC + 163.5]], [[-420, 0, ZC - 157.5], [-420, 0, ZC - 163.5]],
-                [[30, 87, ZC], [30, 93, ZC]], [[30, -87, ZC], [30, -93, ZC]],
-                [[30, 0, ZC + 66], [30, 0, ZC + 72]], [[30, 0, ZC - 66], [30, 0, ZC - 72]],
-                [[42, -87, 75], [42, -93, 75]], [[126, -87, 75], [126, -93, 75]],
-                [[210, -87, 75], [210, -93, 75]], [[294, -87, 75], [294, -93, 75]]
+                [[-420, -209, ZC], [-420, -215, ZC]], [[30, -87, ZC], [30, -93, ZC]]   // speed sensor: one per side
             ];
         var tapQ = [];
         for (var i = 0; i < size(taps); i += 1)
@@ -1490,8 +1482,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         tagQ(context, qUnion(tapQ), "BUY | D Wall static tap fittings", BRASS);
         // 1 mm tap holes in the test-section panels (laser-cut, square to the wall)
         const tapHoles = [[[GP_X0 + 16, 70, -4], [GP_X0 + 16, 70, 1]], [[GP_X0 + 16, -70, -4], [GP_X0 + 16, -70, 1]], [[GP_X1 - FLAP_L - 14, 70, -4], [GP_X1 - FLAP_L - 14, 70, 1]], [[GP_X1 - FLAP_L - 14, -70, -4], [GP_X1 - FLAP_L - 14, -70, 1]],
-                [[30, 83, ZC], [30, 88, ZC]], [[30, -88, ZC], [30, -83, ZC]], [[30, 0, 125], [30, 0, 130]], [[30, 0, -4], [30, 0, 1]],
-                [[42, -88, 75], [42, -83, 75]], [[126, -88, 75], [126, -83, 75]], [[210, -88, 75], [210, -83, 75]], [[294, -88, 75], [294, -83, 75]]];
+                [[30, -88, ZC], [30, -83, ZC]]];
         var thQ = [];
         for (var i = 0; i < size(tapHoles); i += 1)
         {
@@ -1778,14 +1769,14 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         tagQ(context, qUnion(lockQ), "BUY | H3 Transport lock M4 thumb screws (shown locked; back out before measuring)", BRASS);
 
         // module 2 laser parts
-        L = append(L, lc(context, bodies(id + "tsF"), "ACR", "A3 Test-section floor (post and tap holes)", PC));
-        L = append(L, lch(context, bodies(id + "tsL"), "ACR", "A3 Test-section side left + balance box wall (one piece)", PC,
+        L = append(L, lc(context, bodies(id + "tsF"), "PLY", "A3 Test-section floor (post and tap holes)", WOOD));
+        L = append(L, lch(context, bodies(id + "tsL"), "ACR", "A3 Test-section side left + balance box wall (one piece; the only clear part: viewing side)", PC,
                     [[[0, 87, -89], [87, 87, -3]], [[273, 87, -89], [336, 87, -3]]]));
-        L = append(L, lch(context, bodies(id + "tsR"), "ACR", "A3 Test-section side right + balance box wall (one piece, side taps)", PC,
+        L = append(L, lch(context, bodies(id + "tsR"), "PLY", "A3 Test-section side right + balance box wall (one piece, entrance tap)", WOOD,
                     [[[0, -87, -89], [87, -87, -3]], [[273, -87, -89], [336, -87, -3]]]));
-        L = append(L, lch(context, bodies(id + "tsT"), "ACR", "A3 Test-section roof with hatch opening (finger-jointed to the walls)", PC, [[[120, -75, 126], [300, 75, 126]]]));
-        L = append(L, lc(context, bodies(id + "bxE1"), "ACR", "C Balance box end wall upstream (finger-jointed to the side walls, 2 tabs into the floor)", PC));
-        L = append(L, lc(context, bodies(id + "bxE2"), "ACR", "C Balance box end wall downstream (finger-jointed to the side walls, 2 tabs into the floor)", PC));
+        L = append(L, lch(context, bodies(id + "tsT"), "PLY", "A3 Test-section roof with hatch opening (finger-jointed to the walls)", WOOD, [[[120, -75, 126], [300, 75, 126]]]));
+        L = append(L, lc(context, bodies(id + "bxE1"), "PLY", "C Balance box end wall upstream (finger-jointed to the side walls, 2 tabs into the floor)", WOOD));
+        L = append(L, lc(context, bodies(id + "bxE2"), "PLY", "C Balance box end wall downstream (finger-jointed to the side walls, 2 tabs into the floor)", WOOD));
         L = append(L, lc(context, bodies(id + "bxF" + "a"), "PLY", "C Balance tray layer 1 of 2 (box floor; 4 wall-tab slots, 4 cradle-tab slots)", WOOD));
         L = append(L, lc(context, bodies(id + "bxF" + "b"), "PLY", "C Balance tray layer 2 of 2 (lip that fits inside the box walls)", WOOD));
         L = append(L, lc(context, bodies(id + "frm" + "a"), "PLY", "C Frame plate layer 1 of 2 (post, cell and lug screw holes)", WOOD));
@@ -2229,21 +2220,17 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         shellBox(context, id + "bfoam", [302, -271, BZ], [358, -179, BZ + 46], [312, -261, BZ - 1], [348, -189, BZ + 47]);
         tag(context, id + "bfoam", "BUY | D2 Foam wrap around both canisters (same temperature)", color(0.85, 0.85, 0.6, 0.5));
 
-        // ---------- D pressure lines: wall static rings -> quick-connects -> barometer canisters (no tees) ----------
-        // high side: settling-chamber ring (4 taps at x = -420, joined by a loop)
-        tubePath(context, id + "H" + "ring", [[-420, 215, ZC], [-420, 215, ZC + 163.5], [-420, -215, ZC + 163.5],
-                    [-420, -215, ZC - 163.5], [-420, 215, ZC - 163.5], [-420, 215, ZC]], 4);
-        tubePath(context, id + "H" + "lead", [[-420, -215, ZC - 163.5], [-420, -215, DESK + 3], [186, -215, DESK + 3], [186, -215, BZ + 3], [300, -215, BZ + 3]], 4);
+        // ---------- D pressure lines: one wall tap per side -> quick-connects -> barometer canisters (no tees) ----------
+        // high side: one settling-chamber tap (x = -420, right wall)
+        tubePath(context, id + "H" + "lead", [[-420, -215, ZC], [-420, -215, DESK + 3], [186, -215, DESK + 3], [186, -215, BZ + 3], [300, -215, BZ + 3]], 4);
         tubePath(context, id + "H" + "toB", [[300, -215, BZ + 3], [300, -215, DESK + 70], [330, -207, DESK + 70], [330, -207, BZ + 56]], 4);
         fuse(context, id + "Hu", bodies(id + "H"));
-        tag(context, id + "H", "BUY | D High-side line (red): settling ring > high canister", HIGHP);
-        // low side: test-section entrance ring (4 taps at x = 30, clear of sleeve 1)
-        tubePath(context, id + "L" + "ring", [[30, 93, ZC], [30, 93, ZC + 72], [30, -93, ZC + 72],
-                    [30, -93, ZC - 72], [30, 93, ZC - 72], [30, 93, ZC]], 4);
-        tubePath(context, id + "L" + "lead", [[30, -93, ZC - 72], [30, -245, ZC - 72], [30, -245, DESK + 3], [186, -245, DESK + 3], [186, -245, BZ + 3], [300, -245, BZ + 3]], 4);
+        tag(context, id + "H", "BUY | D High-side line (red): settling-chamber tap > high canister", HIGHP);
+        // low side: one test-section entrance tap (x = 30, right wall, clear of sleeve 1)
+        tubePath(context, id + "L" + "lead", [[30, -93, ZC], [30, -93, ZC - 72], [30, -245, ZC - 72], [30, -245, DESK + 3], [186, -245, DESK + 3], [186, -245, BZ + 3], [300, -245, BZ + 3]], 4);
         tubePath(context, id + "L" + "toB", [[300, -245, BZ + 3], [300, -245, DESK + 75], [330, -243, DESK + 75], [330, -243, BZ + 56]], 4);
         fuse(context, id + "Lu", bodies(id + "L"));
-        tag(context, id + "L", "BUY | D Low-side line (blue): entrance ring > low canister", LOWP);
+        tag(context, id + "L", "BUY | D Low-side line (blue): entrance tap > low canister", LOWP);
 
         // ---------- E smoke: removable wand through a roof grommet, jar source sucked by the tunnel ----------
         tubePath(context, id + "wand", [[100, 0, 215], [100, 0, 47], [114, 0, 47]], 4);

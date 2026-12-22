@@ -109,7 +109,7 @@ def drag_stage():
 
 
 def max_sensor_dp():
-    """Largest pressure difference the speed sensor sees: q at full fan speed plus contraction loss (wall-ring use)."""
+    """Largest pressure difference the speed sensor sees: q at full fan speed plus contraction loss (wall-tap use)."""
     return ac.q_of(operating_point(1.0)["U"]) * (1 + ac.PLAN_K["contraction"])
 
 
@@ -179,7 +179,7 @@ def report():
     Um = G["speeds_m_s"]["max_target"]
     dep = ac.depression_at_ts(Um)
     p(f"- depression at {Um} m/s: {dep:.0f} Pa, leak speed {ac.leak_speed(dep):.1f} m/s")
-    p(f"- 3 mm acrylic roof, PC stiffness as a safe bound (span {ts['width']}): {ac.strip_deflection_mm(dep, ts['width'], ts['roof_t_min']):.2f} mm; side (span {ts['height']}): {ac.strip_deflection_mm(dep, ts['height'], ts['side_wall_t']):.2f} mm")
+    p(f"- 3 mm roof, PC stiffness as a safe bound (span {ts['width']}): {ac.strip_deflection_mm(dep, ts['width'], ts['roof_t_min']):.2f} mm; side (span {ts['height']}): {ac.strip_deflection_mm(dep, ts['height'], ts['side_wall_t']):.2f} mm")
     p(f"- roof shim for walls {ac.roof_shim_mm(ac.PLAN_K['ts_walls']):.1f} mm, walls+plate {ac.roof_shim_mm(ac.PLAN_K['ts_walls'] + ac.PLAN_K['ground_plate']):.1f} mm")
     usc = Um / ac.contraction_ratio()
     p(f"- settling speed {usc:.2f} m/s, screen wire Re {usc*G['conditioning']['screen_wire_d_max']/1000/ac.NU:.0f}")

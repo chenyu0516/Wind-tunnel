@@ -56,7 +56,7 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <line x1="411.0" y1="246.5" x2="430.5" y2="246.5" class="dark" style="stroke-width:3"/>
 <rect x="411.0" y="246.5" width="19.5" height="19.5" class="tbd" />
 <line x1="420.8" y1="201.0" x2="509.0" y2="146.0" class="ext" />
-<text x="515.0" y="150.0" class="n" text-anchor="start" >Side wall (3 mm acrylic, continues down as the balance-box wall)</text>
+<text x="515.0" y="150.0" class="n" text-anchor="start" >Side wall (3 mm, continues down as the balance-box wall)</text>
 <line x1="420.8" y1="246.5" x2="509.0" y2="190.0" class="ext" />
 <text x="515.0" y="194.0" class="n" text-anchor="start" >1 mm foam tape (airtight)</text>
 <line x1="320.0" y1="236.8" x2="509.0" y2="234.0" class="ext" />

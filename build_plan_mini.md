@@ -59,7 +59,7 @@ The laser cutter takes sheet stock up to 3 mm thick.
   - Every laser part and every PET flat pattern is laid flat and packed onto bed-sized outlines, one row of beds per material (acrylic, plywood, PET).
   - Select the top faces of one bed and export them as DXF. Leave kerf compensation to the laser software.
   - Enter the real bed size in the feature. Parts bigger than the bed turn red and are set to the right of their row.
-  - The layout nests smaller parts in the openings of ribs, screen frames, and the hatch. With a 600 × 400 mm bed, it uses 3 acrylic beds, 20 plywood beds, and 3 PET beds. Cut the two oversize contraction sheets for the top and bottom separately. The split diffuser panels fit the default bed.
+  - The layout nests smaller parts in the openings of ribs, screen frames, and the hatch. With a 600 × 400 mm bed, expect 1 acrylic bed, about 22 plywood beds, and 3 PET beds (recount in the laser view). Cut the two oversize contraction sheets for the top and bottom separately. The split diffuser panels fit the default bed.
 - **Printed parts:** export each 3DP part as STL from the Assembled view.
 
 ## Components
@@ -74,7 +74,7 @@ A honeycomb and two screens remove swirl and even out the air before the contrac
 - **Honeycomb:** 6 mm drinking straws cut to 40 mm and glued side by side into one panel (about 4,000 straws), or hexagonal cells printed in tiles on the school 3D printer. Glue it into the chamber.
 - **Screens.** Use polyester voile or stainless mesh with 60–70% open area. Glue each screen between two laser-cut 3 mm plywood frames. The assembly is 7 mm thick and 399.4 mm wide. Lift it out for cleaning by the grip that projects above the roof. The 400 mm roof slot stops 6 mm short of each side wall so the roof stays in one piece. Seal the slot with tape.
 - **Screen rails.** Laminate three 3 mm plywood layers for each rail. At each screen station, glue rails to the floor and both side walls, using the removable screen frame as a spacer. The rails close the 6 mm bypass gap and their 7.3 mm grooves hold the frame square to the flow. Seat the frame on the floor rail’s middle layer. The notched lower corners of the frame clear the 3 mm bridges that close the bottom of the side grooves.
-- **Settling chamber:** four 3 mm plywood panels with finger-jointed corners. The four high-side static taps at x = −420 are 1 mm holes cut by the laser.
+- **Settling chamber:** four 3 mm plywood panels with finger-jointed corners. The one high-side static tap (x = −420, right wall, mid-height) is a 1 mm hole cut by the laser.
 - **Inlet bell:** four 1 mm PET sheets on eight laser-cut plywood gussets, with a two-layer plywood lip across the front. The gussets' inner edges follow the lip curve. Each sheet bends one way only, so it is cut flat from its pattern in the laser view.
   - **Lip.** Build the 514 × 411 mm ring from four strips per layer so it fits the bed. Run the top and bottom strips full width in layer 1 and the side strips full height in layer 2. This staggers the corner seams.
   - **Gussets.** Insert each front tab into a closed slot in lip layer 1. Layer 2 covers the slots, and the tabs locate the lip during assembly.
@@ -93,7 +93,7 @@ Build it from four 1 mm PET sheets bent over 7 plywood ribs, held in place by fo
   - At s = 378 mm, put the groove in layer 1, opening upstream. Keep layer 2 tight to form the stop for the test section (H1).
 - **Spines (4, each 2 × 3 mm plywood):** one on top and one underneath standing on the centreline, and one on each side lying flat at axis height. The inner edge follows the outside of the sheet; the outer edge is straight. At every rib, cut a 12.5 mm half-lap slot from the inner edge so spine and rib interlock like an egg crate.
 - **Spine ends:** run the spines 30 mm past the first rib and 8 mm past the last, so the end ribs also sit in closed slots. The upstream extension lies on the settling-chamber wall inside a notch in the joint collar; the downstream one steps out over sleeve 1.
-- **Settling-chamber joint.** Build a collar from four 36 mm-wide strips of 3 mm plywood (x = −414 to −378 mm), with three fingers at each corner. The collar reinforces the joint where the first rib overlaps the chamber panels by only 1.8 mm. Glue it around the outlet end so it butts against the first rib’s upstream face. Each strip has a closed 6 mm notch that bonds to its spine tab on three sides. The collar ends 6 mm from the static-tap ring at x = −420 mm.
+- **Settling-chamber joint.** Build a collar from four 36 mm-wide strips of 3 mm plywood (x = −414 to −378 mm), with three fingers at each corner. The collar reinforces the joint where the first rib overlaps the chamber panels by only 1.8 mm. Glue it around the outlet end so it butts against the first rib’s upstream face. Each strip has a closed 6 mm notch that bonds to its spine tab on three sides. The collar ends 6 mm from the static tap at x = −420 mm.
 - **Contraction prop:** both module 1 cradles are under the settling chamber, so without support the contraction and sleeve 1 (about 400 mm) would hang off that joint. The prop is held on mechanically, not by glue alone:
   - **Pad:** two 3 mm plywood layers, 48 × 30 mm, under the bottom spine at x −60 to −30.
   - **Cheeks:** two 30 × 20 mm plywood pieces, each with a tab that goes through a slot in pad layer 2, glued to the pad and to both sides of the bottom spine, and clamped through the spine by one M3 × 20 bolt and nut. The 3.2 mm holes in the cheeks and the spine are laser-cut.
@@ -124,13 +124,17 @@ The step from the contraction exit into the test section must be **≤ 0.3 mm an
 
 #### A3. Test section
 
-The test section is four laser-cut 3 mm clear acrylic panels: the floor, the two side walls and the roof are finger-jointed and solvent-welded into one closed box.
-- **Panels:** each side panel is one piece with the balance-box wall below the floor (C). The 1 mm static taps (entrance ring at x = 30 and the side-wall taps) are cut by the laser, square to the wall.
-- **Why acrylic:** polycarbonate cannot be laser-cut cleanly. Acrylic is stiffer, so the roof sags less (under 0.23 mm at 14 m/s), but it is more brittle. Glue it with solvent cement, not superglue, and keep screws away from the edges.
-- **Floor and end walls.** Join each long floor edge to its side wall with 17 fingers of about 20 mm. The side walls have the end fingers. Where the side walls extend below the floor to form the balance box, the floor fingers pass through wall slots. Hold the panels square on a flat board and wick capillary solvent cement (Weld-On 4 type) into the joints with a needle bottle. Fit each balance-box end wall across the outside width, with five fingers of about 17 mm per vertical edge and the end fingers on the side walls. Each end wall has two 20 mm tabs that seat flush with the top of the floor. Apply cement along every joint.
-- **Roof.** The roof spans the full 174 mm outside width, and the walls reach its top surface at z = 129 mm. Each upper joint has 17 fingers of about 20 mm, with the end fingers on the side wall. Apply capillary solvent cement as for the floor. Use the roof hatch to fit and remove the car (H4).
-  - **Roof alignment.** Keep the roof flat so it clears sleeve 2 by 0.3 mm and meets the 126 mm diffuser inlet without a step. Use the side-wall taps to measure the streamwise pressure gradient and correct the drag reading (F).
-- **Sleeves:** the inlet end slides 20 mm into sleeve 1 on the contraction; the outlet end slides 20 mm into sleeve 2, which is keyed into a two-layer plywood frame around the diffuser inlet (see H1). The entrance pressure taps (D2) therefore sit at x = 30 mm, just clear of sleeve 1.
+The test section is four laser-cut 3 mm panels, finger-jointed and glued into one closed box. **Only the left wall is clear acrylic**, to watch the car and the balance. The floor, roof, right wall, hatch and balance-box end walls are sealed plywood, because acrylic is expensive. This cuts the acrylic from about 0.33 to 0.06 m² of parts.
+- **Panels:** each side panel is one piece with the balance-box wall below the floor (C). The laser cuts the one 1 mm static tap, at x = 30 in the plywood right wall.
+- **Plywood:** cut the floor, roof and hatch with the face grain running across the 168 mm width, the stiffer direction. Use flat sheets.
+- **Sealing:** bare plywood leaks air, is rough, and swells in humid weather. Before assembly, give both faces two or three thin coats of clear varnish and sand the airflow side with 400 grit between coats. Keep varnish off the glue joints, and seal cut edges after gluing.
+- **Tap in plywood:** after varnishing, clear the tap with a 1 mm drill bit held square to the panel. The rim must be flush and free of burrs, because a raised edge changes the pressure reading.
+- **Glue:** use wood glue between plywood parts. Along the acrylic wall use a flexible clear adhesive (B-7000 type or neutral-cure silicone), because plywood moves with humidity and acrylic does not. Solvent cement does not bond plywood.
+- **Light:** the plywood roof blocks light from above, so point a lamp through the clear wall or stick an LED strip along the top corner outside the measuring area.
+- **Floor and end walls.** Join each long floor edge to its side wall with 17 fingers of about 20 mm. The side walls have the end fingers. Where the side walls extend below the floor to form the balance box, the floor fingers pass through wall slots. Hold the panels square on a flat board while the glue sets. Fit each balance-box end wall across the outside width, with five fingers of about 17 mm per vertical edge and the end fingers on the side walls. Each end wall has two 20 mm tabs that seat flush with the top of the floor. Glue along every joint and check that it is airtight.
+- **Roof.** The roof spans the full 174 mm outside width, and the walls reach its top surface at z = 129 mm. Each upper joint has 17 fingers of about 20 mm, with the end fingers on the side wall. Glue it like the floor. Use the roof hatch to fit and remove the car (H4).
+  - **Roof alignment.** Keep the roof flat so it clears sleeve 2 by 0.3 mm and meets the 126 mm diffuser inlet without a step.
+- **Sleeves:** the inlet end slides 20 mm into sleeve 1 on the contraction; the outlet end slides 20 mm into sleeve 2, which is keyed into a two-layer plywood frame around the diffuser inlet (see H1). The entrance pressure tap (D2) therefore sits at x = 30 mm, just clear of sleeve 1.
 
 ![Test section: side and top views with ground plate, car, Pitot tube, pressure taps, survey points, balance box and car hatch.](figures/M3-test-section.svg)
 
@@ -214,7 +218,7 @@ The balance measures drag and vertical force with two load cells bolted in serie
 **Load-cell holes.** Small bar cells have two threaded holes at each end. The CAD assumes TAL220/TAL221-style holes: two M4 holes 5 and 20 mm from each end of the 1 kg cell, two M3 holes 6 and 14 mm from each end of the 100 g cell. These are the named constants `VCELL_HOLES` and `DCELL_HOLES` at the top of the FeatureScript; measure the cells bought and change them there, and every matching hole in the frame, spacer and both brackets moves with them.
 
 **Balance box.**
-- **Walls:** the test-section side panels continue 86 mm below the floor (x = 87–273) and form the box's side walls. Two acrylic end walls close it.
+- **Walls:** the test-section side panels continue 86 mm below the floor (x = 87–273) and form the box's side walls. Two sealed plywood end walls close it.
 - **Floor:** a removable tray carries the whole balance, so the balance comes out in one piece for setting the stops and for servicing.
   - **Layers:** layer 1 is the box floor, under the wall edges (the walls run down to z = −89). Layer 2 is a lip that fits inside the four walls, so the tray goes back in the same place every time.
   - **Tray seating (figure M9, left).** Module 2 stands on a cradle glued beneath the tray (H2). The box walls rest on the tray, and suction adds about 4 N of clamping force at 14 m/s. Each side wall has two 20 mm tabs (x = 125–145 and 215–235 mm) that drop into slots in tray layer 1. Layer 1 extends 6 mm beyond the box on each side to close the slots. The tabs and the lip locate the walls. To service the balance, lift the test section and box walls off the tray. Carry the assembled module by the cradle base (H7).
@@ -262,7 +266,7 @@ The planned Uno controller holds the set speed, runs force measurements, respond
 
 Two BMP280 modules measure the pressure difference between the settling chamber and the test-section entrance. The pair costs about NT$120–300. A ready-made differential-pressure sensor such as the ABP2 or SDP810 was estimated at NT$1,100–1,600 with shipping.
 
-![Speed sensor: the two barometer canisters on the electronics board and their tubes to the wall rings.](figures/M7-speed-sensors.svg)
+![Speed sensor: the two barometer canisters on the electronics board and their tubes to the two wall taps.](figures/M7-speed-sensors.svg)
 
 At 5–14 m/s, dynamic pressure ranges from 15 to 118 Pa. The Uno subtracts the low-side absolute reading from the high-side reading. The modules may differ by about ±12 Pa out of the box. Before each run, average 5 s with the fans off and subtract that offset. Allow about ±0.7 Pa of residual error with 1 s averaging and a 0.3 K temperature difference between the modules. That is about ±0.4% in speed at 12 m/s and ±2.5% at 5 m/s.
 
@@ -273,27 +277,27 @@ At 5–14 m/s, dynamic pressure ranges from 15 to 118 Pa. The Uno subtracts the 
 3. Stand the two canisters side by side on the electronics board, touching, and wrap them together in foam so they stay at the same temperature. Keep them away from the Uno's regulator and the 12 V wiring.
 4. Wire both to A4 (SDA), A5 (SCL), 5 V and GND.
 
-**Tubing (figure M7).** Each side has a ring of four wall taps joined by a loop of silicone tube, and one straight tube runs from each ring to its canister. There are no tees.
+**Tubing (figure M7).** Each side has **one** wall tap and one silicone tube from it to its canister. There are no loops or tees. Both taps are in the right (−y) wall at mid-height (z = 63 mm).
 
-- **High side (red tube):** four static taps around the settling chamber at x = −420 mm → loop → quick-connect at the board edge → high canister (0x77).
-- **Low side (blue tube):** four static taps around the test-section entrance at x = 30 mm → loop → quick-connect → low canister (0x76).
-- Keep the two tubes about the same length, about 0.5 m from the quick-connects. Equal lengths give equal response times, so the difference does not jump while the speed changes.
+- **High side (red tube):** one static tap in the settling chamber at x = −420 mm → quick-connect at the board edge → high canister (0x77).
+- **Low side (blue tube):** one static tap at the test-section entrance at x = 30 mm → quick-connect → low canister (0x76).
+- **Length:** cut each tube to fit: about 1.05 m on the high side and 0.75 m on the low side, with an inner diameter of 2 mm or more. They do not need to match. Length does not change a steady reading, because no air flows along a sealed tube; it only adds a delay of about 0.01 s, against the 1 s averaging. Leaks, kinks and water in the tube do cause errors.
 - The quick-connects are unplugged for carrying.
 
 #### Calibrate the wall taps against the Pitot tube
 
-At each of three fixed duties (for example, 40%, 70%, and 94%), let the fans settle and read the pressure difference at the wall rings. Swap both tubes at the quick-connects to the Pitot total and static ports, then take the second reading at the same duty. Calculate $k = q_\mathrm{Pitot} / \Delta p_\mathrm{rings}$ for each duty and average the three results.
+At each of three fixed duties (for example, 40%, 70%, and 94%), let the fans settle and read the pressure difference between the two wall taps. Swap both tubes at the quick-connects to the Pitot total and static ports, then take the second reading at the same duty. Calculate $k = q_\mathrm{Pitot} / \Delta p_\mathrm{taps}$ for each duty and average the three results.
 
 #### Pressure tap and tubing design
 
 | Choice | Reason |
 | --- | --- |
-| Wall taps for speed control | Wall taps let the Uno control speed with the Pitot probe removed from the car’s approach flow. The air speeds up by a factor of six through the contraction, giving a pressure difference of about $0.97q$ between the two rings. Use the Pitot tube as the calibration and survey reference. |
+| Wall taps for speed control | Wall taps let the Uno control speed with the Pitot probe removed from the car’s approach flow. The air speeds up by a factor of six through the contraction, giving a pressure difference of about $0.97q$ between the two taps. Use the Pitot tube as the calibration and survey reference. |
 | Taps square to the wall | Use approximately 1 mm holes in straight duct sections and deburr the inner edges flush. A hole facing into the flow reads total pressure. Recalibrate $k$ after cleaning or damage to account for any fixed shift. |
-| Four taps joined in a ring | A single hole can read off because of a burr or local flow; averaging four reduces that error. |
+| One tap per side | Simple, with few places to leak. A single hole can read slightly off because of a burr or local flow, but a steady offset that scales with speed is included in $k$. If $k$ differs by more than 2% between the three duties, clean and deburr both holes and check for leaks. Later upgrade if more precision is needed: four holes per side, each with its own sensor, averaged in the Uno. The BMP280 has only two I²C addresses, so that needs an I²C multiplexer (TCA9548A). |
 | One straight tube per side, no tees | Every extra joint is a possible leak, and a leak on one side shifts the reading. |
 | Canisters together in foam | The two sensors drift with temperature (about 1.5 Pa/K); keeping them at the same temperature keeps the difference stable. |
-| Sensors on the electronics board | This keeps the canisters away from fan heat and vibration and puts both quick-connects in one place. Tube length affects response time. |
+| Sensors on the electronics board | This keeps the canisters away from fan heat and vibration and puts both quick-connects in one place. Tube length affects only the response time, by about 0.01 s here. |
 
 **Bench calibration (fans off, figure M8).** A syringe and a home-made inclined water manometer give known pressures to check the pair before it goes on the tunnel.
 
@@ -333,11 +337,8 @@ Use known weights for force, the inclined manometer for the BMP280 pair, and a P
 
 - **Force.** Weigh coins or small nuts on a 0.01 g pocket scale. Place them at the car position to calibrate vertical force. For drag, pull fore and aft with a thread over a low-friction pulley and average the results. Record both channels at every load. The four slopes form the 2 × 2 crosstalk matrix (C).
 - **Speed sensor:** bench-calibrate the barometer pair with the syringe and the 1:10 manometer (D2, figure M8).
-- **Speed:** find $k$ in two steps at fixed duties, wall rings then Pitot tube (D2), once with the car and once without.
-- **Pressure gradient (buoyancy correction).** Wall friction and the ground plate reduce static pressure by about $0.08q$ along the test section. This adds an estimated 0.02 to the measured $C_D$, or 5–6% of a typical car’s drag. Apply the following correction.
-  1. Remove the car. At each test speed, move the low-side tube from the entrance ring to each of the four side-wall taps (x = 42, 126, 210, and 294 mm) and record the pressure.
-  2. Fit a straight line to the four readings to find $dp/dx$. Divide by $q$ to find $dC_p/dx$, which should be similar at each speed.
-  3. Seal the car in a thin bag and measure its displaced volume $V$ in a measuring jug. Apply $C_{D,\text{true}} = C_{D,\text{measured}} + (dC_p/dx)\,V/A_m$. The negative pressure gradient reduces the reported drag coefficient.
+- **Speed:** find $k$ in two steps at fixed duties, wall taps then Pitot tube (D2), once with the car and once without.
+- **Known drag offset (not corrected in the first build).** Static pressure falls by about $0.08q$ along the test section, which makes the measured $C_D$ read an estimated 0.02 too high (5–6% of a typical car's drag). The offset is nearly the same for every setup, so comparisons between setups are little affected. State it when quoting an absolute $C_D$.
 
 ### G. Safety
 
@@ -431,7 +432,7 @@ The CAD shows the screws tightened (transport position).
 
 The car goes in and out through a hatch in the test-section roof: a 180 × 150 mm opening at x = 120–300.
 
-- **Plug and cover.** Recess the underside of the acrylic plug 0.5 mm above the inner roof surface. Glue an acrylic cover to the plug and seat it on a foam-tape gasket. The plug locates the hatch, and suction holds it shut while the tunnel runs. A 30 × 12 mm lift tab extends 11 mm past the left wall.
+- **Plug and cover.** Recess the underside of the sealed plywood plug 0.5 mm above the inner roof surface. Glue a plywood cover to the plug and seat it on a foam-tape gasket. The plug locates the hatch, and suction holds it shut while the tunnel runs. A 30 × 12 mm lift tab extends 11 mm past the left wall.
 - **Interlock.** Glue the MC-38 switch flat on the roof just upstream of the cover (x = 92–106 mm, y = −70 to −43 mm). Glue the magnet to the cover 4 mm from the switch. Choose the type whose contacts are closed with the magnet nearby (sold as NC) and verify it with a multimeter. D8 reads LOW when the hatch is shut. Opening the hatch opens the contacts and tells the controller to switch the fans off (D).
 - **Placing the car:** lift the hatch, set the front wheels in the V-saddles and the rear wheels on the pads, press the car down gently and close the hatch. The overload stops (C) protect the load cells from the press.
 - **Flow survey:** the survey stations (x = 126 and 231, figure M3) now fall inside the hatch, so the survey holes go through the plug and cover. Tape them over for force runs.
@@ -448,7 +449,7 @@ All the electronics travel on one 200 × 140 mm plywood board, and every wire th
 | Hatch switch | 2-pin plug |
 | Laptop | USB |
 
-Use different plug sizes or colours and label them so they cannot be swapped. Keep a photo of the board fully plugged in. The red tube loop stays on module 1 and the blue loop on module 2; for carrying, pull them off the quick-connects, coil them and tape them to their modules.
+Use different plug sizes or colours and label them so they cannot be swapped. Keep a photo of the board fully plugged in. The red tube stays on module 1 and the blue tube on module 2; for carrying, pull them off the quick-connects, coil them and tape them to their modules.
 
 #### H6. Smoke parts
 
@@ -461,7 +462,7 @@ Hold each module by its sturdy parts and cover its open ends.
 | Module | Hold by | Never hold by | Protect |
 | --- | --- | --- | --- |
 | 1 | Settling chamber and cradles | The thin PET contraction sheet | Cardboard over both open ends (screens, sleeve) |
-| 2 | The cradle base under the tray, both hands underneath, kept upright and level, with the transport lock on | The clear walls, the hatch or the Pitot tube: the tray is not fastened to the walls, so lifting by them leaves the tray and balance behind | Remove the car (padded box); wrap the acrylic walls against scratches and knocks |
+| 2 | The cradle base under the tray, both hands underneath, kept upright and level, with the transport lock on | The test-section walls, the hatch or the Pitot tube: the tray is not fastened to the walls, so lifting by them leaves the tray and balance behind | Remove the car (padded box); wrap the acrylic wall against scratches and knocks |
 | 3 | Fan box and cradles | Diffuser panels near the mesh | Cardboard over the mesh |
 
 Weigh each module after building and note it here.
@@ -499,16 +500,17 @@ The low estimate fits the NT$5,000 cap. Recheck prices before ordering, especial
 | 12 V ≥ 12 A power supply | 0–600 | Old ATX supply free; retail estimate |
 | 100 g and 1 kg load cells + 2 × HX711 | 250–400 | Estimate |
 | Pitot tube, silicone tubing | 120–250 | Estimate |
-| 3 mm clear acrylic, laser-cut (about 0.4 m²) | 300–600 | Estimate |
-| 3 mm laser plywood (about 4 m²), 1 mm PET sheet | 600–1,200 | Estimate |
+| 3 mm clear acrylic, laser-cut (left viewing wall only, 336 × 221 mm) | 100–200 | Estimate |
+| Clear varnish or sanding sealer for the plywood | 50–150 | Estimate |
+| 3 mm laser plywood (about 4 m²), 1 mm PET sheet | 650–1,300 | Estimate |
 | Straws or printed honeycomb, screens | 100–200 | Estimate |
 | 1:43 diecast car | 80–450 | Checked: SHEIN Taiwan NT$77–445 |
 | 14 AWG wire, main fuse holder, emergency stop, 1000 µF capacitor, connectors, screws, hot glue | 200–400 | Estimate |
 | Hatch foam tape, MC-38 door sensor; stop screws, prop bolt, lock nuts, heat-set inserts; fan bolts, balance and tray screws, M3 rod, dowels | 200–350 | Estimate |
 | Portability: 21 × M6 levelling feet + 42 M6 nuts, 2 transport-lock thumb screws, 2 pressure quick-connects | 290–580 | Estimate |
-| **Total** | **3,490–7,580** | |
+| **Total** | **3,390–7,430** | |
 
-The low estimate leaves about NT$1,500 under the cap. Keep the speed sensor and calibration manometer in the budget. Reuse an ATX supply rated for at least 12 A on its 12 V rail, look for refurbished fans at NT$375 or less each, choose a low-cost closed-body car, use inline fuse holders, and borrow school tools or use scrap where possible.
+The low estimate leaves about NT$1,600 under the cap. Keep the speed sensor and calibration manometer in the budget. Reuse an ATX supply rated for at least 12 A on its 12 V rail, look for refurbished fans at NT$375 or less each, choose a low-cost closed-body car, use inline fuse holders, and borrow school tools or use scrap where possible.
 
 ## Operating procedure
 
@@ -532,7 +534,6 @@ The tunnel is ready for class data only when it passes every test below.
 | Speed stability | 30 s means over 10 minutes | Within ±1% |
 | Speed uniformity | Pitot survey at 10 m/s over the 50 points in figure M3 | Within ±2% of the mean; if not, record the actual values |
 | Support tare | Saddles and pads only, wind at each speed | Recorded as a function of $q$ |
-| Pressure gradient | Side-wall taps, no car, each test speed (F) | $dC_p/dx$ recorded; the four taps lie close to a straight line |
 | Joint seal (after each setup) | Hold a tuft at each taped seam at 10 m/s | The airflow leaves the tuft outside the seam. |
 
 ## Troubleshooting
@@ -589,14 +590,14 @@ Measure the car and qualify the fan, balance, and speed sensor on the bench befo
 | Speed sensor | Use the barometer pair for speed control and the inclined water manometer for bench calibration (D2). |
 | Car supports | Front V-saddles and rear flat pads, all fixed, fit every car with a 54–72 mm wheelbase and 32–42 mm track (B). This replaces the per-car carrier and wheel inserts. Stronger holding is added only if the tilt test shows it is needed. |
 | Transport lock | Kept (H3): the overload stops do not protect against sideways or upward knocks while carrying. |
-| Streamwise pressure gradient | Flat roof; the drag is corrected for buoyancy using the four side-wall taps (F). |
+| Streamwise pressure gradient | Flat roof; no correction in the first build, so $C_D$ reads about 0.02 high (F). |
 | Foot heights | All 21 foot mounts sit `FOOT_H` above the desk; every module, module 2 included, stands on symmetric four-foot cradles (H2). |
-| Test-section joints | Floor, walls and roof finger-jointed and solvent-welded into one closed box; balance-box end walls finger-jointed too (A3). |
+| Test-section joints | Floor, walls and roof finger-jointed and glued into one closed box; balance-box end walls finger-jointed too (A3). |
 | Stopping the fans | Safety never relies on the Uno: the boards' opto-isolated inputs keep the fans off during a reset, and the emergency stop cuts 12 V in hardware. |
 | Power | Supply ≥ 12 A, 15 A fuse, 14 AWG main wire, sized for the 10.8 A datasheet maximum; a 5 A fuse and an SS34 diode on each fan; 1000 µF on the supply side only (G). |
 | Portability | Three modules joined by two sleeves (H), so the balance travels in its own module, away from the fan vibration. |
 | Balance | Two load cells bolted in series with no slide, laid out like the UPenn build guide (C). Feeler-gauge blades were dropped (fragile, and they carried part of the drag); drawer slides, MGN rails, crossed-roller guides and a 3-ball slide were rejected because their friction (about 1–50 mN) is as large as the drag. |
 | Balance location | Mount the balance in the sealed box on the removable tray beneath the test section (C). |
 | Car access | Roof hatch: a glued plug and cover on a gasket, held shut by suction, with a magnetic door-sensor interlock (H4). |
-| Fabrication | Laser cutter takes 3 mm at most: test section in laser-cut acrylic (not seller-cut polycarbonate); thicker parts are glued 3 mm pairs; the CAD has a laser view for DXF export. |
+| Fabrication | Laser cutter takes 3 mm at most: test section in sealed plywood with one clear acrylic wall; thicker parts are glued 3 mm pairs; the CAD has a laser view for DXF export. |
 | Ride height | Each V-saddle holds its tyre at two side points, so the bottom of the tyre sits about 0.53 mm below those contacts. That costs about 18% of a typical 3 mm ride height; record the actual ride height in every report. |

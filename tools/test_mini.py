@@ -62,7 +62,7 @@ def test_conditioning_spacing_and_rules():
     assert min(c["screen_open_area"]) >= 0.57
     re_w = G["speeds_m_s"]["max_target"] / ac.contraction_ratio() * c["screen_wire_d_max"] / 1000 / ac.NU
     assert re_w < 40, f"screen wire Re {re_w:.0f}"
-    x = G["pressure_taps"]["settling_ring"]["x"]
+    x = G["pressure_taps"]["settling_tap"]["x"]
     assert c["screens_x"][-1] < x < G["contraction"]["x0"]
 
 
@@ -92,7 +92,7 @@ def test_items_inside_test_section():
         assert zt + z < ts["height"]
     for y in G["survey"]["holes_y"]:
         assert abs(y) < ts["width"] / 2
-    assert zt < G["pressure_taps"]["side_wall_taps"]["z"] < ts["height"]
+    assert zt < G["pressure_taps"]["entrance_tap"]["z"] < ts["height"]
 
 
 def test_blockage():

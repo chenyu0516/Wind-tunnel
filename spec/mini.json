@@ -41,11 +41,11 @@
   "test_section": {
     "x0": 0, "length": 336, "width": 168, "height": 126,
     "side_wall_t": 3, "roof_t_min": 3, "floor_t": 3,
-    "material": "clear acrylic (PMMA) 3 mm, laser-cut, solvent-glued; side panels run down to form the balance box walls",
-    "hatch": { "x": [120, 300], "y": [-75, 75], "make": "3 mm acrylic plug glued under a 3 mm acrylic cover with a 30 x 12 lift tab over the left wall; foam-tape gasket; the plug locates it and suction holds it shut (no magnets)", "interlock": "MC-38 magnetic door sensor (D8): switch half glued on the roof top at x 92-106, magnet half on the cover; closed = hatch shut; fans off when lifted" },
-    "roof_rise_at_exit": 0, "buoyancy_correction": { "taps": "side_wall_taps", "method": "no car, each speed: p at the 4 side-wall taps -> dCp/dx; CD_true = CD_measured + (dCp/dx) V / A_m", "expected_dCD": -0.02 },
-    "joints": { "floor_to_walls": "finger joints along both bottom corners (17 fingers, ~20 mm; walls own the end fingers), capillary solvent cement; under the balance box the floor fingers pass through slots in the walls",
-      "roof": "174 wide, finger-jointed to the walls along both top corners (17 fingers, walls own the end ones) and solvent-welded like the floor; flat (fixed): the outlet end sits inside sleeve 2 and meets the 126 mm diffuser inlet, so it cannot be shimmed" }
+    "material": "3 mm laser-cut: left (+y) wall clear acrylic (PMMA), the only acrylic part; floor, roof, right wall, hatch and box end walls sealed plywood, face grain across the 168 mm span; side panels run down to form the balance box walls",
+    "hatch": { "x": [120, 300], "y": [-75, 75], "make": "3 mm plywood plug glued under a 3 mm plywood cover, both sealed, with a 30 x 12 lift tab over the left wall; foam-tape gasket; the plug locates it and suction holds it shut (no magnets)", "interlock": "MC-38 magnetic door sensor (D8): switch half glued on the roof top at x 92-106, magnet half on the cover; closed = hatch shut; fans off when lifted" },
+    "roof_rise_at_exit": 0, "buoyancy_correction": { "applied": false, "expected_CD_bias": 0.02, "note": "not measured in the first build: reported CD reads about 0.02 high, nearly the same for every setup, so comparisons are little affected" },
+    "joints": { "floor_to_walls": "finger joints along both bottom corners (17 fingers, ~20 mm; walls own the end fingers), wood glue, flexible clear adhesive along the acrylic wall; under the balance box the floor fingers pass through slots in the walls",
+      "roof": "174 wide, finger-jointed to the walls along both top corners (17 fingers, walls own the end ones) and glued like the floor; flat (fixed): the outlet end sits inside sleeve 2 and meets the 126 mm diffuser inlet, so it cannot be shimmed" }
   },
   "diffuser": {
     "x0": 336, "length": 650, "inlet": [168, 126], "outlet": [240, 240],
@@ -116,9 +116,9 @@
   },
 
   "pressure_taps": {
-    "settling_ring": { "x": -420, "count": 4 },
-    "entrance_ring": { "x": 30, "count": 4, "_note": "moved from 13 so the slip-joint sleeve (x 0-20) does not cover it" },
-    "side_wall_taps": { "x": [42, 126, 210, 294], "d": 1, "z": 75, "side": "-y" }
+    "settling_tap": { "x": -420, "count": 1, "d": 1, "side": "-y", "z": 63 },
+    "entrance_tap": { "x": 30, "count": 1, "d": 1, "side": "-y", "z": 63, "_note": "moved from 13 so the slip-joint sleeve (x 0-20) does not cover it" },
+    "later_upgrade": "four taps per side, each with its own sensor, averaged in software; BMP280 has only two I2C addresses, so this needs an I2C multiplexer (TCA9548A)"
   },
   "survey": {
     "stations_x": [126, 231],
@@ -166,7 +166,7 @@
   },
   "balance_box": {
     "x": [90, 270], "y": [-84, 84], "depth": 86,
-    "walls": "the test-section side panels run down to z -89 (2 tabs each into closed slots in tray layer 1, locators only); two 3 mm acrylic end walls, finger-jointed to the side walls (5 fingers per corner) with 2 tabs into the floor",
+    "walls": "the test-section side panels run down to z -89 (2 tabs each into closed slots in tray layer 1, locators only); two 3 mm sealed plywood end walls, finger-jointed to the side walls (5 fingers per corner) with 2 tabs into the floor",
     "floor": "removable tray carrying the whole balance: layer 1 under the wall edges (1 mm foam tape seals), layer 2 a lip inside the walls; not fastened: the walls rest on it under their own weight and the box runs below room pressure (about 4 N up on the tray at 14 m/s); module 2 stands on a cradle (base + 2 webs, 4 M6 feet at x 99/261, y +-75) whose web tabs go into layer 1 (layer 2 stays closed, so the box stays airtight); lift module 2 by the cradle, never by the walls",
     "pressure": "sealed except through the wheel wells, so it matches the air at the car; no vent line"
   },
@@ -193,8 +193,8 @@
     },
     "speed_sensor": {
       "_note": "one home-made sensor: a pair of BMP280 barometers, one on each side of the taps; C (bought ABP2) only if it fails",
-      "plumbing": "high side (settling-chamber ring, or Pitot total) -> high canister (0x77); low side (test-section entrance ring, or Pitot static) -> low canister (0x76); straight runs, no tees, equal length (~0.5 m), quick-connect at the board edge",
-      "k_calibration": "two steps at one fixed PWM duty (fans settled): read the wall rings, swap both quick-connect tubes to the Pitot tube, read again; k = q_pitot / dp_rings; repeat at 3 duties",
+      "plumbing": "high side (one settling-chamber wall tap, or Pitot total) -> high canister (0x77); low side (one test-section entrance wall tap, or Pitot static) -> low canister (0x76); straight runs, no tees, one tap and one tube per side, each cut to fit (about 1.05 m high side, 0.75 m low side, 2 mm ID or more), quick-connect at the board edge",
+      "k_calibration": "two steps at one fixed PWM duty (fans settled): read the wall taps, swap both quick-connect tubes to the Pitot tube, read again; k = q_pitot / dp_taps; repeat at 3 duties",
       "barometer_pair": {
         "part": "2 x BMP280 module with on-board 3.3 V regulator and level shifting (5 V safe)",
         "i2c_addresses": ["0x76", "0x77"],
@@ -244,8 +244,9 @@
       { "item": "12 V >= 12 A power supply", "low": 0, "high": 600, "basis": "free if an old ATX PSU is available; 12 V 12-15 A LED supply, retail estimate NT$300-600" },
       { "item": "100 g + 1 kg load cells, 2 x HX711", "low": 250, "high": 400, "basis": "estimate" },
       { "item": "Pitot tube 4 mm, silicone tubing", "low": 120, "high": 250, "basis": "estimate" },
-      { "item": "3 mm clear acrylic, laser-cut (test section, balance box walls, hatch; about 0.4 m2)", "low": 300, "high": 600, "basis": "estimate" },
-      { "item": "3 mm plywood for laser cutting (about 4.5 m2: 20 beds of 600 x 400; ribs, spines, plates and cradles as glued layers, panels, rails, collars), 1 mm PET sheet", "low": 600, "high": 1200, "basis": "estimate" },
+      { "item": "3 mm clear acrylic, laser-cut (left viewing wall only, 336 x 221 mm)", "low": 100, "high": 200, "basis": "estimate" },
+      { "item": "clear varnish or sanding sealer for the plywood", "low": 50, "high": 150, "basis": "estimate" },
+      { "item": "3 mm plywood for laser cutting (about 4.8 m2: about 22 beds of 600 x 400; ribs, spines, plates and cradles as glued layers, panels, rails, collars), 1 mm PET sheet", "low": 650, "high": 1300, "basis": "estimate" },
       { "item": "straws or printed honeycomb, voile screens", "low": 100, "high": 200, "basis": "estimate" },
       { "item": "1:43 diecast car", "low": 80, "high": 450, "basis": "SHEIN Taiwan NT$77-445" },
       { "item": "14 AWG wire, main fuse holder, E-stop, 1000 uF capacitor, connectors, screws, glue", "low": 200, "high": 400, "basis": "estimate" },

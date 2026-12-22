@@ -143,7 +143,7 @@ def fig_test_section():
     top = View(90, 700 + 95 * s, s, -25, 0)
     ts, gp, car, pr = G["test_section"], G["ground_plate"], G["car"], G["probes"]
     zt = gp["z_underside"] + gp["thickness"]
-    ticks = sorted({0, G["pressure_taps"]["entrance_ring"]["x"], gp["x_le"], pr["pitot_nose"]["x"], pr["fog_outlet"]["x_approx"],
+    ticks = sorted({0, G["pressure_taps"]["entrance_tap"]["x"], gp["x_le"], pr["pitot_nose"]["x"], pr["fog_outlet"]["x_approx"],
                     car["x_nose"], car["x_tail"], gp["x_te"], ts["length"]} | set(ts["hatch"]["x"]))
     ry = 118
     svg.line(side.X(0), ry, side.X(ts["length"]), ry, "axis")
@@ -155,16 +155,16 @@ def fig_test_section():
     # side view shell
     rect_mm(svg, side, 0, ts["length"], 0, -ts["floor_t"], "solid")
     svg.line(side.X(0), side.V(ts["height"]), side.X(ts["length"]), side.V(ts["height"]), "shell0", 'style="stroke-width:3"')
-    svg.text(side.X(3), side.V(ts["height"]) - 10, "Roof finger-jointed to the walls, solvent-welded", "n", "start", True)
+    svg.text(side.X(3), side.V(ts["height"]) - 10, "Roof (plywood), finger-jointed and glued", "n", "start", True)
     for z in (0, ts["height"]):
         svg.line(side.X(-25), side.V(z), side.X(0), side.V(z), "shell0")
     k = (G["diffuser"]["outlet"][1] - ts["height"]) / 2 / G["diffuser"]["length"]
     svg.line(side.X(ts["length"]), side.V(ts["height"]), side.X(ts["length"] + 24), side.V(ts["height"] + 24 * k), "shell0")
     svg.line(side.X(ts["length"]), side.V(0), side.X(ts["length"] + 24), side.V(-24 * k), "shell0")
-    xr = G["pressure_taps"]["entrance_ring"]["x"]
-    for z in (0, ts["height"]):
-        svg.circle(side.X(xr), side.V(z), 4, "shell", 'style="fill:#187c91"')
-    svg.text(side.X(xr) + 6, side.V(ts["height"]) + 16, "Entrance static ring ×4", "n", "start", True)
+    xr = G["pressure_taps"]["entrance_tap"]["x"]
+    zr = G["pressure_taps"]["entrance_tap"]["z"]
+    svg.circle(side.X(xr), side.V(zr), 4, "shell", 'style="fill:#187c91"')
+    svg.text(side.X(xr) + 10, side.V(zr) + 4, "Entrance tap (one, −y wall)", "n", "start", True)
     cr = G["cradle"]
     ops = [(cr["front_x"], gp["wheel_openings"]["front_x_by_y"]), (cr["rear_post_x"], gp["wheel_openings"]["rear_x_by_y"])]
     xf = gp["x_te"] - gp["flap_l"]
@@ -198,10 +198,6 @@ def fig_test_section():
     svg.line(side.X(p["x"]), side.V(zp), side.X(p["x"] + 16), side.V(zp), "dark", 'style="stroke-width:4;stroke:#1f2937"')
     svg.line(side.X(p["x"] + 16), side.V(zp), side.X(p["x"] + 16), side.V(ts["height"]), "dark", 'style="stroke-width:4;stroke:#1f2937"')
     svg.text(side.X(p["x"]) - 6, side.V(zp) + 4, f"Pitot Ø{p['tube_d']}", "l", "end", True)
-    taps = G["pressure_taps"]
-    for x in taps["side_wall_taps"]["x"]:
-        svg.circle(side.X(x), side.V(taps["side_wall_taps"]["z"]), 4, "shell")
-    svg.text(side.X(taps["side_wall_taps"]["x"][-1]) + 8, side.V(taps["side_wall_taps"]["z"]) + 4, "Side-wall taps Ø1 (−y side)", "n", "start", True)
     xd = side.X(ts["length"]) + 70
     svg.vdim(xd, side.V(0), side.V(gp["z_underside"]), f"Under plate {gp['z_underside']}")
     svg.vdim(xd, side.V(zt), side.V(zp), f"{p['z_above_plate']} (Pitot above plate)")
@@ -215,7 +211,7 @@ def fig_test_section():
         svg.line(top.X(-25), top.V(sgn * hw), top.X(ts["length"]), top.V(sgn * hw), "shell0", 'style="stroke-width:3"')
         kd = (G["diffuser"]["outlet"][0] - ts["width"]) / 2 / G["diffuser"]["length"]
         svg.line(top.X(ts["length"]), top.V(sgn * hw), top.X(ts["length"] + 24), top.V(sgn * (hw + 24 * kd)), "shell0")
-        svg.circle(top.X(xr), top.V(sgn * hw), 4, "shell", 'style="fill:#187c91"')
+    svg.circle(top.X(xr), top.V(-hw), 4, "shell", 'style="fill:#187c91"')
     rect_mm(svg, top, gp["x_le"], gp["x_te"], hw, -hw, "pc", 'style="fill:#eef2f6;stroke-width:1"')
     rect_mm(svg, top, car["x_nose"], car["x_tail"], 22, -22, "car", 'rx="14"')
     for a, o in ops:
@@ -233,12 +229,10 @@ def fig_test_section():
         for y in G["survey"]["holes_y"]:
             svg.circle(top.X(xs_), top.V(y), 3.5, "shell", 'style="fill:#ffffff"')
     svg.text(top.X(G["survey"]["stations_x"][1]) + 8, top.V(G["survey"]["holes_y"][-1]) - 6, "Survey roof holes ×5 per station (pitch 21)", "n", "start", True)
-    for x in taps["side_wall_taps"]["x"]:
-        svg.circle(top.X(x), top.V(-hw), 4, "shell")
     svg.vdim(top.X(ts["length"]) + 70, top.V(hw), top.V(-hw), f"{ts['width']}")
     svg.text(top.X(-24), top.V(hw) - 10, "+y (left, looking downstream)", "n")
     sh = G["survey"]["heights_above_plate"]
-    svg.text(32, 1196, f"Panels: {ts['side_wall_t']} mm clear acrylic, laser-cut (roof deflection below {ac.strip_deflection_mm(ac.depression_at_ts(UMAX), ts['width'], ts['roof_t_min']):.2f} mm at {UMAX} m/s)", "n")
+    svg.text(32, 1196, f"Panels: {ts['side_wall_t']} mm, laser-cut: left wall clear acrylic, the rest sealed plywood (roof deflection below {ac.strip_deflection_mm(ac.depression_at_ts(UMAX), ts['width'], ts['roof_t_min']):.2f} mm at {UMAX} m/s)", "n")
     svg.text(32, 1216, f"Flow survey: car removed, at x = {G['survey']['stations_x'][0]} and {G['survey']['stations_x'][1]}, z above plate = {', '.join(map(str, sh))} (50 points)", "n")
     svg.save("M3-test-section.svg")
 
@@ -309,7 +303,7 @@ def fig_saddle_balance():
     bb, bal = G["balance_box"], G["balance"]
     svg.path(f"M{bx0},{by0} L{bx0},{by1} L{bx1},{by1} L{bx1},{by0}", "shell0", 'style="stroke-width:4"')
     svg.rect(bx0 - 4, by0 - 6, bx1 - bx0 + 8, 6, "solid")
-    svg.text(bx1 + 12, by0 + 18, f"Balance box {bb['x'][1]-bb['x'][0]}×{bb['y'][1]-bb['y'][0]}×{bb['depth']} (walls are the test-section side panels, {G['test_section']['side_wall_t']} mm acrylic)", "l")
+    svg.text(bx1 + 12, by0 + 18, f"Balance box {bb['x'][1]-bb['x'][0]}×{bb['y'][1]-bb['y'][0]}×{bb['depth']} (walls are the test-section side panels, {G['test_section']['side_wall_t']} mm)", "l")
     svg.text(bx1 + 12, by0 + 40, "Open to the test section only through the post openings in the floor; no vent tube", "n")
     svg.rect(bx0, by1 - 12, bx1 - bx0, 12, "solid", 'style="fill:#d6c3a1"')
     svg.text(bx1 + 12, by1 - 2, "Floor = removable tray; the whole balance is bolted to it", "n")
@@ -500,9 +494,9 @@ def fig_speed_sensors():
     red = 'style="stroke:#dc2626;stroke-width:3;fill:none"'
     blu = 'style="stroke:#2563eb;stroke-width:3;fill:none"'
     grn = 'style="stroke:#16a34a;stroke-width:2.5;fill:none"'
-    svg = Svg(1400, 900, "Speed sensor (barometers)", "Two BMP280s, each sealed in a film canister and wrapped together in foam on the electronics board; red tube to the settling-chamber ring, blue to the test-section entrance ring, no tees.")
-    svg.header("Figure M7  Speed sensor: two BMP280 barometers (no tees)",
-               "Red: settling-chamber ring → high canister (0x77)   Blue: test-section entrance ring → low canister (0x76)   Two straight, equal-length tubes, no tees")
+    svg = Svg(1400, 900, "Speed sensor (barometers)", "Two BMP280s, each sealed in a film canister and wrapped together in foam on the electronics board; red tube to one settling-chamber tap, blue to one test-section entrance tap.")
+    svg.header("Figure M7  Speed sensor: two BMP280 barometers (one tap each)",
+               "Red: settling-chamber tap → high canister (0x77)   Blue: test-section entrance tap → low canister (0x76)   One hole and one tube per side")
     # tunnel (schematic)
     svg.rect(60, 170, 200, 150, "shell")
     svg.text(160, 250, "Settling", "l", "middle")
@@ -510,12 +504,12 @@ def fig_speed_sensors():
     svg.line(260, 320, 330, 280, "shell0")
     svg.rect(330, 210, 170, 70, "pc")
     svg.text(415, 250, "Test section", "l", "middle")
-    for x_ in (130, 190):
+    for x_ in (160,):
         svg.circle(x_, 320, 5, "shell", 'style="fill:#dc2626"')
-    svg.text(160, 160, "Static ring ×4 (x = −420)", "n", "middle")
-    for x_ in (360, 390):
+    svg.text(160, 160, "One wall tap (x = −420)", "n", "middle")
+    for x_ in (375,):
         svg.circle(x_, 280, 5, "shell", 'style="fill:#2563eb"')
-    svg.text(415, 200, "Static ring ×4 (x = 30)", "n", "middle")
+    svg.text(415, 200, "One wall tap (x = 30)", "n", "middle")
     svg.path("M160,320 L160,440 L560,440", "thin", red)
     svg.path("M375,280 L375,500 L560,500", "thin", blu)
     # electronics board
@@ -550,9 +544,9 @@ def fig_speed_sensors():
     svg.lines(60, 660, [f"After zeroing about ±{e:.1f} Pa (noise averaged {B_['average_s']:.0f} s + {B_['run_temp_drift_k']} K temperature difference)",
                         f"→ speed error ±{mc.speed_error(12)*100:.1f}% at 12 m/s, about ±{mc.speed_error(5)*100:.1f}% at 5 m/s",
                         f"Factory offset between the two about ±{B_['offset_between_sensors_pa']} Pa: always zero before starting the fans", "Also gives room pressure and temperature (for air density)"], "n", 20)
-    svg.lines(720, 660, ["Tubes about 0.5 m, equal length; normally on the wall rings for speed control",
-                         "Calibrate k: at one PWM read the wall rings, then swap both tubes to the Pitot tube and read again;",
-                         "k = q Pitot ÷ Δp rings; repeat at 3 PWM settings",
+    svg.lines(720, 660, ["Cut each tube to fit (about 1.05 m and 0.75 m); normally on the wall taps for speed control",
+                         "Calibrate k: at one PWM read the wall taps, then swap both tubes to the Pitot tube and read again;",
+                         "k = q Pitot ÷ Δp taps; repeat at 3 PWM settings",
                          "Drift > 2 Pa within 2 min of zeroing → use C (buy an ABP2 sensor)"], "n", 20)
     svg.save("M7-speed-sensors.svg")
 
@@ -630,7 +624,7 @@ def fig_screw_joints():
     svg.line(a.X(83), a.V(-78), a.X(88), a.V(-78), "thin")
     svg.line(a.X(84), a.V(-89), a.X(87), a.V(-89), "dark", 'style="stroke-width:3"')
     rect_mm(svg, a, 84, 87, -89, -92, "tbd")
-    lab = [(85.5, -82, "Side wall (3 mm acrylic, continues down as the balance-box wall)"), (85.5, -89, "1 mm foam tape (airtight)"), (70, -87.5, "Tray layer 2 (lip that fits inside the box walls)"),
+    lab = [(85.5, -82, "Side wall (3 mm, continues down as the balance-box wall)"), (85.5, -89, "1 mm foam tape (airtight)"), (70, -87.5, "Tray layer 2 (lip that fits inside the box walls)"),
            (91, -90.5, "Tray layer 1 (6 mm wider than the box, so the tab slot is a closed hole)"), (85.5, -91.5, "Side-wall tab (x 215–235, behind the section): locates only, no wedge"),
            (49.5, -90.5, "Web tab goes into tray layer 1 only; layer 2 stays closed (airtight)"), (70, -105, "Module 2 cradle web (2 × 3 mm plywood)"),
            (85, -119, "Cradle base (2 layers); the web's tabs go into layer 2"), (79, -137, "Levelling foot (x 261, behind the section)")]

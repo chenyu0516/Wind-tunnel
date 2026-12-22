@@ -76,14 +76,13 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <text x="90.0" y="122.0" class="l" text-anchor="start" >x</text>
 <rect x="155.0" y="514.0" width="873.6" height="7.8" class="solid" />
 <line x1="155.0" y1="186.4" x2="1028.6" y2="186.4" class="shell0" style="stroke-width:3"/>
-<text x="162.8" y="176.4" class="n halo" text-anchor="start" >Roof finger-jointed to the walls, solvent-welded</text>
+<text x="162.8" y="176.4" class="n halo" text-anchor="start" >Roof (plywood), finger-jointed and glued</text>
 <line x1="90.0" y1="514.0" x2="155.0" y2="514.0" class="shell0" />
 <line x1="90.0" y1="186.4" x2="155.0" y2="186.4" class="shell0" />
 <line x1="1028.6" y1="186.4" x2="1091.0" y2="180.9" class="shell0" />
 <line x1="1028.6" y1="514.0" x2="1091.0" y2="519.5" class="shell0" />
-<circle cx="233.0" cy="514.0" r="4.0" class="shell" style="fill:#187c91"/>
-<circle cx="233.0" cy="186.4" r="4.0" class="shell" style="fill:#187c91"/>
-<text x="239.0" y="202.4" class="n halo" text-anchor="start" >Entrance static ring ×4</text>
+<circle cx="233.0" cy="350.2" r="4.0" class="shell" style="fill:#187c91"/>
+<text x="243.0" y="354.2" class="n halo" text-anchor="start" >Entrance tap (one, −y wall)</text>
 <rect x="373.4" y="451.6" width="148.2" height="7.8" class="solid" />
 <rect x="552.8" y="451.6" width="111.8" height="7.8" class="solid" />
 <rect x="737.4" y="451.6" width="141.7" height="7.8" class="solid" />
@@ -107,11 +106,6 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <line x1="298.0" y1="287.8" x2="339.6" y2="287.8" class="dark" style="stroke-width:4;stroke:#1f2937"/>
 <line x1="339.6" y1="287.8" x2="339.6" y2="186.4" class="dark" style="stroke-width:4;stroke:#1f2937"/>
 <text x="292.0" y="291.8" class="l halo" text-anchor="end" >Pitot Ø4</text>
-<circle cx="264.2" cy="319.0" r="4.0" class="shell" />
-<circle cx="482.6" cy="319.0" r="4.0" class="shell" />
-<circle cx="701.0" cy="319.0" r="4.0" class="shell" />
-<circle cx="919.4" cy="319.0" r="4.0" class="shell" />
-<text x="927.4" y="323.0" class="n halo" text-anchor="start" >Side-wall taps Ø1 (−y side)</text>
 <line x1="1098.6" y1="514.0" x2="1098.6" y2="459.4" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="1104.6" y="490.7" class="d halo" text-anchor="start" >Under plate 21</text>
 <line x1="1098.6" y1="451.6" x2="1098.6" y2="287.8" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
@@ -124,7 +118,6 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <text x="92.6" y="602.4" class="n" text-anchor="start" >Well depth ≤ 12; shroud Ø5; post Ø3</text>
 <line x1="90.0" y1="728.6" x2="1028.6" y2="728.6" class="shell0" style="stroke-width:3"/>
 <line x1="1028.6" y1="728.6" x2="1091.0" y2="725.1" class="shell0" />
-<circle cx="233.0" cy="728.6" r="4.0" class="shell" style="fill:#187c91"/>
 <line x1="90.0" y1="1165.4" x2="1028.6" y2="1165.4" class="shell0" style="stroke-width:3"/>
 <line x1="1028.6" y1="1165.4" x2="1091.0" y2="1168.9" class="shell0" />
 <circle cx="233.0" cy="1165.4" r="4.0" class="shell" style="fill:#187c91"/>
@@ -152,13 +145,9 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <circle cx="755.6" cy="892.4" r="3.5" class="shell" style="fill:#ffffff"/>
 <circle cx="755.6" cy="837.8" r="3.5" class="shell" style="fill:#ffffff"/>
 <text x="763.6" y="831.8" class="n halo" text-anchor="start" >Survey roof holes ×5 per station (pitch 21)</text>
-<circle cx="264.2" cy="1165.4" r="4.0" class="shell" />
-<circle cx="482.6" cy="1165.4" r="4.0" class="shell" />
-<circle cx="701.0" cy="1165.4" r="4.0" class="shell" />
-<circle cx="919.4" cy="1165.4" r="4.0" class="shell" />
 <line x1="1098.6" y1="728.6" x2="1098.6" y2="1165.4" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="1104.6" y="951.0" class="d halo" text-anchor="start" >168</text>
 <text x="92.6" y="718.6" class="n" text-anchor="start" >+y (left, looking downstream)</text>
-<text x="32.0" y="1196.0" class="n" text-anchor="start" >Panels: 3 mm clear acrylic, laser-cut (roof deflection below 0.23 mm at 14 m/s)</text>
+<text x="32.0" y="1196.0" class="n" text-anchor="start" >Panels: 3 mm, laser-cut: left wall clear acrylic, the rest sealed plywood (roof deflection below 0.23 mm at 14 m/s)</text>
 <text x="32.0" y="1216.0" class="n" text-anchor="start" >Flow survey: car removed, at x = 126 and 231, z above plate = 6, 17, 29, 42, 55 (50 points)</text>
 </svg>

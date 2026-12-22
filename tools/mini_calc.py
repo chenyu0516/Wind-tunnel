@@ -91,6 +91,14 @@ def saddle():
     return {"liftoff": math.tan(phi), "sink_mm": R * (1 - math.cos(phi))}
 
 
+def front_hold(mass_kg, share=None):
+    """Times max drag needed to push the front wheels out of the V-saddles. The rear pads are taken as frictionless,
+    and lift acts on the front axle in proportion to its load share."""
+    share = G["cradle"]["front_load_share_min"] if share is None else share
+    f = forces_mN(G["speeds_m_s"]["max_target"])
+    return saddle()["liftoff"] * share * (mass_kg * G_ACC - f["lift"] / 1000) / (f["drag"] / 1000)
+
+
 def drag_stage():
     """Drag direction of the series balance: no slide or blades, so the drag cell carries all the drag."""
     c = G["balance"]["drag_cell"]
@@ -178,6 +186,8 @@ def report():
     p("\n## Balance")
     sd = saddle()
     p(f"- saddle lift-off H/W {sd['liftoff']:.2f}; tyre sits {sd['sink_mm']:.2f} mm below contact points")
+    p("- front V-saddles hold " + ", ".join(f"{front_hold(m):.1f}x max drag for a {m*1000:.0f} g car" for m in G["car"]["mass_kg"])
+      + f" (front axle carries {G['cradle']['front_load_share_min']*100:.0f}% of the weight)")
     ds = drag_stage()
     p(f"- drag cell {ds['k_cell']:.0f} N/m carries all the drag (no slide); f {ds['f_Hz']:.1f} Hz; travel at max drag {ds['defl_um_at_max']:.1f} um")
     p("\n## Power and budget")

@@ -41,14 +41,19 @@ const FOOT_H = 26.5;
 const DESK = ZC - 186.5 - FOOT_H;   // desk top (-150 at FOOT_H 26.5)
 const BASE0 = DESK + FOOT_H;        // underside of every foot mount
 const DOWEL = 3;
-// Car fit: the planning car's axles and track. Each car gets its own carrier (top layer of the balance frame plate)
-// and four printed wheel inserts in the ground plate; the windows under them allow axles within +-AX_RANGE of these
-// stations and a track of TRACK_MIN..TRACK_MAX (wheel centres).
-const CAR_AXLES = [147, 210];
+// Car fit: nothing on the holder moves between cars. The front wheels sit in two V-saddles at x FRONT_X, which locate
+// the car and carry the drag; the rear wheels rest anywhere on two flat pads (x PAD_X). Saddles and pads are SUP_W wide
+// and centred on y = +-SUP_Y. Fit: wheelbase 54..72 mm, wheel-centre track 32..42 mm.
+// CAR_WB and CAR_TRACK only draw the planning car's wheels: no part depends on them.
+const CAR_WB = 63;
 const CAR_TRACK = 38;
-const AX_RANGE = 6;
-const TRACK_MIN = 30;
-const TRACK_MAX = 46;
+const FRONT_X = 147;
+const REAR_X = 210;             // rear posts, under the middle of the pads
+const PAD_X = [198, 222];
+const SUP_Y = 18.5;
+const SUP_W = 14;
+const WIN_X = 19.5;             // ground-plate window over each support: half length, and y range
+const WIN_Y = [6.5, 31.5];
 // 3D printer bed (unknown yet): the printed ground plate must fit it with 10 mm to spare, so its leading edge moves
 // back as the bed gets smaller (the flap tip stays at x 294). Change it when the printer is known.
 // The trailing-edge flap is printed with the plate: the last FLAP_L mm bend down, the top dropping 3 mm (about 11 deg).
@@ -1340,12 +1345,12 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
         cut(context, id + "s1slc", bodies(id + ("rib" ~ (size(ribS) - 1)) + "b"), qUnion(s1Sl), false);
 
-        // ---------- B ground plate (3D-printed, one piece), per-car wheel inserts, saddles ----------
+        // ---------- B ground plate (3D-printed, one piece), wheel inserts, saddles and pads ----------
         // Printed in PETG upside down (top face on the bed): plate, 4:1 elliptic leading edge and trailing-edge flap in
         // one part, so the flap needs no brackets or screws (only the flap strip needs print support). Its length
         // follows PRINT_BED; it keeps the full width. Over each wheel is a window with a 2 mm ledge
-        // 1.5 mm down. A printed WHEEL INSERT (one per wheel, one set per car) drops into it: its flange fills the window
-        // flush, and under it hang a closed well, the opening around the tyre and the post shroud, placed for that car.
+        // 1.5 mm down. A printed WHEEL INSERT (one per wheel, one set for every car) drops into it: its flange fills the window
+        // flush, and under it hang a closed well, the opening around the saddle or pad, and the post shroud.
         const GP_XF = GP_X1 - FLAP_L;   // flap hinge line
         var gpPts = [[GP_X1, 19.5], [GP_XF, 21]];
         for (var k = 0; k <= 12; k += 1)
@@ -1357,27 +1362,28 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         gpPts = append(gpPts, [GP_X1, 21]);
         sideExtrude(context, id + "gp", gpPts, -83, 83);
 
-        // windows (cover every wheel position in the car-fit range) and the standoff holes
-        const CUPX = 13;    // half-size of an insert's well outside (opening 20 x 10 + 3 mm walls)
-        const CUPY = 8;
+        // windows and the standoff holes
+        const supX = [FRONT_X, REAR_X];
+        // half-size of each insert's opening: 1.5 mm (front) or 2 mm (rear) clear of the support in x, 1 mm in y
+        const OPX = [6, (PAD_X[1] - PAD_X[0]) / 2 + 2];
+        const OPY = SUP_W / 2 + 1;
         const wheels = [[0, -1], [0, 1], [1, -1], [1, 1]];
         const legs = [[GP_X0 + 16, -70], [GP_X0 + 16, 70], [GP_X1 - FLAP_L - 14, -70], [GP_X1 - FLAP_L - 14, 70]];
         var gpCut = [];
         var flOp = [];
         for (var i = 0; i < 4; i += 1)
         {
-            const xc = CAR_AXLES[wheels[i][0]];
+            const xc = supX[wheels[i][0]];
             const c = wheels[i][1];
-            const lx = AX_RANGE + CUPX + 0.5;
-            const ly0 = TRACK_MIN / 2 - CUPY - 0.5;
-            const ly1 = TRACK_MAX / 2 + CUPY + 0.5;
+            const lx = WIN_X;
+            const ly0 = WIN_Y[0];
+            const ly1 = WIN_Y[1];
             const wid = id + ("gwin" ~ i);
             blk(context, wid + "l", [xc - lx, c > 0 ? ly0 : -ly1, 20], [xc + lx, c > 0 ? ly1 : -ly0, 25]);
             blk(context, wid + "u", [xc - lx - 2, c > 0 ? ly0 - 2 : -ly1 - 2, 22.5], [xc + lx + 2, c > 0 ? ly1 + 2 : -ly0 + 2, 25]);
             gpCut = append(gpCut, bodies(wid));
-            // test-section floor: opening for the post over the same range
-            blk(context, id + ("flop" ~ i), [xc - AX_RANGE - 2.8, c > 0 ? TRACK_MIN / 2 - 2.8 : -TRACK_MAX / 2 - 2.8, -4],
-                    [xc + AX_RANGE + 2.8, c > 0 ? TRACK_MAX / 2 + 2.8 : -TRACK_MIN / 2 + 2.8, 1]);
+            // test-section floor: clearance hole for the post
+            cyl(context, id + ("flop" ~ i), [xc, c * SUP_Y, -4], [xc, c * SUP_Y, 1], 10);
             flOp = append(flOp, bodies(id + ("flop" ~ i)));
             cyl(context, id + ("gpH" ~ i), [legs[i][0], legs[i][1], 20], [legs[i][0], legs[i][1], 25], 3.2);
             gpCut = append(gpCut, bodies(id + ("gpH" ~ i)));
@@ -1386,7 +1392,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         cut(context, id + "flopc", bodies(id + "tsF"), qUnion(flOp), false);
         tag(context, id + "gp", "3DP | B Ground plate with leading edge and flap (one print, top face down; support under the flap)", WHITE);
 
-        // wheel inserts for the planning car, saddles, posts (posts are clamped to the car carrier in the frame plate)
+        // wheel inserts, front V-saddles, rear pads and posts (posts are clamped to the frame plate)
         const TR = 8;
         const ANG = 20.9 * degree;
         const TZ = 31.2;
@@ -1394,44 +1400,52 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         const czo = TZ - TR * cos(ANG);
         const sl = tan(ANG);
         const HW = 4.5;
+        const PADZ = TZ - TR;    // pad top = bottom of the front tyres, so the car sits level
+        const carX = [FRONT_X, FRONT_X + CAR_WB];
         for (var i = 0; i < 4; i += 1)
         {
-            const xc = CAR_AXLES[wheels[i][0]];
+            const ax = wheels[i][0];
             const c = wheels[i][1];
-            const x = xc;
-            const y = c * CAR_TRACK / 2;
+            const x = supX[ax];
+            const y = c * SUP_Y;
             const n = i + 1;
-            const lx = AX_RANGE + CUPX + 0.5;
-            const ly0 = TRACK_MIN / 2 - CUPY - 0.5;
-            const ly1 = TRACK_MAX / 2 + CUPY + 0.5;
+            const ox = OPX[ax];
             const iid = id + ("ins" ~ i);
             const e = clr / 2;
-            blk(context, iid + "pl", [xc - lx + e, (c > 0 ? ly0 : -ly1) + e, 21], [xc + lx - e, (c > 0 ? ly1 : -ly0) - e, 22.5]);
-            blk(context, iid + "fl", [xc - lx - 2 + e, (c > 0 ? ly0 - 2 : -ly1 - 2) + e, 22.5], [xc + lx + 2 - e, (c > 0 ? ly1 + 2 : -ly0 + 2) - e, 24]);
-            shellBox(context, iid + "cup", [x - CUPX, y - CUPY, 9], [x + CUPX, y + CUPY, 21], [x - 10, y - 5, 12], [x + 10, y + 5, 22]);
+            blk(context, iid + "pl", [x - WIN_X + e, (c > 0 ? WIN_Y[0] : -WIN_Y[1]) + e, 21], [x + WIN_X - e, (c > 0 ? WIN_Y[1] : -WIN_Y[0]) - e, 22.5]);
+            blk(context, iid + "fl", [x - WIN_X - 2 + e, (c > 0 ? WIN_Y[0] - 2 : -WIN_Y[1] - 2) + e, 22.5], [x + WIN_X + 2 - e, (c > 0 ? WIN_Y[1] + 2 : -WIN_Y[0] + 2) - e, 24]);
+            shellBox(context, iid + "cup", [x - ox - 3, y - OPY - 3, 9], [x + ox + 3, y + OPY + 3, 21], [x - ox, y - OPY, 12], [x + ox, y + OPY, 22]);
             pipe(context, iid + "sh", [x, y, 1], [x, y, 9], 6, 4.6);
             fuse(context, iid + "u", bodies(iid));
-            blk(context, id + ("insO" ~ i), [x - 10, y - 5, 20.5], [x + 10, y + 5, 24.5]);
+            blk(context, id + ("insO" ~ i), [x - ox, y - OPY, 20.5], [x + ox, y + OPY, 24.5]);
             cyl(context, id + ("insP" ~ i), [x, y, 8], [x, y, 12.5], 4.6);
             cut(context, id + ("insC" ~ i), bodies(iid), qUnion([bodies(id + ("insO" ~ i)), bodies(id + ("insP" ~ i))]), false);
-            tag(context, iid, "3DP | B Wheel insert " ~ n ~ " for the planning car (flange, well, post shroud; one set of 4 per car)", DARK);
+            tag(context, iid, "3DP | B Wheel insert " ~ n ~ (ax == 0 ? " front" : " rear") ~ " (flange, well, post shroud; one set for every car)", DARK);
 
-            sideExtrude(context, id + ("sad" ~ i), [[x - HW, 13], [x + HW, 13], [x + HW, czo + (HW - cxo) * sl],
-                        [x, czo - cxo * sl], [x - HW, czo + (HW - cxo) * sl]], y - 4, y + 4);
+            if (ax == 0)
+            {
+                sideExtrude(context, id + ("sad" ~ i), [[x - HW, 13], [x + HW, 13], [x + HW, czo + (HW - cxo) * sl],
+                            [x, czo - cxo * sl], [x - HW, czo + (HW - cxo) * sl]], y - SUP_W / 2, y + SUP_W / 2);
+            }
+            else
+            {
+                blk(context, id + ("sad" ~ i), [PAD_X[0], y - SUP_W / 2, 13], [PAD_X[1], y + SUP_W / 2, PADZ]);
+            }
             // blind 3 mm hole: the M3 rod is screwed into it (tap it, or melt in an M3 heat-set insert instead)
             cyl(context, id + ("sadH" ~ i), [x, y, 12.5], [x, y, 19], 3);
             cut(context, id + ("sadC" ~ i), bodies(id + ("sad" ~ i)), bodies(id + ("sadH" ~ i)), false);
-            tag(context, id + ("sad" ~ i), "3DP | B V-saddle " ~ n ~ " (blind M3 hole underneath)", PRINT);
+            tag(context, id + ("sad" ~ i), (ax == 0 ? "3DP | B Front V-saddle " : "3DP | B Rear flat pad ") ~ n ~ " (blind M3 hole underneath)", PRINT);
 
-            cyl(context, id + ("tyre" ~ i), [x, y - 3, TZ], [x, y + 3, TZ], 16);
+            const wy = c * CAR_TRACK / 2;
+            cyl(context, id + ("tyre" ~ i), [carX[ax], wy - 3, TZ], [carX[ax], wy + 3, TZ], 16);
             tag(context, id + ("tyre" ~ i), "BUY | Car tyre " ~ n, BLACK);
 
-            // post: M3 threaded rod clamped to the car carrier by a nut above it and a nut below it
-            cyl(context, id + ("post" ~ i), [x, y, -14], [x, y, 19], 3);
-            tag(context, id + ("post" ~ i), "BUY | C Saddle post " ~ n ~ " (M3 threaded rod, clamped to the car carrier)", STEEL);
+            // post: M3 threaded rod clamped to the frame plate by a nut above it and a nut below it
+            cyl(context, id + ("post" ~ i), [x, y, -17], [x, y, 19], 3);
+            tag(context, id + ("post" ~ i), "BUY | C Support post " ~ n ~ " (M3 threaded rod x 36, clamped to the frame plate)", STEEL);
             pipe(context, id + ("pnA" ~ i), [x, y, -8], [x, y, -5.6], 6.2, 3);
-            pipe(context, id + ("pnB" ~ i), [x, y, -13.4], [x, y, -11], 6.2, 3);
-            tagQ(context, qUnion([bodies(id + ("pnA" ~ i)), bodies(id + ("pnB" ~ i))]), "BUY | C Saddle post " ~ n ~ " M3 nuts (above and below the carrier; set the height)", SCREW);
+            pipe(context, id + ("pnB" ~ i), [x, y, -16.4], [x, y, -14], 6.2, 3);
+            tagQ(context, qUnion([bodies(id + ("pnA" ~ i)), bodies(id + ("pnB" ~ i))]), "BUY | C Support post " ~ n ~ " M3 nuts (above and below the frame plate; set the height once)", SCREW);
         }
         // standoffs (M3 female-female): countersunk M3 screw down through the plate, M3 screw up through the floor
         var gsq = [];
@@ -1560,7 +1574,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         // Balance with NO slide, laid out like the UPenn build guide (Weakly et al., ASEE 2024):
         // the drag cell STANDS UP from the base, a corner bracket on its top end joins it to the
         // vertical (lift) cell, which lies flat and carries the frame on its free end.
-        // Load path: car -> saddles -> posts -> frame -> 1 kg vertical cell -> corner bracket -> 100 g drag cell -> foot -> base.
+        // Load path: car -> saddles and pads -> posts -> frame -> 1 kg vertical cell -> corner bracket -> 100 g drag cell -> foot -> base.
         // The weight runs along the drag cell's length, so it does not bend the drag cell sideways.
         // Every joint on the load path is bolted: the cells' threaded holes are VCELL_HOLES / DCELL_HOLES from their ends.
         const vF = 154.7;   // vertical cell free end (upstream)
@@ -1569,9 +1583,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         const dT = -32;     // drag cell top
         const dB = -79;     // drag cell bottom
         const dH = [dT - DCELL_HOLES[0], dT - DCELL_HOLES[1], dB + DCELL_HOLES[1], dB + DCELL_HOLES[0]];
-        // Frame plate: layer 1 (z -14..-11) is part of the balance; layer 2 (z -11..-8) is the CAR CARRIER, one laser-cut
-        // per car, located on 2 dowels and held by 4 M3 screws. Each saddle post is clamped to the carrier by a nut above
-        // and a nut below it (the lower nut sits in a window in layer 1), so changing cars = changing the carrier.
+        // Frame plate: two glued 3 mm layers (z -14..-8), the same for every car. Each support post passes through both
+        // layers and is clamped by a nut above and a nut below. Layer 2 has clearance holes over the cell and lug screws.
         lam(context, id + "frm", [132, -37, -14], [225, 37, -8], 2);
         blk(context, id + "flug" + "v", [160, 28, -26], [165, 36, -18]);
         blk(context, id + "flug" + "p", [153, 28, -18], [172, 36, -14]);
@@ -1637,8 +1650,7 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         }
 
         // holes: posts and bolts through the frame, cell bolts through spacer and bracket, screws through base and tray
-        const postXY = [[CAR_AXLES[0], -CAR_TRACK / 2], [CAR_AXLES[0], CAR_TRACK / 2], [CAR_AXLES[1], -CAR_TRACK / 2], [CAR_AXLES[1], CAR_TRACK / 2]];
-        const carrierScr = [[136, 31], [136, -31], [221, 31], [221, -31]];
+        const postXY = [[FRONT_X, -SUP_Y], [FRONT_X, SUP_Y], [REAR_X, -SUP_Y], [REAR_X, SUP_Y]];
         const lugScr = [[156.5, 32], [168.5, 32]];
         var frmA = [[[143, 33, -15], [143, 33, -10], DOWEL], [[214, -33, -15], [214, -33, -10], DOWEL]];
         var frmB = [[[143, 33, -12], [143, 33, -7], DOWEL], [[214, -33, -12], [214, -33, -7], DOWEL]];
@@ -1649,31 +1661,13 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             frmA = append(frmA, [[lugScr[k][0], lugScr[k][1], -15], [lugScr[k][0], lugScr[k][1], -10], 3.4]);
             frmB = append(frmB, [[lugScr[k][0], lugScr[k][1], -12], [lugScr[k][0], lugScr[k][1], -7], 6.5]);   // clears the M3 heads
         }
-        for (var p in carrierScr)
-        {
-            frmA = append(frmA, [[p[0], p[1], -15], [p[0], p[1], -10], 3.4]);
-            frmB = append(frmB, [[p[0], p[1], -12], [p[0], p[1], -7], 3.4]);
-        }
         for (var p in postXY)
         {
+            frmA = append(frmA, [[p[0], p[1], -15], [p[0], p[1], -10], 3.2]);
             frmB = append(frmB, [[p[0], p[1], -12], [p[0], p[1], -7], 3.2]);
         }
         drill(context, id + "frmHa", bodies(id + "frm" + "a"), frmA);
         drill(context, id + "frmHb", bodies(id + "frm" + "b"), frmB);
-        // windows in layer 1 for the lower post nuts over the whole adjustment range
-        var winQ = [];
-        for (var ax = 0; ax < 2; ax += 1)
-        {
-            for (var c in [-1, 1])
-            {
-                const wid = id + ("fwin" ~ ax ~ (c > 0 ? "p" : "n"));
-                const ya = c > 0 ? TRACK_MIN / 2 - 3.6 : -TRACK_MAX / 2 - 3.6;
-                const yb = c > 0 ? TRACK_MAX / 2 + 3.6 : -TRACK_MIN / 2 + 3.6;
-                blk(context, wid, [CAR_AXLES[ax] - AX_RANGE - 3.6, ya, -14.5], [CAR_AXLES[ax] + AX_RANGE + 3.6, yb, -10.9]);
-                winQ = append(winQ, bodies(wid));
-            }
-        }
-        cut(context, id + "fwinc", bodies(id + "frm" + "a"), qUnion(winQ), false);
         drill(context, id + "vspH", bodies(id + "vsp1"), [[[vH[0], 0, -17], [vH[0], 0, -13], 4.3], [[vH[1], 0, -17], [vH[1], 0, -13], 4.3]]);
         var vcH = [];
         for (var k = 0; k < 4; k += 1)
@@ -1758,15 +1752,6 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
             pipe(context, id + ("nFt" ~ i), [baseUp[4 + i][0], baseUp[4 + i][1], -78], [baseUp[4 + i][0], baseUp[4 + i][1], -75.6], 6.2, 3);
             nuts = append(nuts, bodies(id + ("nFt" ~ i)));
         }
-        var csq = [];
-        for (var i = 0; i < 4; i += 1)
-        {
-            bolt(context, id + ("bCs" ~ i), [carrierScr[i][0], carrierScr[i][1], -8], [carrierScr[i][0], carrierScr[i][1], -17], 3, 5.5, 2);
-            pipe(context, id + ("nCs" ~ i), [carrierScr[i][0], carrierScr[i][1], -16.4], [carrierScr[i][0], carrierScr[i][1], -14], 6.2, 3);
-            csq = append(csq, bodies(id + ("bCs" ~ i)));
-            csq = append(csq, bodies(id + ("nCs" ~ i)));
-        }
-        tagQ(context, qUnion(csq), "BUY | C Car carrier screws M3 x 10 + nuts (4)", SCREW);
         tagQ(context, qUnion(m3), "BUY | C Load-cell and lug screws M3 (2 x 10 bracket, 2 x 10 foot, 2 x 8 lug)", SCREW);
         tagQ(context, qUnion(m3b), "BUY | C Base and tray screws M3 (6 x 10 into the base plate, 4 x 16 base to tray)", SCREW);
         tagQ(context, qUnion(nuts), "BUY | C M3 nuts: base-to-tray under the tray (hot-glue over them: airtight box), 2 on the steel foot", SCREW);
@@ -1803,8 +1788,8 @@ export const miniWindTunnel = defineFeature(function(context is Context, id is I
         L = append(L, lc(context, bodies(id + "bxE2"), "ACR", "C Balance box end wall downstream (finger-jointed to the side walls, 2 tabs into the floor)", PC));
         L = append(L, lc(context, bodies(id + "bxF" + "a"), "PLY", "C Balance tray layer 1 of 2 (box floor; 4 wall-tab slots, 4 cradle-tab slots)", WOOD));
         L = append(L, lc(context, bodies(id + "bxF" + "b"), "PLY", "C Balance tray layer 2 of 2 (lip that fits inside the box walls)", WOOD));
-        L = append(L, lc(context, bodies(id + "frm" + "a"), "PLY", "C Frame plate (lower layer; windows for the post nuts, cell and lug screws)", WOOD));
-        L = append(L, lc(context, bodies(id + "frm" + "b"), "PLY", "C Car carrier (upper frame layer, one per car: 4 post holes at the car's wheels)", WOOD));
+        L = append(L, lc(context, bodies(id + "frm" + "a"), "PLY", "C Frame plate layer 1 of 2 (post, cell and lug screw holes)", WOOD));
+        L = append(L, lc(context, bodies(id + "frm" + "b"), "PLY", "C Frame plate layer 2 of 2 (post holes; clearance over the cell and lug screws)", WOOD));
         L = append(L, lc(context, bodies(id + "bbase" + "a"), "PLY", "C Balance base plate layer 1 of 2 (counterbores for the screw heads)", WOOD));
         L = append(L, lc(context, bodies(id + "bbase" + "b"), "PLY", "C Balance base plate layer 2 of 2 (bolted to tray)", WOOD));
 

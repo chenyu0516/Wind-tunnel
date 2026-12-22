@@ -131,8 +131,12 @@
     "z_underside": 21, "flatness": 0.15,
     "le_shape": "4:1 ellipse", "te": "flap printed with the plate: last 15.5 mm (FLAP_L), top drops 3 mm (about 11 deg), 1.5 mm tip; fixed angle",
     "make": "3D-printed PETG in one piece with the leading edge and flap, top face on the bed (support under the flap only); length = printer bed (PRINT_BED in the CAD, 220 assumed) - 10, full width 166",
-    "car_fit": { "windows": "one per wheel, covering axles +-6 mm about x 147 / 210 and track 30-46 mm; 2 mm ledge 1.5 mm down", "per_car": "4 printed wheel inserts (flange, well, post shroud) + 1 laser-cut car carrier (upper frame layer with the post holes)" },
-    "wheel_openings": { "count": 4, "approx_size_x_by_y": [20, 10], "clearance": [1, 2] }
+    "car_fit": {
+      "wheelbase": [54, 72], "track": [32, 42],
+      "how": "front wheels in two V-saddles, rear wheels anywhere on two flat pads; nothing moves and no part is made per car",
+      "windows": "one per wheel, 39 x 25 mm, 2 mm ledge 1.5 mm down; one printed set of 4 wheel inserts (flange, well, post shroud) for every car"
+    },
+    "wheel_openings": { "count": 4, "front_x_by_y": [12, 16], "rear_x_by_y": [28, 16], "clearance": [1, 2] }
   },
   "wheel_wells": { "count": 4, "depth_max": 12, "floor": "closed" },
   "post": { "bare_size_w_by_len": [3, 21], "shroud_tube_d": 5 },
@@ -144,9 +148,12 @@
     "_note": "planning values for a typical 1:43 hatchback; measure the purchased model in week 1"
   },
   "cradle": {
-    "type": "fixed V-saddle per wheel (3D-printed PETG or aluminium)",
+    "type": "front: 2 fixed V-saddles; rear: 2 fixed flat pads (3D-printed PETG)",
     "contact_angle_deg": 20.9,
-    "rule": "saddle contact points below plate top; pitch set by saddle shims only"
+    "front_x": 147, "rear_post_x": 210, "pad_x": [198, 222], "centre_y": 18.5, "width_y": 14,
+    "front_load_share_min": 0.4,
+    "rule": "V contact points below plate top; pad top level with the bottom of the front tyres; heights set once with the post nuts",
+    "if_car_moves": ["reusable putty under the front tyres", "reprint the V-saddles at 30 deg", "ballast low in the car near the front axle", "stop the rear wheels turning, thin rubber on the pads"]
   },
   "balance": {
     "moving_mass_max_kg": 0.6,

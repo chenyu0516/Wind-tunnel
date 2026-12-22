@@ -4,6 +4,7 @@
 Run:  python3 tools/test_mini.py      (or: pytest tools/test_mini.py)
 WATCH items print a warning instead of failing.
 """
+import math
 import pathlib
 import sys
 
@@ -142,10 +143,31 @@ def test_resolution_at_coefficient_speed():
 # ---- balance ----
 def test_saddle_holds_drag():
     sd = mc.saddle()
-    W = G["car"]["mass_kg"][0] * mc.G_ACC
-    drag = mc.forces_mN(G["speeds_m_s"]["max_target"])["drag"] / 1000
-    assert sd["liftoff"] * W > 5 * drag, "saddle lift-off margin below 5x max drag for the lightest car"
+    hold = mc.front_hold(G["car"]["mass_kg"][0])
+    assert hold >= 2, f"front V-saddles hold only {hold:.1f}x max drag for the lightest car"
+    watch(hold >= 3, f"WATCH front V-saddles hold {hold:.1f}x max drag for the lightest car: do the tilt test; see cradle.if_car_moves")
     watch(sd["sink_mm"] <= 0.2, f"WATCH tyre sits {sd['sink_mm']:.2f} mm below saddle contacts -> ride height ~{min(G['car']['ride_height'])} mm loses ~{sd['sink_mm']/min(G['car']['ride_height'])*100:.0f} %")
+
+
+def test_supports_fit_car_range():
+    cr, gp, car = G["cradle"], G["ground_plate"], G["car"]
+    fit, op = gp["car_fit"], gp["wheel_openings"]
+    assert fit["wheelbase"][0] <= car["wheelbase"] <= fit["wheelbase"][1] and fit["track"][0] <= car["track"] <= fit["track"][1]
+    zt_tyre = 0.8                       # tyre bottom below plate top
+    R = car["tyre_d_planning"] / 2
+    chord = math.sqrt(R ** 2 - (R - zt_tyre) ** 2)   # half-length of the tyre at plate-top level
+    mid = sum(cr["pad_x"]) / 2
+    assert mid == cr["rear_post_x"]
+    for wb in fit["wheelbase"]:
+        x = cr["front_x"] + wb
+        assert cr["pad_x"][0] + 2 <= x <= cr["pad_x"][1] - 2, f"rear wheel off the pad at wheelbase {wb}"
+        assert abs(x - mid) + chord + 1 <= op["rear_x_by_y"][0] / 2, f"rear tyre touches the opening at wheelbase {wb}"
+    lo, hi = cr["centre_y"] - cr["width_y"] / 2, cr["centre_y"] + cr["width_y"] / 2
+    for tr in fit["track"]:
+        assert lo + 4 <= tr / 2 <= hi - 4, f"wheel centre too near the support edge at track {tr}"
+    need = min(op["clearance"])
+    assert all(op[k][1] - cr["width_y"] >= 2 * need for k in ("front_x_by_y", "rear_x_by_y"))
+    assert op["rear_x_by_y"][0] - (cr["pad_x"][1] - cr["pad_x"][0]) >= 2 * need
 
 
 def test_drag_stage():

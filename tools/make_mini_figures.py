@@ -165,9 +165,10 @@ def fig_test_section():
     for z in (0, ts["height"]):
         svg.circle(side.X(xr), side.V(z), 4, "shell", 'style="fill:#187c91"')
     svg.text(side.X(xr) + 6, side.V(ts["height"]) + 16, "Entrance static ring ×4", "n", "start", True)
-    ow = gp["wheel_openings"]["approx_size_x_by_y"][0]
+    cr = G["cradle"]
+    ops = [(cr["front_x"], gp["wheel_openings"]["front_x_by_y"]), (cr["rear_post_x"], gp["wheel_openings"]["rear_x_by_y"])]
     xf = gp["x_te"] - gp["flap_l"]
-    xs = [gp["x_le"]] + sum([[a - ow / 2, a + ow / 2] for a in car["axle_x"]], []) + [xf]
+    xs = [gp["x_le"]] + sum([[a - o[0] / 2, a + o[0] / 2] for a, o in ops], []) + [xf]
     for a, b in zip(xs[::2], xs[1::2]):
         rect_mm(svg, side, a, b, zt, gp["z_underside"], "solid")
     svg.line(side.X(xf), side.V(zt - 1.5), side.X(gp["x_te"]), side.V(zt - 4), "shell0", 'style="stroke-width:3"')
@@ -175,8 +176,8 @@ def fig_test_section():
     svg.text(side.X(gp["x_le"]) - 4, side.V(zt) - 8, "4:1 elliptic leading edge", "n", "end", True)
     w, post = G["wheel_wells"], G["post"]
     zf = gp["z_underside"] - w["depth_max"]
-    for a in car["axle_x"]:
-        rect_mm(svg, side, a - 13, a + 13, gp["z_underside"], zf, "shell")
+    for a, o in ops:
+        rect_mm(svg, side, a - o[0] / 2 - 3, a + o[0] / 2 + 3, gp["z_underside"], zf, "shell")
         rect_mm(svg, side, a - post["shroud_tube_d"] / 2, a + post["shroud_tube_d"] / 2, zf, 0, "shell")
         svg.line(side.X(a), side.V(zf + 3), side.X(a), side.V(-40), "dark", 'style="stroke-width:3;stroke:#4b5563"')
     bb = G["balance_box"]
@@ -217,11 +218,11 @@ def fig_test_section():
         svg.circle(top.X(xr), top.V(sgn * hw), 4, "shell", 'style="fill:#187c91"')
     rect_mm(svg, top, gp["x_le"], gp["x_te"], hw, -hw, "pc", 'style="fill:#eef2f6;stroke-width:1"')
     rect_mm(svg, top, car["x_nose"], car["x_tail"], 22, -22, "car", 'rx="14"')
-    for a in car["axle_x"]:
+    for a, o in ops:
         for sgn in (1, -1):
-            rect_mm(svg, top, a - ow / 2, a + ow / 2, sgn * car["track"] / 2 + 5, sgn * car["track"] / 2 - 5, "shell", 'style="fill:#ffffff"')
+            rect_mm(svg, top, a - o[0] / 2, a + o[0] / 2, sgn * cr["centre_y"] + o[1] / 2, sgn * cr["centre_y"] - o[1] / 2, "shell", 'style="fill:#ffffff"')
     svg.text(top.X((car["x_nose"] + car["x_tail"]) / 2), top.V(0) + 4, "Car (schematic)", "l", "middle", True)
-    svg.text(top.X(car["x_tail"]) + 6, top.V(-car["track"] / 2) + 30, f"Openings {ow}×{gp['wheel_openings']['approx_size_x_by_y'][1]} ×4; adjust to measured wheelbase {car['wheelbase']}, track {car['track']}", "n", "start", True)
+    svg.text(top.X(car["x_tail"]) + 6, top.V(-car["track"] / 2) + 30, f"Openings: front {ops[0][1][0]}×{ops[0][1][1]}, rear {ops[1][1][0]}×{ops[1][1][1]} (figure M10)", "n", "start", True)
     svg.circle(top.X(p["x"]), top.V(p["y"]), 4, "dark")
     svg.line(top.X(p["x"]), top.V(p["y"]), top.X(p["x"] + 16), top.V(p["y"]), "dark", 'style="stroke-width:4;stroke:#1f2937"')
     svg.text(top.X(p["x"]) - 6, top.V(p["y"]) + 4, f"Pitot y = +{p['y']}", "l", "end", True)
@@ -245,12 +246,12 @@ def fig_test_section():
 # ---------------------------------------------------------------- M4
 def fig_saddle_balance():
     svg = Svg(1400, 1180, "Wheel saddles and balance", "Top: one wheel's V-saddle cross-section (to scale); bottom: balance box and two-load-cell series balance (schematic).")
-    svg.header("Figure M4  Wheel V-saddle and balance (section)", "Top half to scale (one wheel, side view); bottom half schematic, not to scale   mm")
+    svg.header("Figure M4  Front V-saddle and balance (section)", "Top half to scale (one front wheel, side view); bottom half schematic, not to scale   mm")
     s = 11.0
     vw = View(80, 110 + 46 * s, s, -26, 0)
     gp, w, post, car = G["ground_plate"], G["wheel_wells"], G["post"], G["car"]
     zt = gp["z_underside"] + gp["thickness"]
-    ow = gp["wheel_openings"]["approx_size_x_by_y"][0]
+    ow = gp["wheel_openings"]["front_x_by_y"][0]
     R = car["tyre_d_planning"] / 2
     phi = math.radians(G["cradle"]["contact_angle_deg"])
     zc_contact = zt - 0.3
@@ -263,7 +264,8 @@ def fig_saddle_balance():
     svg.circle(vw.X(0), vw.V(zc), R * s, "dark", 'style="fill:#4b5563;opacity:0.85"')
     svg.text(vw.X(0), vw.V(zc) + 5, f"Tyre Ø{car['tyre_d_planning']}", "l", "middle", extra='style="fill:#ffffff"')
     t = math.tan(phi)
-    xe = 5.5
+    xe = 4.5
+    xw = ow / 2 + 3
     ze = zc_contact + (xe - xc) * t
     zb = zc_contact - 6
     pts = [(-xe, ze), (-xc, zc_contact), (0, zc_contact - xc * t), (xc, zc_contact), (xe, ze), (xe, zb), (-xe, zb)]
@@ -272,8 +274,8 @@ def fig_saddle_balance():
         svg.circle(vw.X(sx), vw.V(zc_contact), 4, "shell", 'style="fill:#7c3aed"')
         svg.line(vw.X(sx), vw.V(zc_contact), vw.X(0), vw.V(zc), "guide", 'style="stroke:#7c3aed;stroke-width:1.5;stroke-dasharray:6 4"')
     zf = gp["z_underside"] - w["depth_max"]
-    svg.path(f"M{vw.X(-13):.1f},{vw.V(gp['z_underside']):.1f} L{vw.X(-13):.1f},{vw.V(zf):.1f} L{vw.X(-post['shroud_tube_d']/2):.1f},{vw.V(zf):.1f} "
-             f"M{vw.X(post['shroud_tube_d']/2):.1f},{vw.V(zf):.1f} L{vw.X(13):.1f},{vw.V(zf):.1f} L{vw.X(13):.1f},{vw.V(gp['z_underside']):.1f}", "shell0", 'style="stroke-width:2.5"')
+    svg.path(f"M{vw.X(-xw):.1f},{vw.V(gp['z_underside']):.1f} L{vw.X(-xw):.1f},{vw.V(zf):.1f} L{vw.X(-post['shroud_tube_d']/2):.1f},{vw.V(zf):.1f} "
+             f"M{vw.X(post['shroud_tube_d']/2):.1f},{vw.V(zf):.1f} L{vw.X(xw):.1f},{vw.V(zf):.1f} L{vw.X(xw):.1f},{vw.V(gp['z_underside']):.1f}", "shell0", 'style="stroke-width:2.5"')
     d5 = post["shroud_tube_d"] / 2
     rect_mm(svg, vw, -d5, -d5 + 0.5, zf, 0, "solid")
     rect_mm(svg, vw, d5 - 0.5, d5, zf, 0, "solid")
@@ -286,17 +288,17 @@ def fig_saddle_balance():
     svg.vdim(xd + 110, vw.V(zf), vw.V(gp["z_underside"]), f"Well ≤ {w['depth_max']}")
     svg.vdim(xd + 110, vw.V(0), vw.V(zf), f"Shroud {zf}")
     svg.text(xd + 4, vw.V(zt) - 2, f"Plate {gp['thickness']}", "d", "start", True)
-    svg.text(vw.X(-xe) - 8, vw.V(zb - 1.5), "V-saddle", "l", "end", True)
-    svg.text(vw.X(-13) - 6, vw.V(zf + 5), "Closed wheel well", "l", "end", True)
+    svg.text(vw.X(-xw) - 6, vw.V(zb + 1), "V-saddle", "l", "end", True)
+    svg.text(vw.X(-xw) - 6, vw.V(zf + 5), "Closed wheel well", "l", "end", True)
     svg.text(vw.X(-d5) - 6, vw.V(4), f"Shroud tube Ø{post['shroud_tube_d']} (fixed to tunnel)", "n", "end", True)
     svg.text(vw.X(d3) + 8, vw.V(-3), f"Post Ø{post['bare_size_w_by_len'][0]} (part of balance)", "n", "start", True)
     nx = 860
     svg.text(nx, 140, "Saddle geometry", "l")
     svg.lines(nx, 166, [f"Contact faces at {G['cradle']['contact_angle_deg']}° to horizontal (forces at {G['cradle']['contact_angle_deg']}° to vertical)",
-                        f"Push-out condition: horizontal force / weight = tan φ = {mc.saddle()['liftoff']:.2f}",
+                        f"Push-out condition: horizontal force / front-axle load = tan φ = {mc.saddle()['liftoff']:.2f}",
                         f"Tyre bottom {sink:.2f} mm below the contact points",
-                        "Rule: contacts below plate top; set pitch with saddle shims only",
-                        "Saddles 3D-printed (PETG) or milled aluminium"], "d", 20)
+                        "Rule: contacts below plate top; heights set once with the post nuts",
+                        "Saddles and rear pads 3D-printed (PETG)"], "d", 20)
     svg.lines(nx, 290, [f"Open: ride height drops about {sink:.1f} mm", f"(1:43 ride height about {min(car['ride_height'])} mm, about {sink/min(car['ride_height'])*100:.0f}%)",
                         "Record the actual ride height"], "w", 19)
     # lower schematic
@@ -321,7 +323,7 @@ def fig_saddle_balance():
         svg.line(px, by0 - 30, px, by0 + 70, "dark", 'style="stroke-width:5;stroke:#94a3b8"')
     svg.text(568, by0 - 18, "Posts ×4", "n")
     svg.rect(250, by0 + 70, 380, 14, "solid", 'style="fill:#d6c3a1"')
-    svg.text(bx1 + 12, by0 + 82, "Frame: lower layer + one car carrier per car (3 mm plywood each)", "n")
+    svg.text(bx1 + 12, by0 + 82, "Frame plate: two glued 3 mm plywood layers, the same for every car", "n")
     # vertical cell lying flat, free end (left) carries the frame through a spacer
     svg.rect(300, by0 + 84, 40, 12, "shell", 'style="fill:#f59e0b"')
     svg.rect(300, by0 + 96, 300, 20, "shell", 'style="fill:#fde68a"')
@@ -339,7 +341,7 @@ def fig_saddle_balance():
     svg.rect(262, by0 + 100, 22, by1 - 26 - by0 - 100, "shell", 'style="fill:#f59e0b"')
     svg.rect(259, by0 + 88, 28, 6, "dark")
     svg.text(256, by0 + 140, f"Down-stop M4 screw ({bal['stops']['gap_mm']} mm gap)", "n", "end")
-    svg.text(bx0 + 8, by1 + 80, "Load path: car → saddles → posts → frame → vertical cell → corner bracket → drag cell → base → tray", "n")
+    svg.text(bx0 + 8, by1 + 80, "Load path: car → saddles and pads → posts → frame → vertical cell → corner bracket → drag cell → base → tray", "n")
     svg.rect(60, by1 + 22, 1280, 12, "solid", 'style="fill:url(#hatch)"')
     svg.text(70, by1 + 18, "Desk", "n")
     ds = mc.drag_stage()
@@ -669,11 +671,45 @@ def fig_screw_joints():
     svg.save("M9-screw-joints.svg")
 
 
+# ---------------------------------------------------------------- M10
+def fig_car_supports():
+    svg = Svg(1400, 600, "Car supports", "Side view: the same holder with the shortest and the longest car; front wheels in V-saddles, rear wheels on flat pads.")
+    fit, cr, gp, car = G["ground_plate"]["car_fit"], G["cradle"], G["ground_plate"], G["car"]
+    svg.header("Figure M10  One holder for every car (side view, to scale)", "Front wheels sit in the V-saddles; rear wheels rest anywhere on the flat pads. Nothing moves between cars.   mm")
+    s, zt, R = 5.2, gp["z_underside"] + gp["thickness"], car["tyre_d_planning"] / 2
+    zb = zt - 0.8
+    f, (p0, p1), rx = cr["front_x"], cr["pad_x"], cr["rear_post_x"]
+    of, ob = gp["wheel_openings"]["front_x_by_y"][0] / 2, gp["wheel_openings"]["rear_x_by_y"][0] / 2
+    t = math.tan(math.radians(cr["contact_angle_deg"]))
+    xc = R * math.sin(math.radians(cr["contact_angle_deg"]))
+    zc = zb + mc.saddle()["sink_mm"]
+    for left, wb, name in ((60, fit["wheelbase"][0], "Shortest wheelbase"), (740, fit["wheelbase"][1], "Longest wheelbase")):
+        vw = View(left, 420, s, 118, 0)
+        b = f + wb
+        svg.text(vw.X(180), 104, name, "l", "middle")
+        svg.poly([vw.P(x, z) for x, z in ((f - 22, 27), (f - 22, 33), (f - 8, 40), (f + 12, 43), (f + wb / 2 - 4, 53), (f + wb / 2 + 14, 53), (b + 8, 46), (b + 17, 44), (b + 17, 27))], "car", True)
+        for x0, x1 in ((118, f - of), (f + of, rx - ob), (rx + ob, 242)):
+            rect_mm(svg, vw, x0, x1, zt, gp["z_underside"], "pc")
+        svg.poly([vw.P(x, z) for x, z in ((f - 4.5, 13), (f + 4.5, 13), (f + 4.5, zc + (4.5 - xc) * t), (f, zc - xc * t), (f - 4.5, zc + (4.5 - xc) * t))], "solid", True, 'style="fill:#fde68a"')
+        rect_mm(svg, vw, p0, p1, zb, 13, "solid", 'style="fill:#bbf7d0"')
+        for x in (f, rx):
+            rect_mm(svg, vw, x - 1.5, x + 1.5, 13, -8, "solid", 'style="fill:#94a3b8"')
+        rect_mm(svg, vw, 132, 225, -8, -14, "solid", 'style="fill:#d6c3a1"')
+        for x in (f, b):
+            svg.circle(vw.X(x), vw.V(zb + R), R * s, "dark")
+        svg.hdim(vw.X(f), vw.X(b), vw.V(-20), f"Wheelbase {wb}")
+    for x, col, lab in ((60, "#fde68a", "Front V-saddle"), (240, "#bbf7d0", f"Rear flat pad (x {p0}–{p1})"), (500, "#d6c3a1", "Frame plate (on the balance)"), (760, "#e3f1f7", "Ground plate (fixed to the tunnel)")):
+        svg.rect(x, 564, 16, 14, "solid", f'style="fill:{col}"')
+        svg.text(x + 24, 576, lab, "n")
+    svg.save("M10-car-supports.svg")
+
+
 def draw_all():
     fig_airpath()
     fig_contraction()
     fig_test_section()
     fig_saddle_balance()
+    fig_car_supports()
     fig_wiring()
     fig_fan_curve()
     fig_speed_sensors()

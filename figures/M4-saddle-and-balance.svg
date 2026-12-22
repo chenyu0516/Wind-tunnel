@@ -37,19 +37,19 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 .hc{fill:url(#hc);stroke:#32566b;stroke-width:1}
 </style></defs>
 <rect width="1400" height="1180" rx="14" fill="#fafcfd"/>
-<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M4  Wheel V-saddle and balance (section)</text>
-<text x="32.0" y="66.0" class="st" text-anchor="start" >Top half to scale (one wheel, side view); bottom half schematic, not to scale   mm</text>
-<rect x="80.0" y="352.0" width="176.0" height="33.0" class="solid" />
-<rect x="476.0" y="352.0" width="176.0" height="33.0" class="solid" />
+<text x="32.0" y="42.0" class="t" text-anchor="start" >Figure M4  Front V-saddle and balance (section)</text>
+<text x="32.0" y="66.0" class="st" text-anchor="start" >Top half to scale (one front wheel, side view); bottom half schematic, not to scale   mm</text>
+<rect x="80.0" y="352.0" width="220.0" height="33.0" class="solid" />
+<rect x="432.0" y="352.0" width="220.0" height="33.0" class="solid" />
 <rect x="80.0" y="110.0" width="572.0" height="205.7" class="car" />
 <circle cx="366.0" cy="273.1" r="88.0" class="dark" style="fill:#4b5563;opacity:0.85"/>
 <text x="366.0" y="278.1" class="l" text-anchor="middle" style="fill:#ffffff">Tyre Ø16</text>
-<polygon points="305.5,344.2 334.6,355.3 366.0,367.3 397.4,355.3 426.5,344.2 426.5,421.3 305.5,421.3" class="shell" style="fill:#cbd5df"/>
+<polygon points="316.5,348.4 334.6,355.3 366.0,367.3 397.4,355.3 415.5,348.4 415.5,421.3 316.5,421.3" class="shell" style="fill:#cbd5df"/>
 <circle cx="334.6" cy="355.3" r="4.0" class="shell" style="fill:#7c3aed"/>
 <line x1="334.6" y1="355.3" x2="366.0" y2="273.1" class="guide" style="stroke:#7c3aed;stroke-width:1.5;stroke-dasharray:6 4"/>
 <circle cx="397.4" cy="355.3" r="4.0" class="shell" style="fill:#7c3aed"/>
 <line x1="397.4" y1="355.3" x2="366.0" y2="273.1" class="guide" style="stroke:#7c3aed;stroke-width:1.5;stroke-dasharray:6 4"/>
-<path d="M223.0,385.0 L223.0,517.0 L338.5,517.0 M393.5,517.0 L509.0,517.0 L509.0,385.0" class="shell0" style="stroke-width:2.5"/>
+<path d="M267.0,385.0 L267.0,517.0 L338.5,517.0 M393.5,517.0 L465.0,517.0 L465.0,385.0" class="shell0" style="stroke-width:2.5"/>
 <rect x="338.5" y="517.0" width="5.5" height="99.0" class="solid" />
 <rect x="388.0" y="517.0" width="5.5" height="99.0" class="solid" />
 <rect x="349.5" y="421.3" width="33.0" height="249.7" class="solid" style="fill:#94a3b8"/>
@@ -62,16 +62,16 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <line x1="776.0" y1="616.0" x2="776.0" y2="517.0" class="dim" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="782.0" y="570.5" class="d halo" text-anchor="start" >Shroud 9</text>
 <text x="670.0" y="350.0" class="d halo" text-anchor="start" >Plate 3</text>
-<text x="297.5" y="437.8" class="l halo" text-anchor="end" >V-saddle</text>
-<text x="217.0" y="462.0" class="l halo" text-anchor="end" >Closed wheel well</text>
+<text x="261.0" y="410.3" class="l halo" text-anchor="end" >V-saddle</text>
+<text x="261.0" y="462.0" class="l halo" text-anchor="end" >Closed wheel well</text>
 <text x="332.5" y="572.0" class="n halo" text-anchor="end" >Shroud tube Ø5 (fixed to tunnel)</text>
 <text x="390.5" y="649.0" class="n halo" text-anchor="start" >Post Ø3 (part of balance)</text>
 <text x="860.0" y="140.0" class="l" text-anchor="start" >Saddle geometry</text>
 <text x="860.0" y="166.0" class="d" text-anchor="start" >Contact faces at 20.9° to horizontal (forces at 20.9° to vertical)</text>
-<text x="860.0" y="186.0" class="d" text-anchor="start" >Push-out condition: horizontal force / weight = tan φ = 0.38</text>
+<text x="860.0" y="186.0" class="d" text-anchor="start" >Push-out condition: horizontal force / front-axle load = tan φ = 0.38</text>
 <text x="860.0" y="206.0" class="d" text-anchor="start" >Tyre bottom 0.53 mm below the contact points</text>
-<text x="860.0" y="226.0" class="d" text-anchor="start" >Rule: contacts below plate top; set pitch with saddle shims only</text>
-<text x="860.0" y="246.0" class="d" text-anchor="start" >Saddles 3D-printed (PETG) or milled aluminium</text>
+<text x="860.0" y="226.0" class="d" text-anchor="start" >Rule: contacts below plate top; heights set once with the post nuts</text>
+<text x="860.0" y="246.0" class="d" text-anchor="start" >Saddles and rear pads 3D-printed (PETG)</text>
 <text x="860.0" y="290.0" class="w" text-anchor="start" >Open: ride height drops about 0.5 mm</text>
 <text x="860.0" y="309.0" class="w" text-anchor="start" >(1:43 ride height about 3 mm, about 18%)</text>
 <text x="860.0" y="328.0" class="w" text-anchor="start" >Record the actual ride height</text>
@@ -92,7 +92,7 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <line x1="560.0" y1="710.0" x2="560.0" y2="810.0" class="dark" style="stroke-width:5;stroke:#94a3b8"/>
 <text x="568.0" y="722.0" class="n" text-anchor="start" >Posts ×4</text>
 <rect x="250.0" y="810.0" width="380.0" height="14.0" class="solid" style="fill:#d6c3a1"/>
-<text x="732.0" y="822.0" class="n" text-anchor="start" >Frame: lower layer + one car carrier per car (3 mm plywood each)</text>
+<text x="732.0" y="822.0" class="n" text-anchor="start" >Frame plate: two glued 3 mm plywood layers, the same for every car</text>
 <rect x="300.0" y="824.0" width="40.0" height="12.0" class="shell" style="fill:#f59e0b"/>
 <rect x="300.0" y="836.0" width="300.0" height="20.0" class="shell" style="fill:#fde68a"/>
 <text x="450.0" y="851.0" class="n" text-anchor="middle" >Vertical load cell 1 kg (lies flat)</text>
@@ -107,7 +107,7 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <rect x="262.0" y="840.0" width="22.0" height="174.0" class="shell" style="fill:#f59e0b"/>
 <rect x="259.0" y="828.0" width="28.0" height="6.0" class="dark" />
 <text x="256.0" y="880.0" class="n" text-anchor="end" >Down-stop M4 screw (0.3 mm gap)</text>
-<text x="148.0" y="1120.0" class="n" text-anchor="start" >Load path: car → saddles → posts → frame → vertical cell → corner bracket → drag cell → base → tray</text>
+<text x="148.0" y="1120.0" class="n" text-anchor="start" >Load path: car → saddles and pads → posts → frame → vertical cell → corner bracket → drag cell → base → tray</text>
 <rect x="60.0" y="1062.0" width="1280.0" height="12.0" class="solid" style="fill:url(#hatch)"/>
 <text x="70.0" y="1058.0" class="n" text-anchor="start" >Desk</text>
 <text x="960.0" y="926.0" class="n" text-anchor="start" >Stops: drag 0.6 N, vertical 0.9 kg</text>

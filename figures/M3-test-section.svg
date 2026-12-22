@@ -84,16 +84,16 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <circle cx="233.0" cy="514.0" r="4.0" class="shell" style="fill:#187c91"/>
 <circle cx="233.0" cy="186.4" r="4.0" class="shell" style="fill:#187c91"/>
 <text x="239.0" y="202.4" class="n halo" text-anchor="start" >Entrance static ring ×4</text>
-<rect x="373.4" y="451.6" width="137.8" height="7.8" class="solid" />
-<rect x="563.2" y="451.6" width="111.8" height="7.8" class="solid" />
-<rect x="727.0" y="451.6" width="152.1" height="7.8" class="solid" />
+<rect x="373.4" y="451.6" width="148.2" height="7.8" class="solid" />
+<rect x="552.8" y="451.6" width="111.8" height="7.8" class="solid" />
+<rect x="737.4" y="451.6" width="141.7" height="7.8" class="solid" />
 <line x1="879.1" y1="455.5" x2="919.4" y2="462.0" class="shell0" style="stroke-width:3"/>
 <text x="922.0" y="468.6" class="n halo" text-anchor="start" >Flap (printed with the plate)</text>
 <text x="369.4" y="443.6" class="n halo" text-anchor="end" >4:1 elliptic leading edge</text>
-<rect x="503.4" y="459.4" width="67.6" height="31.2" class="shell" />
+<rect x="513.8" y="459.4" width="46.8" height="31.2" class="shell" />
 <rect x="530.7" y="490.6" width="13.0" height="23.4" class="shell" />
 <line x1="537.2" y1="482.8" x2="537.2" y2="618.0" class="dark" style="stroke-width:3;stroke:#4b5563"/>
-<rect x="667.2" y="459.4" width="67.6" height="31.2" class="shell" />
+<rect x="656.8" y="459.4" width="88.4" height="31.2" class="shell" />
 <rect x="694.5" y="490.6" width="13.0" height="23.4" class="shell" />
 <line x1="701.0" y1="482.8" x2="701.0" y2="618.0" class="dark" style="stroke-width:3;stroke:#4b5563"/>
 <rect x="389.0" y="521.8" width="468.0" height="96.2" class="pc" style="fill:#eef6f9"/>
@@ -130,12 +130,12 @@ text{font-family:Arial, Helvetica, sans-serif;fill:#183344}
 <circle cx="233.0" cy="1165.4" r="4.0" class="shell" style="fill:#187c91"/>
 <rect x="373.4" y="728.6" width="546.0" height="436.8" class="pc" style="fill:#eef2f6;stroke-width:1"/>
 <rect x="482.6" y="889.8" width="273.0" height="114.4" class="car" rx="14"/>
-<rect x="511.2" y="884.6" width="52.0" height="26.0" class="shell" style="fill:#ffffff"/>
-<rect x="511.2" y="983.4" width="52.0" height="26.0" class="shell" style="fill:#ffffff"/>
-<rect x="675.0" y="884.6" width="52.0" height="26.0" class="shell" style="fill:#ffffff"/>
-<rect x="675.0" y="983.4" width="52.0" height="26.0" class="shell" style="fill:#ffffff"/>
+<rect x="521.6" y="878.1" width="31.2" height="41.6" class="shell" style="fill:#ffffff"/>
+<rect x="521.6" y="974.3" width="31.2" height="41.6" class="shell" style="fill:#ffffff"/>
+<rect x="664.6" y="878.1" width="72.8" height="41.6" class="shell" style="fill:#ffffff"/>
+<rect x="664.6" y="974.3" width="72.8" height="41.6" class="shell" style="fill:#ffffff"/>
 <text x="619.1" y="951.0" class="l halo" text-anchor="middle" >Car (schematic)</text>
-<text x="761.6" y="1026.4" class="n halo" text-anchor="start" >Openings 20×10 ×4; adjust to measured wheelbase 63, track 38</text>
+<text x="761.6" y="1026.4" class="n halo" text-anchor="start" >Openings: front 12×16, rear 28×16 (figure M10)</text>
 <circle cx="298.0" cy="804.0" r="4.0" class="dark" />
 <line x1="298.0" y1="804.0" x2="339.6" y2="804.0" class="dark" style="stroke-width:4;stroke:#1f2937"/>
 <text x="292.0" y="808.0" class="l halo" text-anchor="end" >Pitot y = +55</text>
